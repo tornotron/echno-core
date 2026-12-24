@@ -3,9 +3,63 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "d612946f9141a0873061e090a1dc19cdd0cd2e2392610c7ab168e868f6bacaab"
+    "sha256": "c60067f81d703a57e28c9f8b4c5567ee18f152ab0bfec096a4a59aec3a89d1a6"
   },
   "operations": {
+    "POST /api/v1/access/web/roles": {
+      "schema": "AccessRoleRequest",
+      "fields": [
+        "description",
+        "name",
+        "subtitle"
+      ],
+      "required": [
+        "name"
+      ],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/access/web/roles/{roleId}": {
+      "schema": "AccessRoleRequest",
+      "fields": [
+        "description",
+        "name",
+        "subtitle"
+      ],
+      "required": [
+        "name"
+      ],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/access/web/roles/{roleId}/grantable-roles": {
+      "schema": "AccessRoleIdsRequest",
+      "fields": [
+        "roleIds"
+      ],
+      "required": [
+        "roleIds"
+      ],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/access/web/roles/{roleId}/grants": {
+      "schema": "AccessGrantsRequest",
+      "fields": [
+        "grants"
+      ],
+      "required": [
+        "grants"
+      ],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/access/web/users/{employeeId}/roles": {
+      "schema": "AccessUserRolesRequest",
+      "fields": [
+        "roles"
+      ],
+      "required": [
+        "roles"
+      ],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/assets": {
       "schema": "AssetCreationDto",
       "fields": [
@@ -214,6 +268,28 @@
       ],
       "acceptsAnyField": false
     },
+    "POST /api/v1/assistant/ask": {
+      "schema": "AskRequest",
+      "fields": [
+        "previousQueryId",
+        "question"
+      ],
+      "required": [
+        "question"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/assistant/web/ask": {
+      "schema": "AskRequest",
+      "fields": [
+        "previousQueryId",
+        "question"
+      ],
+      "required": [
+        "question"
+      ],
+      "acceptsAnyField": false
+    },
     "PATCH /api/v1/attachment/attachmentId/{attachmentId}/document": {
       "schema": "AttachmentDocumentMetadataDto",
       "fields": [
@@ -222,6 +298,16 @@
         "issuedOn"
       ],
       "required": [],
+      "acceptsAnyField": false
+    },
+    "PATCH /api/v1/attachment/attachmentId/{attachmentId}/sharing": {
+      "schema": "AttachmentSharingDto",
+      "fields": [
+        "sharedWithClient"
+      ],
+      "required": [
+        "sharedWithClient"
+      ],
       "acceptsAnyField": false
     },
     "POST /api/v1/attachment/entityId/{entityId}/entityType/{entityType}": {
@@ -254,6 +340,16 @@
         "issuedOn"
       ],
       "required": [],
+      "acceptsAnyField": false
+    },
+    "PATCH /api/v1/attachment/web/attachmentId/{attachmentId}/sharing": {
+      "schema": "AttachmentSharingDto",
+      "fields": [
+        "sharedWithClient"
+      ],
+      "required": [
+        "sharedWithClient"
+      ],
       "acceptsAnyField": false
     },
     "POST /api/v1/attachment/web/entityId/{entityId}/entityType/{entityType}": {
@@ -889,6 +985,36 @@
       ],
       "acceptsAnyField": false
     },
+    "PATCH /api/v1/chat/messages/{id}": {
+      "schema": "EditMessageDto",
+      "fields": [
+        "content"
+      ],
+      "required": [
+        "content"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/chat/messages/{id}/reactions": {
+      "schema": "ReactionRequestDto",
+      "fields": [
+        "emoji"
+      ],
+      "required": [
+        "emoji"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/chat/rooms/direct": {
+      "schema": "CreateDirectRoomDto",
+      "fields": [
+        "employeeId"
+      ],
+      "required": [
+        "employeeId"
+      ],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/chat/rooms/web/direct": {
       "schema": "CreateDirectRoomDto",
       "fields": [
@@ -921,6 +1047,33 @@
       "acceptsAnyField": false
     },
     "POST /api/v1/chat/rooms/web/{roomId}/read": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/chat/rooms/{roomId}/archive": {
+      "schema": "ArchiveRoomRequestDto",
+      "fields": [
+        "archived"
+      ],
+      "required": [
+        "archived"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/chat/rooms/{roomId}/messages": {
+      "schema": "SendMessageDto",
+      "fields": [
+        "content",
+        "replyToId"
+      ],
+      "required": [
+        "content"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/chat/rooms/{roomId}/read": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -1947,50 +2100,10 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/employee/joinOrganization/{userId}/{orgId}": {
-      "schema": "EmployeeJoinOrgDto",
-      "fields": [
-        "department",
-        "designation",
-        "email",
-        "employeeId",
-        "employeeName",
-        "joiningDate",
-        "managerId",
-        "phone",
-        "salary",
-        "shiftTimingId",
-        "status"
-      ],
-      "required": [
-        "status"
-      ],
-      "acceptsAnyField": false
-    },
     "PUT /api/v1/employee/web/employeeId/{employeeId}/managerId/{managerId}": {
       "schema": null,
       "fields": [],
       "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/employee/web/joinOrganization/userId/{userId}/organizationId/{orgId}": {
-      "schema": "EmployeeJoinOrgDto",
-      "fields": [
-        "department",
-        "designation",
-        "email",
-        "employeeId",
-        "employeeName",
-        "joiningDate",
-        "managerId",
-        "phone",
-        "salary",
-        "shiftTimingId",
-        "status"
-      ],
-      "required": [
-        "status"
-      ],
       "acceptsAnyField": false
     },
     "POST /api/v1/employee/web/{employeeId}/roles": {
@@ -2911,6 +3024,34 @@
       "required": [],
       "acceptsAnyField": false
     },
+    "POST /api/v1/inspections/element-types": {
+      "schema": "CreateElementTypeRequest",
+      "fields": [
+        "code",
+        "description",
+        "groupCode",
+        "name",
+        "sortOrder"
+      ],
+      "required": [
+        "code",
+        "groupCode",
+        "name"
+      ],
+      "acceptsAnyField": false
+    },
+    "PATCH /api/v1/inspections/element-types/{id}": {
+      "schema": "UpdateElementTypeRequest",
+      "fields": [
+        "active",
+        "description",
+        "groupCode",
+        "name",
+        "sortOrder"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/inspections/observations": {
       "schema": "CreateObservationRequest",
       "fields": [
@@ -2981,6 +3122,34 @@
       "required": [
         "outcome"
       ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/trades": {
+      "schema": "CreateTradeRequest",
+      "fields": [
+        "code",
+        "description",
+        "groupCode",
+        "name",
+        "sortOrder"
+      ],
+      "required": [
+        "code",
+        "groupCode",
+        "name"
+      ],
+      "acceptsAnyField": false
+    },
+    "PATCH /api/v1/inspections/trades/{id}": {
+      "schema": "UpdateTradeRequest",
+      "fields": [
+        "active",
+        "description",
+        "groupCode",
+        "name",
+        "sortOrder"
+      ],
+      "required": [],
       "acceptsAnyField": false
     },
     "POST /api/v1/inspections/web": {
@@ -3314,46 +3483,29 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/invitation/web/generateCode/organizationId/{organizationId}": {
-      "schema": "InviteCodeGenerationDto",
+    "POST /api/v1/invitations/web": {
+      "schema": "InvitationCreationDto",
       "fields": [
-        "department",
-        "designation",
         "email",
-        "employeeId",
-        "employeeName",
-        "managerId",
-        "maxUses",
-        "phone",
-        "salary",
-        "shiftTimingId",
-        "status",
-        "validityDays"
+        "employee",
+        "roles"
       ],
       "required": [
-        "department",
-        "designation",
-        "status"
+        "email",
+        "employee",
+        "roles"
       ],
       "acceptsAnyField": false
     },
-    "POST /api/v1/invitation/web/validate/userId/{userId}": {
-      "schema": "InviteCodeValidationDto",
-      "fields": [
-        "code"
-      ],
-      "required": [
-        "code"
-      ],
+    "POST /api/v1/invitations/web/{id}/resend": {
+      "schema": null,
+      "fields": [],
+      "required": [],
       "acceptsAnyField": false
     },
-    "PATCH /api/v1/invitation/web/{inviteCodeId}": {
-      "schema": "InviteCodePatchDto",
-      "fields": [
-        "currentUses",
-        "isActive",
-        "maxUses"
-      ],
+    "POST /api/v1/invitations/web/{id}/revoke": {
+      "schema": null,
+      "fields": [],
       "required": [],
       "acceptsAnyField": false
     },
@@ -3462,123 +3614,6 @@
       ],
       "required": [],
       "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients": {
-      "schema": "ClientCreationDto",
-      "fields": [
-        "adminUrl",
-        "baseUrl",
-        "bearerOnly",
-        "clientId",
-        "description",
-        "directAccessGrantsEnabled",
-        "implicitFlowEnabled",
-        "name",
-        "publicClient",
-        "redirectUris",
-        "rootUrl",
-        "serviceAccountsEnabled",
-        "standardFlowEnabled",
-        "webOrigins"
-      ],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/authorization": {
-      "schema": null,
-      "fields": [],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/authorization-setup": {
-      "schema": "AuthorizationSetupDto",
-      "fields": [
-        "permissions",
-        "policies",
-        "resources"
-      ],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/permissions": {
-      "schema": "PermissionDefinitionDto",
-      "fields": [
-        "description",
-        "name",
-        "policies",
-        "resources",
-        "scopes"
-      ],
-      "required": [
-        "name",
-        "policies",
-        "resources",
-        "scopes"
-      ],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/policies": {
-      "schema": "RolePolicyDefinitionDto",
-      "fields": [
-        "description",
-        "name",
-        "roles"
-      ],
-      "required": [
-        "name"
-      ],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/policies/js": {
-      "schema": "JsPolicyDefinitionDto",
-      "fields": [
-        "code",
-        "description",
-        "name"
-      ],
-      "required": [
-        "code",
-        "name"
-      ],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/resources": {
-      "schema": "ResourceDefinitionDto",
-      "fields": [
-        "displayName",
-        "name",
-        "scopes",
-        "type",
-        "uris"
-      ],
-      "required": [
-        "displayName",
-        "name"
-      ],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/roles": {
-      "schema": "RoleCreationDto",
-      "fields": [
-        "description",
-        "name"
-      ],
-      "required": [
-        "name"
-      ],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/clients/{clientId}/users/{userId}/roles": {
-      "schema": null,
-      "fields": [],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloak/roles": {
-      "schema": null,
-      "fields": [],
-      "required": [],
-      "acceptsAnyField": true
     },
     "POST /api/v1/keycloakGroup/web/assign": {
       "schema": null,
@@ -3838,6 +3873,7 @@
         "isPaid",
         "leaveTypeCode",
         "leaveTypeName",
+        "leaveYearStartMonth",
         "maxDaysPerRequest",
         "minDaysPerRequest",
         "minServiceMonths",
@@ -3872,6 +3908,7 @@
         "isPaid",
         "leaveTypeCode",
         "leaveTypeName",
+        "leaveYearStartMonth",
         "maxDaysPerRequest",
         "minDaysPerRequest",
         "minServiceMonths",
@@ -5292,7 +5329,7 @@
       ],
       "acceptsAnyField": false
     },
-    "PUT /api/v1/purchase-order-items": {
+    "PATCH /api/v1/purchase-order-items": {
       "schema": "PurchaseOrderItemUpdateDto",
       "fields": [
         "id",

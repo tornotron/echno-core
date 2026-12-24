@@ -255,3 +255,83 @@ export function useDeleteAttachment() {
     },
   });
 }
+
+/**
+ * Replace the attachment with `updated.id` in any value the cache might hold,
+ * in the same three shapes {@link stripAttachmentById} handles. Returns the same
+ * reference when nothing changed.
+ */
+function replaceAttachment<T>(data: T, updated: Attachment): T {
+  if (!data || typeof data !== 'object') return data;
+
+  if (
+    'attachments' in data &&
+    Array.isArray((data as { attachments?: unknown }).attachments)
+  ) {
+    const arr = (data as { attachments: Attachment[] }).attachments;
+    if (!arr.some((a) => a.id === updated.id)) return data;
+    return {
+      ...(data as object),
+      attachments: arr.map((a) => (a.id === updated.id ? updated : a)),
+    } as T;
+  }
+
+  if (Array.isArray(data)) {
+    let changed = false;
+    const next = data.map((item) => {
+      const replaced = replaceAttachment(item, updated);
+      if (replaced !== item) changed = true;
+      return replaced;
+    });
+    return (changed ? next : data) as T;
+  }
+
+  if (
+    'content' in data &&
+    Array.isArray((data as { content?: unknown }).content)
+  ) {
+    const content = (data as { content: unknown[] }).content;
+    const next = replaceAttachment(content, updated);
+    if (next === content) return data;
+    return { ...(data as object), content: next } as T;
+  }
+
+  return data;
+}
+
+/**
+ * Hook to share a file with the client or owner of its project, or stop
+ * sharing it (`PATCH /attachment/web/attachmentId/{id}/sharing`).
+ *
+ * Patches the file in every parent cache that embeds it, and invalidates the
+ * attachment namespace so entity-scoped lists refetch.
+ *
+ * @example
+ * ```tsx
+ * const sharing = useSetAttachmentSharing();
+ * sharing.mutate({ id: file.id, sharedWithClient: true });
+ * ```
+ */
+export function useSetAttachmentSharing() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      sharedWithClient,
+    }: {
+      id: number;
+      sharedWithClient: boolean;
+    }) => attachmentService.setSharedWithClient(id, sharedWithClient),
+    onSuccess: (updated) => {
+      queryClient.setQueriesData(
+        { predicate: isAttachmentParentCache },
+        (old: unknown) => replaceAttachment(old, updated)
+      );
+      queryClient.invalidateQueries({
+        queryKey: attachmentKeys.all,
+        refetchType: 'active',
+      });
+    },
+  });
+}

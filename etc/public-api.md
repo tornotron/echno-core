@@ -1896,6 +1896,7 @@ Entry points: 201
 - useSetAccessRoleGrantableRoles
 - useSetAccessRoleGrants
 - useSetAccessUserRoles
+- useSetAttachmentSharing
 - useSetBoqTarget
 - useSetDatasetConsent
 - useSetIngestRevision
@@ -2117,6 +2118,7 @@ Entry points: 201
 - useAttachmentsByEntity
 - useDeleteAttachment
 - useDownloadAttachment
+- useSetAttachmentSharing
 - useUploadAttachment
 - useUploadAttachmentsDirect
 

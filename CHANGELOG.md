@@ -7,6 +7,19 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v11.16.0] - 2026-12-24
+
+- Files shared with a project's client or owner (tornotron/echno-backend#1144, part 2 of #1105). Additive.
+  - `Attachment` gains `sharedWithClient`, false when the backend leaves it out. A client or owner
+    is only ever sent shared files.
+  - `attachmentService.setSharedWithClient(id, sharedWithClient)` and `useSetAttachmentSharing`:
+    `PATCH /attachment/web/attachmentId/{id}/sharing`, returning the updated file, which the hook
+    puts back into the cached attachment lists.
+  - `etc/public-api.md` updated. `etc/backend-request-fields.json` refreshed from backend
+    `development` after #1146. The request-contract report now lists three calls to the old
+    invitation-code and join endpoints the backend has since removed
+    (`invitation-service.ts`, `employee-service.ts`); they are left for a separate change.
+
 ## [v11.15.0] - 2026-11-09
 
 - Document ingestion review-screen gaps (tornotron/echno-backend#1048, backend #1058). Additive.
