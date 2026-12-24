@@ -20,18 +20,15 @@
  * onError feedback appropriate to their UI context.
  */
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { attachmentService } from '../../services/attachment-service';
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { attachmentService } from "../../services/attachment-service";
 import {
   Attachment,
   DirectUploadResult,
   UploadAttachmentRequest,
   UploadProgressCallback,
-} from '../../types/attachment';
-import {
-  attachmentKeys,
-  ATTACHMENT_PARENT_NAMESPACES,
-} from './keys';
+} from "../../types/attachment";
+import { attachmentKeys, ATTACHMENT_PARENT_NAMESPACES } from "./keys";
 
 /**
  * Recursively strip the attachment with `id` from any value the cache might
@@ -45,11 +42,11 @@ import {
  * observers.
  */
 function stripAttachmentById<T>(data: T, id: number): T {
-  if (!data || typeof data !== 'object') return data;
+  if (!data || typeof data !== "object") return data;
 
   // Shape 1: entity with attachments array
   if (
-    'attachments' in data &&
+    "attachments" in data &&
     Array.isArray((data as { attachments?: unknown }).attachments)
   ) {
     const arr = (data as { attachments: Attachment[] }).attachments;
@@ -71,7 +68,7 @@ function stripAttachmentById<T>(data: T, id: number): T {
 
   // Shape 3: paged container { content: Entity[], … }
   if (
-    'content' in data &&
+    "content" in data &&
     Array.isArray((data as { content?: unknown }).content)
   ) {
     const content = (data as { content: unknown[] }).content;
@@ -94,7 +91,7 @@ function isAttachmentParentCache(query: {
   const key = query.queryKey;
   return (
     Array.isArray(key) &&
-    typeof key[0] === 'string' &&
+    typeof key[0] === "string" &&
     ATTACHMENT_PARENT_NAMESPACES.has(key[0])
   );
 }
@@ -136,7 +133,7 @@ export function useUploadAttachment() {
       // like profile picture pages).
       queryClient.setQueryData<Attachment>(
         attachmentKeys.byEntity(variables.entityId, variables.entityType),
-        attachment
+        attachment,
       );
       // Append to the list-attachment cache (`useAttachmentsByEntity`
       // consumers like task/issue file lists). Functional updater returns
@@ -144,7 +141,7 @@ export function useUploadAttachment() {
       // single entry as the source of truth.
       queryClient.setQueryData<Attachment[]>(
         attachmentKeys.listByEntity(variables.entityId, variables.entityType),
-        (old) => (old ? [...old, attachment] : undefined)
+        (old) => (old ? [...old, attachment] : undefined),
       );
     },
   });
@@ -199,7 +196,7 @@ export function useUploadAttachmentsDirect() {
       // (`useAttachmentsByEntity` consumers like task/issue file lists).
       queryClient.setQueryData<Attachment[]>(
         attachmentKeys.listByEntity(variables.entityId, variables.entityType),
-        (old) => (old ? [...old, ...result.attachments] : undefined)
+        (old) => (old ? [...old, ...result.attachments] : undefined),
       );
     },
   });
@@ -240,7 +237,7 @@ export function useDeleteAttachment() {
           const next = stripAttachmentById(old, id);
           if (next !== old) matchedAnyParent = true;
           return next;
-        }
+        },
       );
 
       // Fallback: if no parent cache held this attachment (e.g. the caller
@@ -249,7 +246,7 @@ export function useDeleteAttachment() {
       if (!matchedAnyParent) {
         queryClient.invalidateQueries({
           queryKey: attachmentKeys.all,
-          refetchType: 'active',
+          refetchType: "active",
         });
       }
     },
@@ -262,10 +259,10 @@ export function useDeleteAttachment() {
  * reference when nothing changed.
  */
 function replaceAttachment<T>(data: T, updated: Attachment): T {
-  if (!data || typeof data !== 'object') return data;
+  if (!data || typeof data !== "object") return data;
 
   if (
-    'attachments' in data &&
+    "attachments" in data &&
     Array.isArray((data as { attachments?: unknown }).attachments)
   ) {
     const arr = (data as { attachments: Attachment[] }).attachments;
@@ -287,7 +284,7 @@ function replaceAttachment<T>(data: T, updated: Attachment): T {
   }
 
   if (
-    'content' in data &&
+    "content" in data &&
     Array.isArray((data as { content?: unknown }).content)
   ) {
     const content = (data as { content: unknown[] }).content;
@@ -303,8 +300,9 @@ function replaceAttachment<T>(data: T, updated: Attachment): T {
  * Hook to share a file with the client or owner of its project, or stop
  * sharing it (`PATCH /attachment/web/attachmentId/{id}/sharing`).
  *
- * Patches the file in every parent cache that embeds it, and invalidates the
- * attachment namespace so entity-scoped lists refetch.
+ * Patches the file in every parent cache that embeds it directly, then
+ * refetches the active parents and attachment lists so nested copies and
+ * fetches already in flight cannot keep the old flag.
  *
  * @example
  * ```tsx
@@ -324,13 +322,25 @@ export function useSetAttachmentSharing() {
       sharedWithClient: boolean;
     }) => attachmentService.setSharedWithClient(id, sharedWithClient),
     onSuccess: (updated) => {
+      // Returning undefined leaves a cache untouched, so unrelated entries
+      // keep their freshness.
       queryClient.setQueriesData(
         { predicate: isAttachmentParentCache },
-        (old: unknown) => replaceAttachment(old, updated)
+        (old: unknown) => {
+          const next = replaceAttachment(old, updated);
+          return next === old ? undefined : next;
+        },
       );
+      // The parents are refetched as well: a copy nested deeper (a task's
+      // files inside a project) is not patched above, and a fetch that
+      // started before the change could otherwise land the old flag.
+      queryClient.invalidateQueries({
+        predicate: isAttachmentParentCache,
+        refetchType: "active",
+      });
       queryClient.invalidateQueries({
         queryKey: attachmentKeys.all,
-        refetchType: 'active',
+        refetchType: "active",
       });
     },
   });

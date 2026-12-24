@@ -18,7 +18,7 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   - `etc/public-api.md` updated. `etc/backend-request-fields.json` refreshed from backend
     `development` after #1146. The request-contract report now lists three calls to the old
     invitation-code and join endpoints the backend has since removed
-    (`invitation-service.ts`, `employee-service.ts`); they are left for a separate change.
+    (`invitation-service.ts`, `employee-service.ts`); they are tracked in #186.
 
 ## [v11.15.0] - 2026-11-09
 
