@@ -45,6 +45,12 @@ export interface Attachment {
   description?: string;
   /** What kind of document the file is, where its owner files documents by type (for example a bill's `test-report`). */
   documentType?: string;
+  /**
+   * Whether the client or owner of the file's project may read it. Files start
+   * unshared; a client or owner is only ever shown shared files. False when the
+   * backend leaves it out.
+   */
+  sharedWithClient?: boolean;
 }
 
 /** Helper: Get file type from mime type */
@@ -133,6 +139,7 @@ const AttachmentResponseSchema = z.object({
   uploadedBy: nullableString,
   description: nullableString,
   documentType: nullableString,
+  sharedWithClient: z.boolean().nullish(),
 });
 
 /** JSON → Attachment */
@@ -163,6 +170,7 @@ export function parseAttachment(json: unknown): Attachment {
     uploadedBy: raw.uploadedBy ?? undefined,
     description: raw.description ?? undefined,
     documentType: raw.documentType ?? undefined,
+    sharedWithClient: raw.sharedWithClient ?? false,
   };
 }
 

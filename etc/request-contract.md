@@ -6,29 +6,24 @@
 
 Checked against `tornotron/echno-backend` `development`, reduced into `etc/backend-request-fields.json` by `scripts/backend-contract.ts`.
 
-Write calls in `src/services`: 253
+Write calls in `src/services`: 254
 
 ## Coverage
 
 | outcome | calls |
 | --- | --- |
-| checked | 178 |
-| sends nothing | 53 |
+| checked | 182 |
+| sends nothing | 55 |
 | endpoint accepts any field name | 0 |
 | endpoint documents no request body | 0 |
-| endpoint not in the document | 8 |
+| endpoint not in the document | 3 |
 | not readable | 14 |
 
-## Findings (8)
+## Findings (3)
 
-- src/services/access-service.ts:162  POST /api/v1/access/web/roles  is not an endpoint in the document
-- src/services/access-service.ts:175  PUT /api/v1/access/web/roles/{}  is not an endpoint in the document
-- src/services/access-service.ts:187  PUT /api/v1/access/web/roles/{}/grants  is not an endpoint in the document
-- src/services/access-service.ts:196  PUT /api/v1/access/web/roles/{}/grantable-roles  is not an endpoint in the document
-- src/services/access-service.ts:222  PUT /api/v1/access/web/users/{}/roles  is not an endpoint in the document
-- src/services/member-invitations-service.ts:106  POST /api/v1/invitations/web/{}/resend  is not an endpoint in the document
-- src/services/member-invitations-service.ts:117  POST /api/v1/invitations/web/{}/revoke  is not an endpoint in the document
-- src/services/member-invitations-service.ts:93  POST /api/v1/invitations/web  is not an endpoint in the document
+- src/services/employee-service.ts:294  POST /api/v1/employee/web/joinOrganization/userId/{}/organizationId/{}  is not an endpoint in the document
+- src/services/invitation-service.ts:100  POST /api/v1/invitation/web/validate/userId/{}  is not an endpoint in the document
+- src/services/invitation-service.ts:74  POST /api/v1/invitation/web/generateCode/organizationId/{}  is not an endpoint in the document
 
 ## Call sites this pass cannot read (14)
 

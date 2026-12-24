@@ -376,6 +376,27 @@ export const attachmentService = {
   },
 
   /**
+   * Share a file with the client or owner of its project, or stop sharing it.
+   * Endpoint: PATCH /attachment/web/attachmentId/{id}/sharing
+   *
+   * @param id - Attachment ID
+   * @param sharedWithClient - True to let the client or owner read the file
+   * @returns The updated {@link Attachment}
+   * @throws {ApiError} on network or server errors (403 for a caller who may
+   *   not edit documents, 404 for a file outside the organization)
+   */
+  async setSharedWithClient(
+    id: number,
+    sharedWithClient: boolean
+  ): Promise<Attachment> {
+    const data = await api.patch<unknown>(
+      `/attachment/web/attachmentId/${id}/sharing`,
+      { sharedWithClient }
+    );
+    return parseAttachment(data);
+  },
+
+  /**
    * Delete an attachment by ID.
    * Endpoint: DELETE /attachment/web/attachmentId/{id}
    *
