@@ -8,14 +8,22 @@ import { useQuery } from '@tanstack/react-query';
 import { emailChangeRequestsService } from '../../services/email-change-requests-service';
 import { shouldRetry } from '../../lib/query/retry';
 import { standardQueryOptions } from '../../lib/query/options';
-import type { EmailChangeRequestListParams } from '../../types/email-change-requests/email-change-requests';
+import {
+  isEmailChangeOpen,
+  type EmailChangeRequestListParams,
+} from '../../types/email-change-requests/email-change-requests';
 import { emailChangeRequestsKeys } from './keys';
+
+/** How often the caller's own list is read again while a request is open. */
+export const OPEN_EMAIL_CHANGE_REFRESH_MS = 15_000;
 
 /**
  * The caller's own requests in the current organization, newest first.
  *
- * Uses the **standard** profile, so an approval or a change reaching the
- * sign-in provider shows within a minute or on focus.
+ * Uses the **standard** profile, and while a request is open (pending or
+ * approved) reads the list again every {@link OPEN_EMAIL_CHANGE_REFRESH_MS},
+ * so a decision made elsewhere and the change reaching the sign-in provider
+ * show without a reload. Polling stops once nothing is open.
  */
 export function useMyEmailChangeRequests(options: { enabled?: boolean } = {}) {
   return useQuery({
@@ -23,6 +31,8 @@ export function useMyEmailChangeRequests(options: { enabled?: boolean } = {}) {
     queryFn: () => emailChangeRequestsService.mine(),
     enabled: options.enabled ?? true,
     ...standardQueryOptions,
+    refetchInterval: (query) =>
+      query.state.data?.some(isEmailChangeOpen) ? OPEN_EMAIL_CHANGE_REFRESH_MS : false,
     retry: shouldRetry,
   });
 }

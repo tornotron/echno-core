@@ -818,6 +818,7 @@ Entry points: 200
 - ObservationSource
 - observationSourceLabels
 - offeredScopes
+- OPEN_EMAIL_CHANGE_REFRESH_MS
 - Organization
 - OrganizationFiles
 - organizationKeys
@@ -2871,6 +2872,7 @@ Entry points: 200
 ## `@tornotron/echno-core/email-change-requests/hooks`
 
 - emailChangeRequestsKeys
+- OPEN_EMAIL_CHANGE_REFRESH_MS
 - useApproveEmailChange
 - useCancelEmailChange
 - useEmailChangeRequests
