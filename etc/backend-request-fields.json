@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "0a3dfc2d7399703a29cfa2200989705641ec2760ee6d40d0d625317a22102e74"
+    "sha256": "12b38401bc047b5935900580cbf3245e18657eacc73c9e6908afd88262cf62e8"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -1903,6 +1903,12 @@
       "fields": [
         "subContractId"
       ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/document-ingestion/packages/{packageId}/boq/wbs": {
+      "schema": null,
+      "fields": [],
       "required": [],
       "acceptsAnyField": false
     },

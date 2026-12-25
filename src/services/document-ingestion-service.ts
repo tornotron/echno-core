@@ -13,6 +13,7 @@
  * - `GET  /document-ingestion/packages/{id}`                                  one package
  * - `POST /document-ingestion/packages/{id}/archive`                          archive it
  * - `PUT  /document-ingestion/packages/{id}/boq-target`                       the sub-contract its BOQ goes to
+ * - `POST /document-ingestion/packages/{id}/boq/wbs`                         a WBS from the accepted BOQ sections
  * - `GET  /document-ingestion/packages/{id}/documents`                        its files
  * - `POST /document-ingestion/packages/{id}/documents/presign`                step 1 of upload
  * - `POST /document-ingestion/packages/{id}/documents/{docId}/register`       step 3: queue it for reading
@@ -76,6 +77,7 @@ import {
   BoqMappingRequest,
   BoqSheet,
   BoqTargetRequest,
+  BoqWbsResult,
   Candidate,
   ClassificationRequest,
   ConfirmAllResult,
@@ -107,6 +109,7 @@ import {
   TenderProfile,
   parseApplyResult,
   parseBoqSheet,
+  parseBoqWbsResult,
   parseCandidate,
   parseConfirmAllResult,
   parseDecisionResults,
@@ -247,6 +250,15 @@ export const documentIngestionService = {
     const payload: Record<string, unknown> = { subContractId: req.subContractId };
     const data = await api.put<ApiResponse>(`${BASE}/packages/${packageId}/boq-target`, payload);
     return parseWith('document package', data, parseIngestPackage);
+  },
+
+  /**
+   * `POST /packages/{id}/boq/wbs`: builds `BOQ-n` per sheet and `BOQ-n.m` per section in the package's
+   * project, budgets summed from accepted rows. Elements already there are kept as they are.
+   */
+  async buildBoqWbs(packageId: string): Promise<BoqWbsResult> {
+    const data = await api.post<ApiResponse>(`${BASE}/packages/${packageId}/boq/wbs`);
+    return parseWith('BOQ WBS', data, parseBoqWbsResult);
   },
 
   // ----------------------------------------------------------------------------------- documents

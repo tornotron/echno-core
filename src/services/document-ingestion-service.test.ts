@@ -40,6 +40,28 @@ describe('documentIngestionService paths', () => {
     expect(api.put).toHaveBeenLastCalledWith('/document-ingestion/packages/p1/boq-target', { subContractId: null });
   });
 
+  test('the WBS is built from the BOQ sections, and its elements are parsed', async () => {
+    spyOn(api, 'post').mockResolvedValue({
+      projectId: 7,
+      created: 2,
+      kept: 1,
+      rowsCounted: 3,
+      rowsWithoutAmount: 0,
+      elements: [
+        { id: 1, wbsCode: 'BOQ-1', title: 'Civil', budgetedCost: 75000, rows: 3, outcome: 'KEPT', parentId: null },
+        { id: 2, wbsCode: 'BOQ-1.1', title: 'A EARTHWORK', budgetedCost: '25000.00', rows: 2, outcome: 'CREATED', parentId: 1 },
+      ],
+    });
+    const result = await documentIngestionService.buildBoqWbs('p1');
+    expect(api.post).toHaveBeenCalledWith('/document-ingestion/packages/p1/boq/wbs');
+    expect(result.created).toBe(2);
+    expect(result.elements[0]).toEqual({
+      id: 1, wbsCode: 'BOQ-1', title: 'Civil', budgetedCost: 75000, rows: 3, outcome: 'KEPT', parentId: undefined,
+    });
+    expect(result.elements[1]?.budgetedCost).toBe(25000);
+    expect(result.elements[1]?.parentId).toBe(1);
+  });
+
   test('upload is presign then register with the returned key', async () => {
     const post = spyOn(api, 'post');
     post.mockResolvedValueOnce({
