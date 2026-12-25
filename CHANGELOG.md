@@ -7,6 +7,13 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v13.7.0] - 2026-12-26
+
+- `inspectorId` on `InspectionListParams`: the inspection list and summary reads can be narrowed to
+  one inspector on the server (tornotron/echno-backend#1181).
+- `actorName` on `InspectionEvent`: the name of the person behind a `USER` event
+  (tornotron/echno-backend#1183). Additive.
+
 ## [v13.6.0] - 2026-12-26
 
 - The services call the backend's hyphenated paths (tornotron/echno-backend#916, #161):

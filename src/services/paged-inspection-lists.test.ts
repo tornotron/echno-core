@@ -28,12 +28,13 @@ describe('inspectionService.getSummaryPage', () => {
     const page = await inspectionService.getSummaryPage({
       category: 'qa-qc',
       search: 'slab',
+      inspectorId: 7,
       page: 2,
       size: 20,
     });
     expect(get).toHaveBeenCalledWith(
       '/inspections/web/summary',
-      expect.objectContaining({ category: 'qa-qc', search: 'slab', page: 2, size: 20 })
+      expect.objectContaining({ category: 'qa-qc', search: 'slab', inspectorId: 7, page: 2, size: 20 })
     );
     expect(page.content).toHaveLength(1);
     expect(page.totalElements).toBe(41);

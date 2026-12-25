@@ -81,6 +81,8 @@ export interface InspectionListParams {
   from?: string;
   /** Latest scheduled date, inclusive (`yyyy-MM-dd`). */
   to?: string;
+  /** Restrict to the inspections of one inspector, by employee id. */
+  inspectorId?: number;
 }
 
 /** {@link InspectionListParams} with the page to read, for the summary list. */
@@ -106,6 +108,7 @@ function listQuery(
     query.search = params.search.trim();
   if (params.from !== undefined) query.from = params.from;
   if (params.to !== undefined) query.to = params.to;
+  if (params.inspectorId !== undefined) query.inspectorId = params.inspectorId;
   return query;
 }
 
