@@ -829,11 +829,13 @@ Entry points: 196
 - PagedEmployee
 - PagedExpense
 - PagedInspectionEvents
+- PagedInspectionSummaries
 - PagedInvoice
 - PagedIssue
 - PagedLowStockMaterials
 - PagedMaterialMovementHistory
 - PagedMaterials
+- PagedNcrs
 - PagedObservations
 - PagedReceipt
 - PagedStatusTransition
@@ -3390,6 +3392,7 @@ Entry points: 196
 - InspectionListParams
 - inspectionService
 - InspectionSummaryListParams
+- PagedInspectionSummaries
 
 ## `@tornotron/echno-core/inspection/types`
 
@@ -4011,6 +4014,7 @@ Entry points: 196
 
 - NcrListParams
 - ncrService
+- PagedNcrs
 
 ## `@tornotron/echno-core/observation/services`
 

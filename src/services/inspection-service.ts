@@ -195,6 +195,22 @@ function safeParseAnnotations(data: ApiResponse): DefectPhotoAnnotation[] {
   }
 }
 
+/**
+ * One page of inspection list rows, with the totals a pager needs.
+ */
+export interface PagedInspectionSummaries {
+  /** The rows on this page. */
+  content: InspectionSummary[];
+  /** Rows across all pages, after the filters. */
+  totalElements: number;
+  /** Number of pages at this page size. */
+  totalPages: number;
+  /** 0-based page index. */
+  number: number;
+  /** Page size. */
+  size: number;
+}
+
 /** Inspection Service — site inspections with their check points and defects. */
 export const inspectionService = {
   /**
@@ -234,6 +250,45 @@ export const inspectionService = {
         422
       );
     }
+  },
+
+  /**
+   * One page of list rows with its totals, for a paged list that searches and
+   * filters on the server.
+   *
+   * `GET /inspections/web/summary` → `Page<InspectionSummaryDto>`. The page
+   * index is read from `page` and falls back to Spring's `number`, so a later
+   * envelope that renames it keeps working.
+   *
+   * @param params - The list filters plus the 0-based `page` and its `size`.
+   * @returns The parsed rows and the page totals.
+   * @throws {ApiError} On non-2xx responses or if a row fails to parse.
+   */
+  async getSummaryPage(
+    params: InspectionSummaryListParams = {}
+  ): Promise<PagedInspectionSummaries> {
+    const query = listQuery(params);
+    if (params.page !== undefined) query.page = params.page;
+    if (params.size !== undefined) query.size = params.size;
+    const data = await api.get<ApiResponse>(`${BASE}/summary`, query);
+    const items: unknown[] = Array.isArray(data?.content) ? data.content : [];
+    let content: InspectionSummary[];
+    try {
+      content = items.map((item) => parseInspectionSummary(item));
+    } catch (error) {
+      logger.error('Failed to parse inspection summaries:', error);
+      throw new ApiError(
+        'Failed to process inspections data. Please try again.',
+        422
+      );
+    }
+    return {
+      content,
+      totalElements: data?.totalElements ?? content.length,
+      totalPages: data?.totalPages ?? (content.length > 0 ? 1 : 0),
+      number: data?.page ?? data?.number ?? params.page ?? 0,
+      size: data?.size ?? params.size ?? content.length,
+    };
   },
 
   /**

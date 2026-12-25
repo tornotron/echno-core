@@ -155,6 +155,20 @@ function toQuery(
 }
 
 /** NCR Service — non-conformance reports and their sign-off workflow. */
+/** One page of NCRs, with the totals a pager needs. */
+export interface PagedNcrs {
+  /** The NCRs on this page. */
+  content: Ncr[];
+  /** NCRs across all pages, after the filters. */
+  totalElements: number;
+  /** Number of pages at this page size. */
+  totalPages: number;
+  /** 0-based page index. */
+  number: number;
+  /** Page size. */
+  size: number;
+}
+
 export const ncrService = {
   /**
    * Lists non-conformance reports, optionally filtered.
@@ -169,6 +183,30 @@ export const ncrService = {
   async getAll(params: NcrListParams = {}): Promise<Ncr[]> {
     const data = await api.get<ApiResponse>(BASE, toQuery(params));
     return safeParseNcrs(data);
+  },
+
+  /**
+   * One page of NCRs with its totals, for a paged register that searches and
+   * filters on the server.
+   *
+   * `GET /ncrs/web` → `Page<NcrDto>`. The page index is read from `page` and
+   * falls back to Spring's `number`, so a later envelope that renames it keeps
+   * working.
+   *
+   * @param params - The list filters plus the 0-based `page` and its `size`.
+   * @returns The parsed NCRs and the page totals.
+   * @throws {ApiError} On non-2xx responses or if a row fails to parse.
+   */
+  async getPage(params: NcrListParams = {}): Promise<PagedNcrs> {
+    const data = await api.get<ApiResponse>(BASE, toQuery(params));
+    const content = safeParseNcrs(data);
+    return {
+      content,
+      totalElements: data?.totalElements ?? content.length,
+      totalPages: data?.totalPages ?? (content.length > 0 ? 1 : 0),
+      number: data?.page ?? data?.number ?? params.page ?? 0,
+      size: data?.size ?? params.size ?? content.length,
+    };
   },
 
   /**
