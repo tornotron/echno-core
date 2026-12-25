@@ -195,6 +195,20 @@ function safeParseAnnotations(data: ApiResponse): DefectPhotoAnnotation[] {
   }
 }
 
+/** One page of inspections, with the totals a pager needs. */
+export interface PagedInspections {
+  /** The inspections on this page. */
+  content: Inspection[];
+  /** Inspections across all pages, after the filters. */
+  totalElements: number;
+  /** Number of pages at this page size. */
+  totalPages: number;
+  /** 0-based page index. */
+  number: number;
+  /** Page size. */
+  size: number;
+}
+
 /**
  * One page of inspection list rows, with the totals a pager needs.
  */
@@ -227,6 +241,35 @@ export const inspectionService = {
   async getAll(params: InspectionListParams = {}): Promise<Inspection[]> {
     const data = await api.get<ApiResponse>(BASE, listQuery(params));
     return safeParseInspections(data);
+  },
+
+  /**
+   * One page of inspections with its totals, for a paged list that searches
+   * and filters on the server and needs the full row (its site location, for
+   * one).
+   *
+   * `GET /inspections/web` → `Page<InspectionDto>`. The page index is read
+   * from `page` and falls back to Spring's `number`.
+   *
+   * @param params - The list filters plus the 0-based `page` and its `size`.
+   * @returns The parsed inspections and the page totals.
+   * @throws {ApiError} On non-2xx responses or if a row fails to parse.
+   */
+  async getPage(
+    params: InspectionSummaryListParams = {}
+  ): Promise<PagedInspections> {
+    const query = listQuery(params);
+    if (params.page !== undefined) query.page = params.page;
+    if (params.size !== undefined) query.size = params.size;
+    const data = await api.get<ApiResponse>(BASE, query);
+    const content = safeParseInspections(data);
+    return {
+      content,
+      totalElements: data?.totalElements ?? content.length,
+      totalPages: data?.totalPages ?? (content.length > 0 ? 1 : 0),
+      number: data?.page ?? data?.number ?? params.page ?? 0,
+      size: data?.size ?? params.size ?? content.length,
+    };
   },
 
   /**

@@ -36,7 +36,7 @@ go unnoticed.
 - src/services/contract-billing-service.ts:427  POST /api/v1/contract-billing/web/bills/{}/documents/presign  (body is an array, which has no top-level field names)
 - src/services/contract-billing-service.ts:437  POST /api/v1/contract-billing/web/bills/{}/documents/register  (body is an array, which has no top-level field names)
 - src/services/finance-account-service.ts:216  POST /api/v1/finance/accounts/web/import  (body is a FormData assembled by the caller)
-- src/services/inspection-service.ts:319  POST /api/v1/inspections/web/{}/photos/presign  (body is an array, which has no top-level field names)
+- src/services/inspection-service.ts:362  POST /api/v1/inspections/web/{}/photos/presign  (body is an array, which has no top-level field names)
 - src/services/observation-service.ts:351  POST /api/v1/inspections/web/observations/{}/evidence/presign  (body is an array, which has no top-level field names)
 - src/services/observation-service.ts:374  POST /api/v1/inspections/web/observations/{}/evidence/register  (body is an array, which has no top-level field names)
 - src/services/toolbox-talks-service.ts:145  POST /api/v1/toolbox-talks/web/{}/photos/presign  (body is an array, which has no top-level field names)

@@ -53,6 +53,28 @@ describe('inspectionService.getSummaryPage', () => {
   });
 });
 
+describe('inspectionService.getPage', () => {
+  test('reads the full rows from the list endpoint with the totals', async () => {
+    const get = spyOn(api, 'get').mockResolvedValue({
+      content: [
+        { id: UUID, inspectionNumber: 'INSP-2', title: 'Rebar', type: 'quality', status: 'scheduled' },
+      ],
+      totalElements: 12,
+      totalPages: 2,
+      number: 1,
+      size: 10,
+    });
+    const page = await inspectionService.getPage({ status: 'scheduled', size: 10 });
+    expect(get).toHaveBeenCalledWith(
+      '/inspections/web',
+      expect.objectContaining({ status: 'scheduled', size: 10 })
+    );
+    expect(page.content[0].title).toBe('Rebar');
+    expect(page.totalElements).toBe(12);
+    expect(page.number).toBe(1);
+  });
+});
+
 describe('ncrService.getPage', () => {
   test('keeps the totals and accepts either page field', async () => {
     const get = spyOn(api, 'get').mockResolvedValue({

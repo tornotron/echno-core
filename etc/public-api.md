@@ -828,6 +828,7 @@ Entry points: 196
 - PagedEmployee
 - PagedExpense
 - PagedInspectionEvents
+- PagedInspections
 - PagedInspectionSummaries
 - PagedInvoice
 - PagedIssue
@@ -3390,6 +3391,7 @@ Entry points: 196
 - InspectionListParams
 - inspectionService
 - InspectionSummaryListParams
+- PagedInspections
 - PagedInspectionSummaries
 
 ## `@tornotron/echno-core/inspection/types`
