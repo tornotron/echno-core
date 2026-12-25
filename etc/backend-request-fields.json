@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "12b38401bc047b5935900580cbf3245e18657eacc73c9e6908afd88262cf62e8"
+    "sha256": "fc04003e6573a1dd7d577d8b64a90ba6b268f0d2f8e61287ad7befe1a42c7f22"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -5213,17 +5213,20 @@
         "budgetedCost",
         "createdBy",
         "description",
+        "doneBy",
         "endDate",
         "isMilestone",
         "parentId",
         "responsibleEmployeeId",
         "responsibleSubContractId",
+        "scheduleId",
         "sortOrder",
         "startDate",
         "status",
         "title",
         "wbsCode",
-        "weight"
+        "weight",
+        "workPackage"
       ],
       "required": [
         "title",
@@ -5255,23 +5258,46 @@
       ],
       "acceptsAnyField": false
     },
+    "POST /api/v1/project/{projectId}/wbs/import": {
+      "schema": null,
+      "fields": [
+        "file"
+      ],
+      "required": [
+        "file"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/project/{projectId}/wbs/import/preview": {
+      "schema": null,
+      "fields": [
+        "file"
+      ],
+      "required": [
+        "file"
+      ],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/project/{projectId}/wbs/web": {
       "schema": "WbsElementCreationDto",
       "fields": [
         "budgetedCost",
         "createdBy",
         "description",
+        "doneBy",
         "endDate",
         "isMilestone",
         "parentId",
         "responsibleEmployeeId",
         "responsibleSubContractId",
+        "scheduleId",
         "sortOrder",
         "startDate",
         "status",
         "title",
         "wbsCode",
-        "weight"
+        "weight",
+        "workPackage"
       ],
       "required": [
         "title",
@@ -5303,6 +5329,26 @@
       ],
       "acceptsAnyField": false
     },
+    "POST /api/v1/project/{projectId}/wbs/web/import": {
+      "schema": null,
+      "fields": [
+        "file"
+      ],
+      "required": [
+        "file"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/project/{projectId}/wbs/web/import/preview": {
+      "schema": null,
+      "fields": [
+        "file"
+      ],
+      "required": [
+        "file"
+      ],
+      "acceptsAnyField": false
+    },
     "PUT /api/v1/project/{projectId}/wbs/web/{elementId}": {
       "schema": "WbsElementUpdateDto",
       "fields": [
@@ -5310,17 +5356,20 @@
         "actualStartDate",
         "budgetedCost",
         "description",
+        "doneBy",
         "endDate",
         "forecastEndDate",
         "isMilestone",
         "progress",
         "responsibleEmployeeId",
         "responsibleSubContractId",
+        "scheduleId",
         "sortOrder",
         "startDate",
         "status",
         "title",
-        "weight"
+        "weight",
+        "workPackage"
       ],
       "required": [],
       "acceptsAnyField": false
@@ -5348,17 +5397,20 @@
         "actualStartDate",
         "budgetedCost",
         "description",
+        "doneBy",
         "endDate",
         "forecastEndDate",
         "isMilestone",
         "progress",
         "responsibleEmployeeId",
         "responsibleSubContractId",
+        "scheduleId",
         "sortOrder",
         "startDate",
         "status",
         "title",
-        "weight"
+        "weight",
+        "workPackage"
       ],
       "required": [],
       "acceptsAnyField": false
@@ -6249,8 +6301,10 @@
       ],
       "required": [
         "categoryId",
+        "endDate",
         "progress",
         "projectId",
+        "startDate",
         "status",
         "title"
       ],
@@ -6279,8 +6333,10 @@
       ],
       "required": [
         "categoryId",
+        "endDate",
         "progress",
         "projectId",
+        "startDate",
         "status",
         "title"
       ],
