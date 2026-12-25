@@ -28,6 +28,7 @@ import type {
 } from '../../types/document-ingestion/document-ingestion-registers';
 import { checklistTemplateKeys } from '../inspection/keys';
 import { riskKeys } from '../risk/keys';
+import { wbsKeys } from '../wbs/keys';
 import { documentIngestionKeys } from './keys';
 
 /** Refreshes the whole domain, and any other domain the write reaches, such as the risk register. */
@@ -61,6 +62,15 @@ export function useSetBoqTarget() {
   return useMutation({
     mutationFn: ({ packageId, subContractId }: { packageId: string; subContractId: number | null }) =>
       documentIngestionService.setBoqTarget(packageId, { subContractId }),
+    onSuccess: invalidate,
+  });
+}
+
+/** Mutate with the package id to build the project's WBS from the accepted BOQ sections. */
+export function useBuildBoqWbs() {
+  const invalidate = useInvalidateDocumentIngestion([wbsKeys.all]);
+  return useMutation({
+    mutationFn: (packageId: string) => documentIngestionService.buildBoqWbs(packageId),
     onSuccess: invalidate,
   });
 }

@@ -403,6 +403,32 @@ export interface ApplyResult {
   remaining: number;
 }
 
+/** One WBS element built from a BOQ sheet (`BOQ-n`) or one of its sections (`BOQ-n.m`). */
+export interface BoqWbsElement {
+  id: number;
+  wbsCode: string;
+  title: string;
+  /** Sum of the counted rows' amounts; for a sheet, of its sections. */
+  budgetedCost: number;
+  /** Accepted or applied rows counted into this element. */
+  rows: number;
+  /** `CREATED` by this call, or `KEPT` from an earlier build. */
+  outcome: 'CREATED' | 'KEPT';
+  /** The sheet element a section sits under. */
+  parentId?: number;
+}
+
+/** What building a WBS from a package's BOQ sections did. */
+export interface BoqWbsResult {
+  projectId: number;
+  created: number;
+  kept: number;
+  rowsCounted: number;
+  /** Rows with no amount and no quantity times rate, which add nothing. */
+  rowsWithoutAmount: number;
+  elements: BoqWbsElement[];
+}
+
 /** Where one field of a live record came from; `source` is absent when it was entered by hand. */
 export interface Provenance {
   id: string;
@@ -1074,6 +1100,47 @@ export function parseDecisionResults(json: unknown): DecisionResult[] {
 export function parseApplyResult(json: unknown): ApplyResult {
   const raw = z.object({ applied: nullableNumber, failed: nullableNumber, remaining: nullableNumber }).parse(json);
   return { applied: raw.applied ?? 0, failed: raw.failed ?? 0, remaining: raw.remaining ?? 0 };
+}
+
+export function parseBoqWbsResult(json: unknown): BoqWbsResult {
+  const raw = z
+    .object({
+      projectId: z.number(),
+      created: nullableNumber,
+      kept: nullableNumber,
+      rowsCounted: nullableNumber,
+      rowsWithoutAmount: nullableNumber,
+      elements: z
+        .array(
+          z.object({
+            id: z.number(),
+            wbsCode: z.string(),
+            title: nullableString,
+            budgetedCost: z.union([z.number(), z.string()]).nullish(),
+            rows: nullableNumber,
+            outcome: nullableString,
+            parentId: z.number().nullish(),
+          })
+        )
+        .nullish(),
+    })
+    .parse(json);
+  return {
+    projectId: raw.projectId,
+    created: raw.created ?? 0,
+    kept: raw.kept ?? 0,
+    rowsCounted: raw.rowsCounted ?? 0,
+    rowsWithoutAmount: raw.rowsWithoutAmount ?? 0,
+    elements: (raw.elements ?? []).map((e) => ({
+      id: e.id,
+      wbsCode: e.wbsCode,
+      title: e.title ?? '',
+      budgetedCost: e.budgetedCost === null || e.budgetedCost === undefined ? 0 : Number(e.budgetedCost),
+      rows: e.rows ?? 0,
+      outcome: e.outcome === 'KEPT' ? 'KEPT' : 'CREATED',
+      parentId: opt(e.parentId),
+    })),
+  };
 }
 
 export function parseProvenance(json: unknown): Provenance {

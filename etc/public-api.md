@@ -154,6 +154,8 @@ Entry points: 196
 - BoqSheetSummary
 - BoqTargetRequest
 - BoqWarning
+- BoqWbsElement
+- BoqWbsResult
 - BudgetAllocation
 - CalculateDays
 - CalculateDaysResponse
@@ -879,6 +881,7 @@ Entry points: 196
 - parseBoqItem
 - parseBoqSheet
 - parseBoqSheetSummary
+- parseBoqWbsResult
 - parseBudgetAllocation
 - parseCandidate
 - parseCheckItemStatus
@@ -1519,6 +1522,7 @@ Entry points: 196
 - useBimModelVersion
 - useBimTiles
 - useBoqSheets
+- useBuildBoqWbs
 - useCalculateDays
 - useCanApprove
 - useCancelConstructionInvoice
@@ -2553,6 +2557,7 @@ Entry points: 196
 - useApplyCandidates
 - useArchiveIngestPackage
 - useBoqSheets
+- useBuildBoqWbs
 - useClassifyIngestDocument
 - useCompanyProfile
 - useComplianceMatrix
@@ -2630,6 +2635,8 @@ Entry points: 196
 - BoqSheetSummary
 - BoqTargetRequest
 - BoqWarning
+- BoqWbsElement
+- BoqWbsResult
 - Candidate
 - CandidateDecision
 - CandidateFlag
@@ -2728,6 +2735,7 @@ Entry points: 196
 - parseApplyResult
 - parseBoqSheet
 - parseBoqSheetSummary
+- parseBoqWbsResult
 - parseCandidate
 - parseCompanyEvidence
 - parseCompanyProfile
