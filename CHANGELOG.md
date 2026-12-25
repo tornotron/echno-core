@@ -7,6 +7,19 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v13.4.0] - 2026-12-26
+
+- Schedule identifiers on a WBS activity: `scheduleId`, `workPackage` and `doneBy` on `WbsActivity`,
+  `CreateWbsActivityRequest` and `UpdateWbsActivityRequest` (an empty string clears one on update).
+  Additive.
+- Excel WBS import: `wbsService.previewImport` and `wbsService.importSheet` (multipart, field
+  `file`), the hooks `usePreviewWbsImport` and `useImportWbs`, and the types `WbsImportPreview`,
+  `WbsImportRow` and `WbsImportAction` with their parsers. A preview writes nothing; an import is
+  refused whole while any row has an error, and re-importing the same sheet changes nothing.
+- `CreateTaskRequest` documents that the backend now requires both task dates, end on or after
+  start (tornotron/echno-backend#1177). The type is unchanged.
+  - `etc/public-api.md`, `etc/request-contract.md` and `etc/backend-request-fields.json` updated.
+
 ## [v13.1.0] - 2026-12-26
 
 - `Employee.accessRoles` (`EmployeeAccessRole[]`): every role the employee holds, starting roles and
