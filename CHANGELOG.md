@@ -13,6 +13,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   `/keycloakGroup/web/assignRole` and `/unassignRole`, which the backend no longer publishes
   (tornotron/echno-backend#1174). Roles are given through the access API (`accessService.setUserRoles`,
   `useSetAccessUserRoles`). `useRoleManagement` stays.
+- `useSetAccessUserRoles` also refreshes the employee list, so the roles the employee page shows
+  follow a change made on the Roles and Permissions screen.
   - `etc/public-api.md`, `etc/request-contract.md` and `etc/backend-request-fields.json` updated.
 
 ## [v12.3.0] - 2026-12-25

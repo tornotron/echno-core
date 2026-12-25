@@ -29,6 +29,7 @@ import {
   AccessUserRoleRequest,
 } from '../../types/access/access-admin';
 import { accessKeys } from './keys';
+import { employeeKeys } from '../employee/keys';
 
 const invalidate = (queryClient: QueryClient, ...keys: ReadonlyArray<readonly unknown[]>) =>
   Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
@@ -135,7 +136,8 @@ export const useDeleteAccessRole = () => {
  * with that one added or taken out).
  *
  * On success, refreshes the people and the roles, whose assignments read
- * the same rows from the other side.
+ * the same rows from the other side, and the employees, whose `orgRoles`
+ * the employee page shows (`useRoleManagement`).
  *
  * @returns A mutation whose function accepts `{ employeeId, roles }`.
  */
@@ -144,7 +146,7 @@ export const useSetAccessUserRoles = () => {
   return useMutation({
     mutationFn: ({ employeeId, roles }: { employeeId: number; roles: AccessUserRoleRequest[] }) =>
       accessService.setUserRoles(employeeId, roles),
-    onSuccess: () => invalidate(queryClient, accessKeys.users(), accessKeys.roles()),
+    onSuccess: () => invalidate(queryClient, accessKeys.users(), accessKeys.roles(), employeeKeys.all),
     onError: (error) => logger.error("Failed to update person's roles:", error),
   });
 };
