@@ -6,8 +6,6 @@
  * - `['member-invitations', 'list', params]`: one page of the list.
  * - `['member-invitations', 'detail', id]`: one invitation.
  *
- * The root is not the invite-code root (`['invitations']`, `invitationKeys`),
- * so invalidating one never refetches the other while both are exported.
  * Every mutation invalidates `memberInvitationsKeys.all`, so a create, resend
  * or revoke refreshes every list page and any open detail in one sweep.
  */

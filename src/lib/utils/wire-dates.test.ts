@@ -32,7 +32,6 @@ import { projectToJson } from '../../types/project/project';
 import { employeeToJson } from '../../types/employee/employee';
 import { createIssueToJson } from '../../types/issue/issue-create';
 import { updateIssueToJson } from '../../types/issue/issue-update';
-import { generateInviteCodeToJson } from '../../types/invitation/invitation-create';
 
 // Resolved rather than read straight from the environment: TZ is unset on CI,
 // and restoring an unset TZ by deleting the key freezes the zone for the rest of
@@ -217,15 +216,5 @@ describe('fields the backend has no column for are no longer sent', () => {
 
     expect(created).not.toHaveProperty('dueDate');
     expect(updated).not.toHaveProperty('dueDate');
-  });
-
-  test('invite-code generation sends no joining date', () => {
-    const json = generateInviteCodeToJson({
-      designation: 'Site Engineer',
-      department: 'Execution',
-      managerId: 5,
-    });
-
-    expect(json).not.toHaveProperty('joiningDate');
   });
 });

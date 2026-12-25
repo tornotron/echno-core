@@ -7,6 +7,18 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v12.0.0] - 2026-12-25
+
+- Breaking: removed the calls to the invite-code and join endpoints the backend no longer publishes
+  (#186). Invitations by link (`member-invitations`) replace them.
+  - Removed `invitationService`, `invitationKeys`, `useInvitationsByOrganization`,
+    `useValidateInviteCode`, `useGenerateInviteCode`, `useValidateInviteCodeMutation`, the
+    `invitation` subpaths and their types (`Invitation`, `InvitationStatus`, the invite-code
+    request and response shapes).
+  - Removed `employeeService.joinOrganization`, `useJoinOrganization` and
+    `JoinOrganizationRequest`.
+  - `etc/public-api.md` and `etc/request-contract.md` updated.
+
 ## [v11.16.0] - 2026-12-24
 
 - Files shared with a project's client or owner (tornotron/echno-backend#1144, part 2 of #1105). Additive.

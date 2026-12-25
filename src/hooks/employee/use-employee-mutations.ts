@@ -3,11 +3,10 @@
  *
  * Mutation hooks for the Employee domain.
  *
- * Five mutations covering the lifecycle plus manager-reassignment:
+ * Four mutations covering the lifecycle plus manager-reassignment:
  * - {@link useUpdateEmployee} — 3-way guarded patch over a spec/service drift.
  * - {@link useDeleteEmployee} — ack-response delete with cross-namespace user
  *   invalidate.
- * - {@link useJoinOrganization} — full-DTO seed + 3-way cross-namespace fan-out.
  * - {@link useAssignManager} / {@link useRemoveManager} — full-DTO direct
  *   patch + subordinates predicate scan.
  *
@@ -150,59 +149,6 @@ export function useDeleteEmployee() {
       // userKeys.all conservatively.
       queryClient.invalidateQueries({ queryKey: userKeys.all });
       // Refetch the paginated table (a removed row shifts page boundaries).
-      queryClient.invalidateQueries({ queryKey: employeeKeys.pages() });
-    },
-  });
-}
-
-/**
- * Provisions a new employee record for a user joining an organization.
- *
- * Backend response: `EmployeeDto` (full).
- *
- * On success:
- * - `setQueryData(employeeKeys.detail(newEmployee.id), newEmployee)` — seeds detail.
- * - `setQueryData<Employee[]>(employeeKeys.lists(), append)` — appends the
- *   new employee to the main list cache (no-op if list never observed).
- * - `invalidateQueries(userKeys.all)` — kept (cross-namespace): the joining
- *   user gains a new employee record; their identity context refetches.
- * - `invalidateQueries(userKeys.employees())` — kept (cross-namespace):
- *   user-prefetched employee list needs the new row.
- * - `invalidateQueries(organizationKeys.all)` — kept (cross-namespace):
- *   organization gains a member; embedded counts and member arrays drift.
- *
- * No optimistic update — the new employee ID is server-assigned.
- *
- * @returns A TanStack `UseMutationResult` where the mutate function accepts
- *   `{ userId: number; organizationId: number }`.
- */
-export function useJoinOrganization() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      userId,
-      organizationId,
-    }: {
-      userId: number;
-      organizationId: number;
-    }) => employeeService.joinOrganization(userId, organizationId),
-    onSuccess: (newEmployee) => {
-      // Seed detail + predicate-append to list caches.
-      queryClient.setQueryData(
-        employeeKeys.detail(newEmployee.id),
-        newEmployee
-      );
-      queryClient.setQueryData<Employee[]>(employeeKeys.lists(), (old) =>
-        old ? [...old, newEmployee] : [newEmployee]
-      );
-      // Cross-namespace: the joining user gains an employee profile + may
-      // need defaultOrganizationId updated. Organization gains a member.
-      // Invalidate both for canonical refetch.
-      queryClient.invalidateQueries({ queryKey: userKeys.all });
-      queryClient.invalidateQueries({ queryKey: userKeys.employees() });
-      queryClient.invalidateQueries({ queryKey: organizationKeys.all });
-      // Refetch the paginated table (a new row shifts page boundaries).
       queryClient.invalidateQueries({ queryKey: employeeKeys.pages() });
     },
   });
