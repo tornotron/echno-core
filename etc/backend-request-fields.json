@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "fc04003e6573a1dd7d577d8b64a90ba6b268f0d2f8e61287ad7befe1a42c7f22"
+    "sha256": "63d64467f402b9d23c68e98ebf9cfcfa1294ede3504f42e7fa94cc868931b6a1"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -2069,6 +2069,36 @@
       "required": [
         "reason"
       ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/email-change-requests/web": {
+      "schema": "EmailChangeRequestCreationDto",
+      "fields": [
+        "newEmail"
+      ],
+      "required": [
+        "newEmail"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/email-change-requests/web/{id}/approve": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/email-change-requests/web/{id}/cancel": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/email-change-requests/web/{id}/reject": {
+      "schema": "EmailChangeRejectionDto",
+      "fields": [
+        "reason"
+      ],
+      "required": [],
       "acceptsAnyField": false
     },
     "POST /api/v1/employee": {
@@ -6516,7 +6546,6 @@
         "cvUrl",
         "dateOfBirth",
         "defaultOrganizationId",
-        "email",
         "emergencyContact",
         "experience",
         "gender",
@@ -6539,7 +6568,6 @@
         "cvUrl",
         "dateOfBirth",
         "defaultOrganizationId",
-        "email",
         "emergencyContact",
         "experience",
         "gender",
