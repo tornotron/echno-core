@@ -9,6 +9,8 @@
  * - `POST   /project/{projectId}/wbs/web`                             add an activity
  * - `PUT    /project/{projectId}/wbs/web/{elementId}`                 partial update
  * - `DELETE /project/{projectId}/wbs/web/{elementId}`                 delete (refused once inspected)
+ * - `POST   /project/{projectId}/wbs/web/import/preview`              read an Excel WBS, write nothing
+ * - `POST   /project/{projectId}/wbs/web/import`                      import an Excel WBS
  * - `POST   /project/{projectId}/wbs/web/dependencies`                link two activities
  * - `DELETE /project/{projectId}/wbs/web/dependencies/{dependencyId}` remove a link
  *
@@ -25,8 +27,10 @@ import {
   UpdateWbsActivityRequest,
   WbsActivity,
   WbsDependency,
+  WbsImportPreview,
   WbsSchedule,
   parseWbsActivity,
+  parseWbsImportPreview,
   parseWbsDependency,
   parseWbsSchedule,
 } from '../types/wbs/wbs';
@@ -69,6 +73,9 @@ export const wbsService = {
     if (req.isMilestone !== undefined) payload.isMilestone = req.isMilestone;
     if (req.responsibleEmployeeId !== undefined) payload.responsibleEmployeeId = req.responsibleEmployeeId;
     if (req.responsibleSubContractId !== undefined) payload.responsibleSubContractId = req.responsibleSubContractId;
+    if (req.scheduleId !== undefined) payload.scheduleId = req.scheduleId;
+    if (req.workPackage !== undefined) payload.workPackage = req.workPackage;
+    if (req.doneBy !== undefined) payload.doneBy = req.doneBy;
     const data = await api.post<ApiResponse>(`/project/${projectId}/wbs/web`, payload);
     return parseWith('activity', data, parseWbsActivity);
   },
@@ -94,6 +101,9 @@ export const wbsService = {
     if (req.isMilestone !== undefined) payload.isMilestone = req.isMilestone;
     if (req.responsibleEmployeeId !== undefined) payload.responsibleEmployeeId = req.responsibleEmployeeId;
     if (req.responsibleSubContractId !== undefined) payload.responsibleSubContractId = req.responsibleSubContractId;
+    if (req.scheduleId !== undefined) payload.scheduleId = req.scheduleId;
+    if (req.workPackage !== undefined) payload.workPackage = req.workPackage;
+    if (req.doneBy !== undefined) payload.doneBy = req.doneBy;
     const data = await api.put<ApiResponse>(`${base(projectId)}/${elementId}`, payload);
     return parseWith('activity', data, parseWbsActivity);
   },
@@ -105,6 +115,35 @@ export const wbsService = {
    */
   async deleteActivity(projectId: number, elementId: number): Promise<void> {
     await api.delete<ApiResponse>(`${base(projectId)}/${elementId}`);
+  },
+
+  /**
+   * `POST /project/{projectId}/wbs/web/import/preview` (multipart, field
+   * `file`): reads an .xlsx WBS and says, row by row, what importing it
+   * would do and what is wrong with it. Writes nothing.
+   *
+   * The sheet needs a header row with `WBS code` and `Element`; `Level`,
+   * `Package`, `Done by`, `Schedule ID` and `Budget` are read when present.
+   */
+  async previewImport(projectId: number, file: File | Blob): Promise<WbsImportPreview> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const data = await api.postFormData<ApiResponse>(`${base(projectId)}/import/preview`, formData);
+    return parseWith('import preview', data, parseWbsImportPreview);
+  },
+
+  /**
+   * `POST /project/{projectId}/wbs/web/import` (multipart, field `file`):
+   * imports the same sheet. Rows are matched by WBS code; a filled cell
+   * sets its field and an empty one leaves it, nothing is deleted or
+   * moved, so importing the same sheet twice changes nothing. A sheet with
+   * any problem is refused whole (400).
+   */
+  async importSheet(projectId: number, file: File | Blob): Promise<WbsImportPreview> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const data = await api.postFormData<ApiResponse>(`${base(projectId)}/import`, formData);
+    return parseWith('import', data, parseWbsImportPreview);
   },
 
   /** `POST /project/{projectId}/wbs/web/dependencies`: links two activities. */

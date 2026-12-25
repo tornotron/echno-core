@@ -25,10 +25,10 @@ export interface CreateTaskRequest {
   /** Free-text description. */
   description?: string;
 
-  /** Planned start date. */
+  /** Planned start date. The backend requires it. */
   startDate?: Date;
 
-  /** Planned end date. */
+  /** Planned end date. The backend requires it, on or after `startDate`. */
   endDate?: Date;
 
   /** Surrogate ID of the work category. */
