@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "cf9c20b657a97c1a94380796d2b6fa9798429c60c819ebd25a75580d781d192a"
+    "sha256": "0a3dfc2d7399703a29cfa2200989705641ec2760ee6d40d0d625317a22102e74"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -3692,24 +3692,6 @@
         "title",
         "type"
       ],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloakGroup/web/assign": {
-      "schema": null,
-      "fields": [],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloakGroup/web/assignRole": {
-      "schema": null,
-      "fields": [],
-      "required": [],
-      "acceptsAnyField": false
-    },
-    "POST /api/v1/keycloakGroup/web/unassignRole": {
-      "schema": null,
-      "fields": [],
       "required": [],
       "acceptsAnyField": false
     },

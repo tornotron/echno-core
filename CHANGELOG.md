@@ -7,6 +7,14 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v13.0.0] - 2026-12-25
+
+- Breaking: removed `roleManagementService`, `useAssignRole` and `useUnassignRole`. They called
+  `/keycloakGroup/web/assignRole` and `/unassignRole`, which the backend no longer publishes
+  (tornotron/echno-backend#1174). Roles are given through the access API (`accessService.setUserRoles`,
+  `useSetAccessUserRoles`). `useRoleManagement` stays.
+  - `etc/public-api.md`, `etc/request-contract.md` and `etc/backend-request-fields.json` updated.
+
 ## [v12.3.0] - 2026-12-25
 
 - `OrgRole.QA_ENGINEER` (label "QA/QC Engineer"), the backend's `qa-engineer` org role. Additive.

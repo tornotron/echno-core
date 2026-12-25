@@ -146,7 +146,6 @@ export * from './services/shift-timing-service';
 export * from './hooks/shift-timing';
 
 // Role Management
-export * from './services/role-management-service';
 export * from './hooks/role-management';
 
 // Attendance

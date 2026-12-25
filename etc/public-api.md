@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 197
+Entry points: 196
 
 ## `@tornotron/echno-core`
 
@@ -1259,7 +1259,6 @@ Entry points: 197
 - riskScore
 - riskService
 - RiskStatus
-- roleManagementService
 - ScheduleReinspectionRequest
 - scheduleReinspectionToJson
 - SEARCH_HIT_TYPES
@@ -1481,7 +1480,6 @@ Entry points: 197
 - useArchiveIngestPackage
 - useArchiveSpatialNode
 - useAssignManager
-- useAssignRole
 - useAttachmentByEntity
 - useAttachmentsByEntity
 - useAttendanceByEmployee
@@ -1933,7 +1931,6 @@ Entry points: 197
 - useTradeCatalogue
 - useTransactionHistory
 - useTrialBalance
-- useUnassignRole
 - useUnreadNotifications
 - useUnreadNotificationsCount
 - useUpdateAccessRole
@@ -4216,13 +4213,7 @@ Entry points: 197
 
 ## `@tornotron/echno-core/role-management/hooks`
 
-- useAssignRole
 - useRoleManagement
-- useUnassignRole
-
-## `@tornotron/echno-core/role-management/services`
-
-- roleManagementService
 
 ## `@tornotron/echno-core/search/hooks`
 
