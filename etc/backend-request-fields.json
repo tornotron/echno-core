@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "63d64467f402b9d23c68e98ebf9cfcfa1294ede3504f42e7fa94cc868931b6a1"
+    "sha256": "863a25b882e116d8283f5a115df2d0c99ba5491957f91288731a25a9017fefc7"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -290,7 +290,7 @@
       ],
       "acceptsAnyField": false
     },
-    "PATCH /api/v1/attachment/attachmentId/{attachmentId}/document": {
+    "PATCH /api/v1/attachment/attachment-id/{attachmentId}/document": {
       "schema": "AttachmentDocumentMetadataDto",
       "fields": [
         "documentType",
@@ -300,6 +300,16 @@
       "required": [],
       "acceptsAnyField": false
     },
+    "PATCH /api/v1/attachment/attachment-id/{attachmentId}/sharing": {
+      "schema": "AttachmentSharingDto",
+      "fields": [
+        "sharedWithClient"
+      ],
+      "required": [
+        "sharedWithClient"
+      ],
+      "acceptsAnyField": false
+    },
     "PATCH /api/v1/attachment/attachmentId/{attachmentId}/sharing": {
       "schema": "AttachmentSharingDto",
       "fields": [
@@ -307,6 +317,16 @@
       ],
       "required": [
         "sharedWithClient"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/attachment/entity-id/{entityId}/entity-type/{entityType}": {
+      "schema": null,
+      "fields": [
+        "attachments"
+      ],
+      "required": [
+        "attachments"
       ],
       "acceptsAnyField": false
     },
@@ -320,7 +340,19 @@
       ],
       "acceptsAnyField": false
     },
+    "POST /api/v1/attachment/presign/entity-id/{entityId}/entity-type/{entityType}": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/attachment/presign/entityId/{entityId}/entityType/{entityType}": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/attachment/register/entity-id/{entityId}/entity-type/{entityType}": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -332,7 +364,7 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "PATCH /api/v1/attachment/web/attachmentId/{attachmentId}/document": {
+    "PATCH /api/v1/attachment/web/attachment-id/{attachmentId}/document": {
       "schema": "AttachmentDocumentMetadataDto",
       "fields": [
         "documentType",
@@ -342,6 +374,16 @@
       "required": [],
       "acceptsAnyField": false
     },
+    "PATCH /api/v1/attachment/web/attachment-id/{attachmentId}/sharing": {
+      "schema": "AttachmentSharingDto",
+      "fields": [
+        "sharedWithClient"
+      ],
+      "required": [
+        "sharedWithClient"
+      ],
+      "acceptsAnyField": false
+    },
     "PATCH /api/v1/attachment/web/attachmentId/{attachmentId}/sharing": {
       "schema": "AttachmentSharingDto",
       "fields": [
@@ -349,6 +391,16 @@
       ],
       "required": [
         "sharedWithClient"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/attachment/web/entity-id/{entityId}/entity-type/{entityType}": {
+      "schema": null,
+      "fields": [
+        "attachments"
+      ],
+      "required": [
+        "attachments"
       ],
       "acceptsAnyField": false
     },
@@ -362,7 +414,19 @@
       ],
       "acceptsAnyField": false
     },
+    "POST /api/v1/attachment/web/presign/entity-id/{entityId}/entity-type/{entityType}": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/attachment/web/presign/entityId/{entityId}/entityType/{entityType}": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/attachment/web/register/entity-id/{entityId}/entity-type/{entityType}": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -2131,6 +2195,12 @@
       "acceptsAnyField": false
     },
     "PATCH /api/v1/employee/batch": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/employee/web/employee-id/{employeeId}/manager-id/{managerId}": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -4140,7 +4210,7 @@
       ],
       "acceptsAnyField": false
     },
-    "PATCH /api/v1/leave-requests/requestId/{requestId}": {
+    "PATCH /api/v1/leave-requests/request-id/{requestId}": {
       "schema": "LeaveRequestUpdateFieldsDto",
       "fields": [
         "contactDuringLeave",
@@ -4155,7 +4225,7 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/leave-requests/requestId/{requestId}/cancel": {
+    "POST /api/v1/leave-requests/request-id/{requestId}/cancel": {
       "schema": "LeaveCancellationDto",
       "fields": [
         "reason"
@@ -4163,13 +4233,13 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/leave-requests/requestId/{requestId}/submit": {
+    "POST /api/v1/leave-requests/request-id/{requestId}/submit": {
       "schema": null,
       "fields": [],
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/leave-requests/requestId/{requestId}/withdraw": {
+    "POST /api/v1/leave-requests/request-id/{requestId}/withdraw": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -4217,6 +4287,18 @@
       "fields": [
         "reason"
       ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/web/employee-id/{employeeId}/submit": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/web/employee-id/{employeeId}/withdraw": {
+      "schema": null,
+      "fields": [],
       "required": [],
       "acceptsAnyField": false
     },
@@ -6971,7 +7053,7 @@
       ],
       "acceptsAnyField": false
     },
-    "POST /api/v1/workCategories": {
+    "POST /api/v1/work-categories": {
       "schema": "CategoryCreationDto",
       "fields": [
         "description",

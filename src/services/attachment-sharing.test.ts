@@ -5,7 +5,7 @@ import { parseAttachment } from '../types/attachment/attachment';
 import { attachmentService } from './attachment-service';
 
 // A client or owner reads only the files shared with them (echno-backend
-// #1144). Staff share a file through PATCH /attachment/web/attachmentId/{id}/sharing.
+// #1144). Staff share a file through PATCH /attachment/web/attachment-id/{id}/sharing.
 
 afterEach(() => {
   (api.patch as unknown as { mockRestore?: () => void }).mockRestore?.();
@@ -23,7 +23,7 @@ describe('sharing a file with the client', () => {
     const file = await attachmentService.setSharedWithClient(88, true);
 
     expect(api.patch).toHaveBeenCalledWith(
-      '/attachment/web/attachmentId/88/sharing',
+      '/attachment/web/attachment-id/88/sharing',
       { sharedWithClient: true }
     );
     expect(file.sharedWithClient).toBe(true);

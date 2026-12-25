@@ -30,7 +30,7 @@ type ApiResponse = any;
  *   GET    /issues/comments/web                       → IssueCommentDto[]        (full)
  *   GET    /issues/comments/web/{id}                  → IssueCommentDto          (full)
  *   POST   /issues/comments/web                       → IssueCommentSimpleDto    (partial — optional scalars may be absent)
- *   GET    /issues/comments/web/issueId/{issueId}     → IssueCommentDto[]        (full)
+ *   GET    /issues/comments/web/issue-id/{issueId}     → IssueCommentDto[]        (full)
  *   DELETE /issues/comments/web/{id}                  → ApiResponse              (ack only)
  *
  * `IssueComment` is a shallow type (scalars only); no nested keys to
@@ -137,7 +137,7 @@ export const issueCommentService = {
   /**
    * Fetches every comment for a given issue.
    *
-   * `GET /issues/comments/web/issueId/{issueId}` → `IssueCommentDto[]` (full).
+   * `GET /issues/comments/web/issue-id/{issueId}` → `IssueCommentDto[]` (full).
    *
    * @param issueId - Surrogate ID of the parent issue.
    * @returns A resolved array of {@link IssueComment} objects.
@@ -145,7 +145,7 @@ export const issueCommentService = {
    */
   async getByIssueId(issueId: number): Promise<IssueComment[]> {
     const data = await api.get<ApiResponse[]>(
-      `/issues/comments/web/issueId/${issueId}`
+      `/issues/comments/web/issue-id/${issueId}`
     );
     return safeParseIssueComments(data);
   },

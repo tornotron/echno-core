@@ -28,9 +28,9 @@ None.
 Not checked, and not claimed to be. Each one is a place a wrong field name would
 go unnoticed.
 
-- src/services/attachment-service.ts:113  POST /api/v1/attachment/web/entityId/{}/entityType/{}  (body is a FormData assembled by the caller)
-- src/services/attachment-service.ts:139  POST /api/v1/attachment/web/presign/entityId/{}/entityType/{}  (body is an array, which has no top-level field names)
-- src/services/attachment-service.ts:162  POST /api/v1/attachment/web/register/entityId/{}/entityType/{}  (body is an array, which has no top-level field names)
+- src/services/attachment-service.ts:113  POST /api/v1/attachment/web/entity-id/{}/entity-type/{}  (body is a FormData assembled by the caller)
+- src/services/attachment-service.ts:139  POST /api/v1/attachment/web/presign/entity-id/{}/entity-type/{}  (body is an array, which has no top-level field names)
+- src/services/attachment-service.ts:162  POST /api/v1/attachment/web/register/entity-id/{}/entity-type/{}  (body is an array, which has no top-level field names)
 - src/services/attendance-service.ts:419  POST /api/v1/attendance/web/check-in  (the payload travels in the query string, not the body)
 - src/services/attendance-service.ts:442  POST /api/v1/attendance/web/clock-event  (the payload travels in the query string, not the body)
 - src/services/contract-billing-service.ts:427  POST /api/v1/contract-billing/web/bills/{}/documents/presign  (body is an array, which has no top-level field names)

@@ -40,16 +40,16 @@ function safeParseAttachment(data: ApiResponse): Attachment {
  * typed, parse-safe convenience methods for attachment operations.
  *
  * Expected backend structure:
- * - GET /attachment/web/entityId/{entityId}/entityType/{entityType} - Fetch attachment
- * - POST /attachment/web/entityId/{entityId}/entityType/{entityType} - Upload attachment
- * - DELETE /attachment/web/attachmentId/{id} - Delete attachment by ID
+ * - GET /attachment/web/entity-id/{entityId}/entity-type/{entityType} - Fetch attachment
+ * - POST /attachment/web/entity-id/{entityId}/entity-type/{entityType} - Upload attachment
+ * - DELETE /attachment/web/attachment-id/{id} - Delete attachment by ID
  */
 export const attachmentService = {
   /**
    * Get single attachment by entity ID and attachment type.
    * Use this for cases where only one attachment is expected (profile picture, CV, logo).
    *
-   * Endpoint: GET /attachment/web/entityId/{entityId}/entityType/{entityType}
+   * Endpoint: GET /attachment/web/entity-id/{entityId}/entity-type/{entityType}
    * Returns an array of attachments, we take the first one.
    *
    * @param {number} entityId - ID of the entity (user, organization, etc.)
@@ -59,7 +59,7 @@ export const attachmentService = {
    */
   async getByEntity(entityId: number, entityType: string): Promise<Attachment> {
     const data = await api.get<ApiResponse[]>(
-      `/attachment/web/entityId/${entityId}/entityType/${entityType}`
+      `/attachment/web/entity-id/${entityId}/entity-type/${entityType}`
     );
 
     // API returns an array, take the first attachment
@@ -74,7 +74,7 @@ export const attachmentService = {
    * Get all attachments by entity ID and attachment type.
    * Use this for cases where multiple attachments are expected (task files, issue attachments).
    *
-   * Endpoint: GET /attachment/web/entityId/{entityId}/entityType/{entityType}
+   * Endpoint: GET /attachment/web/entity-id/{entityId}/entity-type/{entityType}
    *
    * @param {number} entityId - ID of the entity (task, issue, etc.)
    * @param {string} entityType - Type of attachment (e.g., 'TASK_ATTACHMENT', 'ISSUE_ATTACHMENT')
@@ -86,7 +86,7 @@ export const attachmentService = {
     entityType: string
   ): Promise<Attachment[]> {
     const data = await api.get<ApiResponse[]>(
-      `/attachment/web/entityId/${entityId}/entityType/${entityType}`
+      `/attachment/web/entity-id/${entityId}/entity-type/${entityType}`
     );
 
     // API returns an array
@@ -100,7 +100,7 @@ export const attachmentService = {
   /**
    * Upload a new attachment file for an entity.
    *
-   * Endpoint: POST /v1/attachment/web/entityId/{entityId}/entityType/{entityType}
+   * Endpoint: POST /v1/attachment/web/entity-id/{entityId}/entity-type/{entityType}
    */
   async upload(request: UploadAttachmentRequest): Promise<Attachment> {
     const formData = new FormData();
@@ -111,7 +111,7 @@ export const attachmentService = {
       formData.append('file', file);
     }
     const data = await api.postFormData<ApiResponse>(
-      `/attachment/web/entityId/${request.entityId}/entityType/${request.entityType}`,
+      `/attachment/web/entity-id/${request.entityId}/entity-type/${request.entityType}`,
       formData
     );
     return safeParseAttachment(data);
@@ -121,7 +121,7 @@ export const attachmentService = {
    * Step 1 of the direct-to-storage flow: declare the files and receive a
    * short-lived signed PUT url per file.
    *
-   * Endpoint: POST /attachment/web/presign/entityId/{entityId}/entityType/{entityType}
+   * Endpoint: POST /attachment/web/presign/entity-id/{entityId}/entity-type/{entityType}
    * Body: UploadRequest[] → returns PresignedUpload[] (15-minute expiry).
    *
    * The returned array aligns index-for-index with the request array (the
@@ -137,7 +137,7 @@ export const attachmentService = {
     requests: UploadRequest[]
   ): Promise<PresignedUpload[]> {
     const data = await api.post<ApiResponse[]>(
-      `/attachment/web/presign/entityId/${entityId}/entityType/${entityType}`,
+      `/attachment/web/presign/entity-id/${entityId}/entity-type/${entityType}`,
       requests
     );
     if (!Array.isArray(data)) {
@@ -151,7 +151,7 @@ export const attachmentService = {
    * server HEAD-checks each key exists in storage before recording it, so only
    * keys whose PUT actually succeeded may be passed here.
    *
-   * Endpoint: POST /attachment/web/register/entityId/{entityId}/entityType/{entityType}
+   * Endpoint: POST /attachment/web/register/entity-id/{entityId}/entity-type/{entityType}
    * Body: RegisterUploadRequest[] → returns AttachmentDto[] (201).
    */
   async registerUploads(
@@ -160,7 +160,7 @@ export const attachmentService = {
     requests: RegisterUploadRequest[]
   ): Promise<Attachment[]> {
     const data = await api.post<ApiResponse[]>(
-      `/attachment/web/register/entityId/${entityId}/entityType/${entityType}`,
+      `/attachment/web/register/entity-id/${entityId}/entity-type/${entityType}`,
       requests
     );
     if (!Array.isArray(data)) {
@@ -377,7 +377,7 @@ export const attachmentService = {
 
   /**
    * Share a file with the client or owner of its project, or stop sharing it.
-   * Endpoint: PATCH /attachment/web/attachmentId/{id}/sharing
+   * Endpoint: PATCH /attachment/web/attachment-id/{id}/sharing
    *
    * @param id - Attachment ID
    * @param sharedWithClient - True to let the client or owner read the file
@@ -390,7 +390,7 @@ export const attachmentService = {
     sharedWithClient: boolean
   ): Promise<Attachment> {
     const data = await api.patch<unknown>(
-      `/attachment/web/attachmentId/${id}/sharing`,
+      `/attachment/web/attachment-id/${id}/sharing`,
       { sharedWithClient }
     );
     return parseAttachment(data);
@@ -398,14 +398,14 @@ export const attachmentService = {
 
   /**
    * Delete an attachment by ID.
-   * Endpoint: DELETE /attachment/web/attachmentId/{id}
+   * Endpoint: DELETE /attachment/web/attachment-id/{id}
    *
    * @param {number} id - Attachment ID to delete
    * @returns {Promise<void>} Resolves when delete completes
    * @throws {ApiError} on network or server errors
    */
   async delete(id: number): Promise<void> {
-    await api.delete(`/attachment/web/attachmentId/${id}`);
+    await api.delete(`/attachment/web/attachment-id/${id}`);
   },
 
   /**

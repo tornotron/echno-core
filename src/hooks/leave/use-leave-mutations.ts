@@ -499,7 +499,7 @@ export const useSubmitLeaveRequest = () => {
       requestId: number;
     }) => leaveService.submitRequest(employeeId, requestId),
     onSuccess: (data) => {
-      // POST /leave-requests/web/employeeId/{employeeId}/submit → LeaveRequestDto (full).
+      // POST /leave-requests/web/employee-id/{employeeId}/submit → LeaveRequestDto (full).
       // Patch detail + lists; balance recompute is server-side; pending
       // approvals are scoped per approver and the approver set is opaque to
       // this employee context — invalidate the request-list namespace to
@@ -598,7 +598,7 @@ export const useWithdrawLeaveRequest = () => {
       employeeId: number;
     }) => leaveService.withdrawRequest(requestId, employeeId),
     onSuccess: (_, { requestId, employeeId }) => {
-      // POST /leave-requests/web/employeeId/{employeeId}/withdraw → LeaveRequestDto per spec,
+      // POST /leave-requests/web/employee-id/{employeeId}/withdraw → LeaveRequestDto per spec,
       // but leaveService.withdrawRequest returns Promise<void>.
       // FIXME: capture the response and patch instead of invalidating.
       queryClient.invalidateQueries({ queryKey: leaveKeys.request(requestId) });
