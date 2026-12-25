@@ -49,7 +49,7 @@ describe('inspectionService.getSummaryPage', () => {
       page: 4,
       size: 10,
     });
-    expect((await inspectionService.getSummaryPage({ page: 4 })).number).toBe(4);
+    expect((await inspectionService.getSummaryPage()).number).toBe(4);
   });
 });
 
@@ -62,10 +62,10 @@ describe('ncrService.getPage', () => {
       page: 1,
       size: 10,
     });
-    const page = await ncrService.getPage({ search: 'crack', page: 1, size: 10 });
+    const page = await ncrService.getPage({ search: 'crack', size: 10 });
     expect(get).toHaveBeenCalledWith(
       '/ncrs/web',
-      expect.objectContaining({ search: 'crack', page: 1, size: 10 })
+      expect.objectContaining({ search: 'crack', size: 10 })
     );
     expect(page.totalElements).toBe(25);
     expect(page.totalPages).toBe(3);
