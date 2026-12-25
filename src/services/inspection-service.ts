@@ -31,7 +31,17 @@ import {
   parseDefectPhotoAnnotation,
   ReplaceAnnotationsRequest,
   replaceAnnotationsToJson,
+  InspectionSummary,
+  parseInspectionSummary,
+  RecordCheckItemRequest,
+  recordCheckItemToJson,
+  InspectionPhotosRequest,
 } from '../types/inspection';
+import {
+  parsePresignedUpload,
+  PresignedUpload,
+  UploadRequest,
+} from '../types/attachment';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -65,6 +75,38 @@ export interface InspectionListParams {
    * every node under it (the subtree).
    */
   spatialNodeId?: string;
+  /** Case-insensitive match on the inspection number, title or location. */
+  search?: string;
+  /** Earliest scheduled date, inclusive (`yyyy-MM-dd`). */
+  from?: string;
+  /** Latest scheduled date, inclusive (`yyyy-MM-dd`). */
+  to?: string;
+}
+
+/** {@link InspectionListParams} with the page to read, for the summary list. */
+export interface InspectionSummaryListParams extends InspectionListParams {
+  page?: number;
+  size?: number;
+}
+
+function listQuery(
+  params: InspectionListParams
+): Record<string, string | number | boolean> {
+  const query: Record<string, string | number | boolean> = {};
+  if (params.projectId !== undefined) query.projectId = params.projectId;
+  if (params.status !== undefined) query.status = params.status;
+  if (params.type !== undefined) query.type = params.type;
+  if (params.category !== undefined) query.category = params.category;
+  if (params.trade !== undefined) query.trade = params.trade;
+  if (params.tradeId !== undefined) query.tradeId = params.tradeId;
+  if (params.result !== undefined) query.result = params.result;
+  if (params.spatialNodeId !== undefined)
+    query.spatialNodeId = params.spatialNodeId;
+  if (params.search !== undefined && params.search.trim() !== '')
+    query.search = params.search.trim();
+  if (params.from !== undefined) query.from = params.from;
+  if (params.to !== undefined) query.to = params.to;
+  return query;
 }
 
 /** Optional paging for the annotation list. */
@@ -167,18 +209,117 @@ export const inspectionService = {
    * @throws {ApiError} On non-2xx responses or if a row fails to parse.
    */
   async getAll(params: InspectionListParams = {}): Promise<Inspection[]> {
-    const query: Record<string, string | number | boolean> = {};
-    if (params.projectId !== undefined) query.projectId = params.projectId;
-    if (params.status !== undefined) query.status = params.status;
-    if (params.type !== undefined) query.type = params.type;
-    if (params.category !== undefined) query.category = params.category;
-    if (params.trade !== undefined) query.trade = params.trade;
-    if (params.tradeId !== undefined) query.tradeId = params.tradeId;
-    if (params.result !== undefined) query.result = params.result;
-    if (params.spatialNodeId !== undefined)
-      query.spatialNodeId = params.spatialNodeId;
-    const data = await api.get<ApiResponse>(BASE, query);
+    const data = await api.get<ApiResponse>(BASE, listQuery(params));
     return safeParseInspections(data);
+  },
+
+  /**
+   * One page of list rows: no check items or defects, with the project and
+   * inspector named. Takes the same filters as {@link getAll}.
+   */
+  async getSummaries(
+    params: InspectionSummaryListParams = {}
+  ): Promise<InspectionSummary[]> {
+    const query = listQuery(params);
+    if (params.page !== undefined) query.page = params.page;
+    if (params.size !== undefined) query.size = params.size;
+    const data = await api.get<ApiResponse>(`${BASE}/summary`, query);
+    const items: unknown[] = Array.isArray(data?.content) ? data.content : [];
+    try {
+      return items.map((item) => parseInspectionSummary(item));
+    } catch (error) {
+      logger.error('Failed to parse inspection summaries:', error);
+      throw new ApiError(
+        'Failed to process inspections data. Please try again.',
+        422
+      );
+    }
+  },
+
+  /**
+   * Records one check point and leaves the others as stored. Returns the whole
+   * inspection with its new version.
+   */
+  async recordCheckItem(
+    id: string,
+    itemId: string,
+    req: RecordCheckItemRequest
+  ): Promise<Inspection> {
+    const data = await api.patch<ApiResponse>(
+      `${BASE}/${id}/check-items/${itemId}`,
+      recordCheckItemToJson(req)
+    );
+    return safeParseInspection(data);
+  },
+
+  /**
+   * Step one of adding photos: an upload URL per image. PUT each file to its
+   * `url` with the same Content-Type, then pass the `key`s to
+   * {@link addCheckItemPhotos} or {@link addDefectPhotos}.
+   */
+  async presignPhotos(
+    id: string,
+    uploads: UploadRequest[]
+  ): Promise<PresignedUpload[]> {
+    const data = await api.post<ApiResponse[]>(
+      `${BASE}/${id}/photos/presign`,
+      uploads
+    );
+    return Array.isArray(data) ? data.map((item) => parsePresignedUpload(item)) : [];
+  },
+
+  async addCheckItemPhotos(
+    id: string,
+    itemId: string,
+    req: InspectionPhotosRequest
+  ): Promise<Inspection> {
+    const data = await api.post<ApiResponse>(
+      `${BASE}/${id}/check-items/${itemId}/photos`,
+      req
+    );
+    return safeParseInspection(data);
+  },
+
+  async removeCheckItemPhoto(
+    id: string,
+    itemId: string,
+    key: string,
+    version?: number
+  ): Promise<Inspection> {
+    const query: Record<string, string | number> = { key };
+    if (version !== undefined) query.version = version;
+    const data = await api.delete<ApiResponse>(
+      `${BASE}/${id}/check-items/${itemId}/photos`,
+      query
+    );
+    return safeParseInspection(data);
+  },
+
+  async addDefectPhotos(
+    id: string,
+    defectId: string,
+    req: InspectionPhotosRequest
+  ): Promise<Inspection> {
+    const data = await api.post<ApiResponse>(
+      `${BASE}/${id}/defects/${defectId}/photos`,
+      req
+    );
+    return safeParseInspection(data);
+  },
+
+  async removeDefectPhoto(
+    id: string,
+    defectId: string,
+    key: string,
+    version?: number
+  ): Promise<Inspection> {
+    const query: Record<string, string | number> = { key };
+    if (version !== undefined) query.version = version;
+    const data = await api.delete<ApiResponse>(
+      `${BASE}/${id}/defects/${defectId}/photos`,
+      query
+    );
+    return safeParseInspection(data);
   },
 
   /**

@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "f8f2ab0bde76676feb2fe0e139828fa977c9eba117d1a374d4b0f631232a0432"
+    "sha256": "cf9c20b657a97c1a94380796d2b6fa9798429c60c819ebd25a75580d781d192a"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -3370,6 +3370,7 @@
         "trade",
         "tradeId",
         "type",
+        "version",
         "weatherConditions"
       ],
       "required": [
@@ -3391,6 +3392,39 @@
       ],
       "acceptsAnyField": false
     },
+    "PATCH /api/v1/inspections/web/{id}/check-items/{itemId}": {
+      "schema": "RecordCheckItemRequest",
+      "fields": [
+        "measurement",
+        "remarks",
+        "status",
+        "version"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/web/{id}/check-items/{itemId}/photos": {
+      "schema": "InspectionPhotosRequest",
+      "fields": [
+        "keys",
+        "version"
+      ],
+      "required": [
+        "keys"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/web/{id}/defects/{defectId}/photos": {
+      "schema": "InspectionPhotosRequest",
+      "fields": [
+        "keys",
+        "version"
+      ],
+      "required": [
+        "keys"
+      ],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/inspections/web/{id}/evidence": {
       "schema": null,
       "fields": [
@@ -3408,6 +3442,12 @@
       "acceptsAnyField": false
     },
     "POST /api/v1/inspections/web/{id}/evidence/register": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/web/{id}/photos/presign": {
       "schema": null,
       "fields": [],
       "required": [],
@@ -3440,6 +3480,7 @@
         "trade",
         "tradeId",
         "type",
+        "version",
         "weatherConditions"
       ],
       "required": [
@@ -3461,6 +3502,39 @@
       ],
       "acceptsAnyField": false
     },
+    "PATCH /api/v1/inspections/{id}/check-items/{itemId}": {
+      "schema": "RecordCheckItemRequest",
+      "fields": [
+        "measurement",
+        "remarks",
+        "status",
+        "version"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/{id}/check-items/{itemId}/photos": {
+      "schema": "InspectionPhotosRequest",
+      "fields": [
+        "keys",
+        "version"
+      ],
+      "required": [
+        "keys"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/{id}/defects/{defectId}/photos": {
+      "schema": "InspectionPhotosRequest",
+      "fields": [
+        "keys",
+        "version"
+      ],
+      "required": [
+        "keys"
+      ],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/inspections/{id}/evidence": {
       "schema": null,
       "fields": [
@@ -3478,6 +3552,12 @@
       "acceptsAnyField": false
     },
     "POST /api/v1/inspections/{id}/evidence/register": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/inspections/{id}/photos/presign": {
       "schema": null,
       "fields": [],
       "required": [],
