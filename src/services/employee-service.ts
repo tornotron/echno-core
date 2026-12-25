@@ -241,7 +241,7 @@ export const employeeService = {
   /**
    * Assigns a manager to an employee.
    *
-   * `PUT /employee/web/employeeId/{employeeId}/managerId/{managerId}` →
+   * `PUT /employee/web/employee-id/{employeeId}/manager-id/{managerId}` →
    * `EmployeeDto` (full).
    *
    * @param employeeId - Surrogate ID of the employee whose manager is being set.
@@ -254,7 +254,7 @@ export const employeeService = {
     managerId: number
   ): Promise<Employee> {
     const data = await api.put<ApiResponse>(
-      `/employee/web/employeeId/${employeeId}/managerId/${managerId}`,
+      `/employee/web/employee-id/${employeeId}/manager-id/${managerId}`,
       {}
     );
     return safeParseEmployee(data);
@@ -263,7 +263,7 @@ export const employeeService = {
   /**
    * Removes the current manager from an employee.
    *
-   * `DELETE /employee/web/employeeId/{employeeId}/manager` →
+   * `DELETE /employee/web/employee-id/{employeeId}/manager` →
    * `EmployeeDto` (full).
    *
    * @param employeeId - Surrogate ID of the employee whose manager is being cleared.
@@ -272,7 +272,7 @@ export const employeeService = {
    */
   async removeManager(employeeId: number): Promise<Employee> {
     const data = await api.delete<ApiResponse>(
-      `/employee/web/employeeId/${employeeId}/manager`
+      `/employee/web/employee-id/${employeeId}/manager`
     );
     return safeParseEmployee(data);
   },
@@ -280,7 +280,7 @@ export const employeeService = {
   /**
    * Fetches the direct reports of a manager.
    *
-   * `GET /employee/web/managerId/{managerId}/subordinates` →
+   * `GET /employee/web/manager-id/{managerId}/subordinates` →
    * `EmployeeDto[]` (full).
    *
    * @param managerId - Surrogate ID of the manager.
@@ -289,7 +289,7 @@ export const employeeService = {
    */
   async getSubordinates(managerId: number): Promise<Employee[]> {
     const data = await api.get<ApiResponse[]>(
-      `/employee/web/managerId/${managerId}/subordinates`
+      `/employee/web/manager-id/${managerId}/subordinates`
     );
     return safeParseEmployees(data);
   },

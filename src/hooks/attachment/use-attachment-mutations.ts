@@ -124,7 +124,7 @@ export function useUploadAttachment() {
     mutationFn: (request: UploadAttachmentRequest) =>
       attachmentService.upload(request),
     onSuccess: (attachment: Attachment, variables) => {
-      // POST /attachment/web/entityId/{entityId}/entityType/{entityType}
+      // POST /attachment/web/entity-id/{entityId}/entity-type/{entityType}
       // → full `AttachmentDto`. Backend doc labels this `ResponseDto` but the
       // service parses it as a single Attachment — naming drift, not a
       // partial-DTO response.
@@ -224,7 +224,7 @@ export function useDeleteAttachment() {
   return useMutation({
     mutationFn: (id: number) => attachmentService.delete(id),
     onSuccess: (_void, id) => {
-      // DELETE /attachment/web/attachmentId/{id} → ApiResponse (Rule C, void).
+      // DELETE /attachment/web/attachment-id/{id} → ApiResponse (Rule C, void).
       //
       // Strip the attachment from every cached parent shape across all six
       // namespaces. `setQueriesData` calls the updater for each matched
@@ -298,7 +298,7 @@ function replaceAttachment<T>(data: T, updated: Attachment): T {
 
 /**
  * Hook to share a file with the client or owner of its project, or stop
- * sharing it (`PATCH /attachment/web/attachmentId/{id}/sharing`).
+ * sharing it (`PATCH /attachment/web/attachment-id/{id}/sharing`).
  *
  * Patches the file in every parent cache that embeds it directly, then
  * refetches the active parents and attachment lists so nested copies and

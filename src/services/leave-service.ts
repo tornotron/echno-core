@@ -693,7 +693,7 @@ export const leaveService = {
   /**
    * Submits a draft request into the approval workflow.
    *
-   * `POST /leave-requests/web/employeeId/{employeeId}/submit?requestId={requestId}`
+   * `POST /leave-requests/web/employee-id/{employeeId}/submit?requestId={requestId}`
    * → `LeaveRequestDto` (full).
    *
    * @param employeeId - Surrogate id of the owning employee (path segment).
@@ -706,7 +706,7 @@ export const leaveService = {
     requestId: number
   ): Promise<LeaveRequest> {
     const data = await api.post<ApiResponse>(
-      `/leave-requests/web/employeeId/${employeeId}/submit`,
+      `/leave-requests/web/employee-id/${employeeId}/submit`,
       {},
       { requestId }
     );
@@ -740,7 +740,7 @@ export const leaveService = {
   /**
    * Withdraws a pending (already-submitted) leave request.
    *
-   * `POST /leave-requests/web/employeeId/{employeeId}/withdraw?requestId={requestId}`.
+   * `POST /leave-requests/web/employee-id/{employeeId}/withdraw?requestId={requestId}`.
    * The response body is discarded.
    *
    * `employeeId` is a path variable rather than a query parameter because
@@ -759,7 +759,7 @@ export const leaveService = {
    */
   async withdrawRequest(requestId: number, employeeId: number): Promise<void> {
     await api.post(
-      `/leave-requests/web/employeeId/${employeeId}/withdraw`,
+      `/leave-requests/web/employee-id/${employeeId}/withdraw`,
       {},
       { requestId }
     );

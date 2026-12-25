@@ -1,7 +1,7 @@
 /**
  * `leaveService.withdrawRequest` posted to `/leave-requests/web/withdraw`,
  * which no controller publishes. The mapping is
- * `POST /leave-requests/web/employeeId/{employeeId}/withdraw` with `requestId`
+ * `POST /leave-requests/web/employee-id/{employeeId}/withdraw` with `requestId`
  * as a query parameter, and `employeeId` has to be in the path because the
  * authorization rule reads it from there. A status code cannot tell a missing
  * route from a present one behind Spring Security, so the path is pinned here.
@@ -24,7 +24,7 @@ describe('withdrawing a leave request carries the employee in the path', () => {
 
     expect(post).toHaveBeenCalledTimes(1);
     expect(post.mock.calls[0]?.[0]).toBe(
-      '/leave-requests/web/employeeId/7/withdraw'
+      '/leave-requests/web/employee-id/7/withdraw'
     );
   });
 

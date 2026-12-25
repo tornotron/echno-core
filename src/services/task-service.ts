@@ -27,7 +27,7 @@ type ApiResponse = any;
  *   GET    /tasks/web                           → TaskDto[]       (full, capped)
  *   GET    /tasks/web/paginated                 → Page<TaskDto>   (full)
  *   GET    /tasks/web/{id}                      → TaskDto         (full)
- *   GET    /tasks/web/projectId/{projectId}     → TaskDto[]       (full)
+ *   GET    /tasks/web/project-id/{projectId}     → TaskDto[]       (full)
  *   POST   /tasks/web                           → TaskSimpleDto   (partial — no nested)
  *   PATCH  /tasks/web/{id}                      → TaskSimpleDto   (partial — no nested)
  *   DELETE /tasks/web/{id}                      → ApiResponse     (ack only)
@@ -145,7 +145,7 @@ export const taskService = {
   /**
    * Fetches every task belonging to one project.
    *
-   * `GET /tasks/web/projectId/{projectId}` → `TaskDto[]` (full). The filter
+   * `GET /tasks/web/project-id/{projectId}` → `TaskDto[]` (full). The filter
    * runs in the database over the project's own tasks, not over a page of the
    * tenant's.
    *
@@ -155,7 +155,7 @@ export const taskService = {
    */
   async getByProjectId(projectId: number): Promise<Task[]> {
     const data = await api.get<ApiResponse[]>(
-      `/tasks/web/projectId/${projectId}`
+      `/tasks/web/project-id/${projectId}`
     );
     return safeParseTasks(data);
   },

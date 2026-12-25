@@ -29,7 +29,7 @@ type ApiResponse = any;
  *   GET    /issues/web                        → IssueDto[]        (full)
  *   GET    /issues/web/{id}                   → IssueDto          (full)
  *   GET    /issues/web/project/{projectId}    → IssueDto[]        (full)
- *   GET    /issues/web/taskId/{taskId}        → IssueDto[]        (full)
+ *   GET    /issues/web/task-id/{taskId}        → IssueDto[]        (full)
  *   POST   /issues/web        (multipart)     → IssueSimpleDto    (partial — comments, attachments, taskName may be absent)
  *   PATCH  /issues/web/{id}   (multipart)     → IssueSimpleDto    (partial — same as POST)
  *   DELETE /issues/web/{id}                   → ApiResponse       (ack only)
@@ -326,14 +326,14 @@ export const issueService = {
   /**
    * Fetches every issue belonging to a given task.
    *
-   * `GET /issues/web/taskId/{taskId}` → `IssueDto[]` (full).
+   * `GET /issues/web/task-id/{taskId}` → `IssueDto[]` (full).
    *
    * @param taskId - Surrogate ID of the parent task.
    * @returns A resolved array of {@link Issue} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getByTaskId(taskId: number): Promise<Issue[]> {
-    const data = await api.get<ApiResponse[]>(`/issues/web/taskId/${taskId}`);
+    const data = await api.get<ApiResponse[]>(`/issues/web/task-id/${taskId}`);
     return safeParseIssues(data);
   },
 

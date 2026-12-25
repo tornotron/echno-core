@@ -39,7 +39,7 @@ describe('taskService.getByProjectId', () => {
     await taskService.getByProjectId(7);
 
     expect(get).toHaveBeenCalledTimes(1);
-    expect(get.mock.calls[0]?.[0]).toBe('/tasks/web/projectId/7');
+    expect(get.mock.calls[0]?.[0]).toBe('/tasks/web/project-id/7');
   });
 
   test('never falls back to reading the whole task list', async () => {

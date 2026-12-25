@@ -7,6 +7,18 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v13.6.0] - 2026-12-26
+
+- The services call the backend's hyphenated paths (tornotron/echno-backend#916, #161):
+  `attachment/web/entity-id/{id}/entity-type/{type}` (list, upload, `presign`, `register`),
+  `attachment/web/attachment-id/{id}` and its `sharing`, `employee/web/employee-id/{id}/manager`,
+  `employee/web/employee-id/{id}/manager-id/{id}`, `employee/web/manager-id/{id}/subordinates`,
+  `issues/comments/web/issue-id/{id}`, `issues/web/task-id/{id}`,
+  `leave-requests/web/employee-id/{id}/submit` and `withdraw`, and `tasks/web/project-id/{id}`.
+  No exported name or type changes. The backend keeps the old camelCase paths as deprecated
+  aliases, so an older core keeps working until it is upgraded.
+  - `etc/request-contract.md` and `etc/backend-request-fields.json` refreshed.
+
 ## [v13.4.0] - 2026-12-26
 
 - Schedule identifiers on a WBS activity: `scheduleId`, `workPackage` and `doneBy` on `WbsActivity`,
