@@ -572,10 +572,12 @@ Entry points: 197
 - IngestTargetType
 - InlinePurchaseOrderItemInput
 - Inspection
+- INSPECTION_CHANGED_TITLE
 - INSPECTION_EVENT_ACTOR_TYPES
 - INSPECTION_EVENT_SUBJECT_TYPES
 - InspectionCategory
 - inspectionCategoryLabels
+- InspectionChanged
 - InspectionCheckItem
 - InspectionCheckItemRequest
 - InspectionDefect
@@ -598,9 +600,12 @@ Entry points: 197
 - inspectionKeys
 - InspectionListParams
 - InspectionOrigin
+- InspectionPhotosRequest
 - InspectionResult
 - inspectionService
 - InspectionStatus
+- InspectionSummary
+- InspectionSummaryListParams
 - InspectionTrade
 - inspectionTradeLabel
 - inspectionTradeLabels
@@ -954,6 +959,7 @@ Entry points: 197
 - parseInspectionOrigin
 - parseInspectionResult
 - parseInspectionStatus
+- parseInspectionSummary
 - parseInspectionTrade
 - parseInspectionType
 - parseInventoryTransaction
@@ -1166,6 +1172,7 @@ Entry points: 197
 - RaisedRisk
 - RaiseRiskRequest
 - readChecklistIncomplete
+- readInspectionChanged
 - readTreatment
 - realtimeQueryOptions
 - Receipt
@@ -1176,6 +1183,8 @@ Entry points: 197
 - ReceiveSiteTransferRequest
 - receiveSiteTransferToJson
 - RecordBillPaymentRequest
+- RecordCheckItemRequest
+- recordCheckItemToJson
 - RecordConstructionInvoicePaymentArgs
 - RecordPaymentArgs
 - RecordPaymentRequest
@@ -3375,6 +3384,7 @@ Entry points: 197
 - AnnotationListParams
 - InspectionListParams
 - inspectionService
+- InspectionSummaryListParams
 
 ## `@tornotron/echno-core/inspection/types`
 
@@ -3423,10 +3433,12 @@ Entry points: 197
 - hasObservationChanges
 - hasPendingReinspection
 - Inspection
+- INSPECTION_CHANGED_TITLE
 - INSPECTION_EVENT_ACTOR_TYPES
 - INSPECTION_EVENT_SUBJECT_TYPES
 - InspectionCategory
 - inspectionCategoryLabels
+- InspectionChanged
 - InspectionCheckItem
 - InspectionCheckItemRequest
 - InspectionDefect
@@ -3443,8 +3455,10 @@ Entry points: 197
 - inspectionEventSubjectTypeLabels
 - inspectionEventTypeLabel
 - InspectionOrigin
+- InspectionPhotosRequest
 - InspectionResult
 - InspectionStatus
+- InspectionSummary
 - InspectionTrade
 - inspectionTradeLabel
 - inspectionTradeLabels
@@ -3508,6 +3522,7 @@ Entry points: 197
 - parseInspectionOrigin
 - parseInspectionResult
 - parseInspectionStatus
+- parseInspectionSummary
 - parseInspectionTrade
 - parseInspectionType
 - parseNcr
@@ -3531,6 +3546,9 @@ Entry points: 197
 - parseTradeCatalogueEntry
 - passedReinspections
 - readChecklistIncomplete
+- readInspectionChanged
+- RecordCheckItemRequest
+- recordCheckItemToJson
 - RegionBox
 - RegionEditKind
 - RegionEditOp

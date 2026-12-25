@@ -7,6 +7,24 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v12.1.0] - 2026-12-25
+
+- Inspections for the mobile apps (tornotron/echno-backend#1155, #1154, #1156). Additive.
+  - `Inspection` gains `version`, `projectName` and `inspectorName`; `UpdateInspectionRequest`
+    gains an optional `version`. A save carrying a version that is no longer current is refused
+    with 409; `readInspectionChanged(error)` and `INSPECTION_CHANGED_TITLE` read that refusal.
+  - `inspectionService.recordCheckItem(id, itemId, req)` with `RecordCheckItemRequest` and
+    `recordCheckItemToJson`: `PATCH /inspections/web/{id}/check-items/{itemId}` records one check
+    point and leaves the rest as stored.
+  - `inspectionService.getSummaries(params)`, `InspectionSummary`, `parseInspectionSummary`:
+    `GET /inspections/web/summary`, one page of list rows without check items or defects.
+  - `InspectionListParams` gains `search`, `from` and `to`; `NcrListParams` gains `search`.
+  - `Ncr` gains `siteEngineerName`, `raisedByName`, `verifiedByName` and `closedByName`.
+  - Inspection photos: `presignPhotos`, `addCheckItemPhotos`, `removeCheckItemPhoto`,
+    `addDefectPhotos`, `removeDefectPhoto` and `InspectionPhotosRequest`. Check points and
+    defects gain `photoUrls`, a display URL per entry of `photos`, empty when the backend sends none.
+  - `etc/public-api.md`, `etc/request-contract.md` and `etc/backend-request-fields.json` updated.
+
 ## [v12.0.0] - 2026-12-25
 
 - Breaking: removed the calls to the invite-code and join endpoints the backend no longer publishes

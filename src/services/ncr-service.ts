@@ -88,6 +88,8 @@ export interface NcrListParams {
    * six separate calls to express the same thing.
    */
   open?: boolean;
+  /** Case-insensitive match on the NCR number or title. */
+  search?: string;
   /** Zero-based page number. */
   page?: number;
   /** Page size. */
@@ -145,6 +147,8 @@ function toQuery(
   if (params.verifiedById !== undefined) query.verifiedById = params.verifiedById;
   if (params.closedById !== undefined) query.closedById = params.closedById;
   if (params.open !== undefined) query.open = params.open;
+  if (params.search !== undefined && params.search.trim() !== '')
+    query.search = params.search.trim();
   if (params.page !== undefined) query.page = params.page;
   if (params.size !== undefined) query.size = params.size;
   return query;

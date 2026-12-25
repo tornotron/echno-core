@@ -480,6 +480,7 @@ const InspectionCheckItemSchema = z.object({
   priority: nullableString,
   spatialNodeId: nullableString,
   spatialPath: z.array(z.unknown()).nullish(),
+  photoUrls: z.array(z.string().nullable()).nullish(),
 });
 
 const InspectionDefectSchema = z.object({
@@ -502,6 +503,7 @@ const InspectionDefectSchema = z.object({
   inspectionTitle: nullableString,
   projectId: optionalNumericId,
   projectName: nullableString,
+  photoUrls: z.array(z.string().nullable()).nullish(),
 });
 
 const InspectionSchema = z.object({
@@ -547,6 +549,9 @@ const InspectionSchema = z.object({
   defects: z.array(z.unknown()).nullish(),
   createdAt: backendDate,
   updatedAt: backendDate,
+  version: nullableNumber,
+  projectName: nullableString,
+  inspectorName: nullableString,
 });
 
 /** A single check point evaluated during an inspection. */
@@ -601,6 +606,12 @@ export interface InspectionCheckItem {
    * breadcrumb with no second call. Empty when `spatialNodeId` is unset.
    */
   spatialPath: SpatialPathSegment[];
+  /**
+   * A short-lived display URL for each entry of `photos`, in the same order
+   * (signed for one hour). An entry is null where the reference does not name an
+   * object Echno stores. Send `photos`, never these URLs, back on a save.
+   */
+  photoUrls: (string | null)[];
 }
 
 /** A defect recorded against an inspection. */
@@ -658,6 +669,12 @@ export interface InspectionDefect {
    * defect the backend rendered outside a full inspection view.
    */
   projectName?: string;
+  /**
+   * A short-lived display URL for each entry of `photos`, in the same order
+   * (signed for one hour). An entry is null where the reference does not name an
+   * object Echno stores. Send `photos`, never these URLs, back on a save.
+   */
+  photoUrls: (string | null)[];
 }
 
 /** A site inspection with its check points and recorded defects. */
@@ -779,6 +796,16 @@ export interface Inspection {
    * breadcrumb with no second call. Empty when `spatialNodeId` is unset.
    */
   spatialPath: SpatialPathSegment[];
+  /**
+   * Version as read. Send it back as `version` on an update (or a single check
+   * point save) and a save from an older copy is refused with 409, read with
+   * {@link readInspectionChanged}. Changes on every save.
+   */
+  version?: number;
+  /** Display name of the project. Unset where `projectId` is unset. */
+  projectName?: string;
+  /** Name of the inspector. Unset where no employee of this organization matches. */
+  inspectorName?: string;
 }
 
 /**
@@ -807,6 +834,7 @@ export function parseInspectionCheckItem(json: unknown): InspectionCheckItem {
     spatialPath: (raw.spatialPath ?? []).map((segment) =>
       parseSpatialPathSegment(segment)
     ),
+    photoUrls: raw.photoUrls ?? [],
   };
 }
 
@@ -837,6 +865,7 @@ export function parseInspectionDefect(json: unknown): InspectionDefect {
     inspectionTitle: raw.inspectionTitle ?? undefined,
     projectId: raw.projectId ?? undefined,
     projectName: raw.projectName ?? undefined,
+    photoUrls: raw.photoUrls ?? [],
   };
 }
 
@@ -901,6 +930,9 @@ export function parseInspection(json: unknown): Inspection {
       : [],
     createdAt: raw.createdAt ?? undefined,
     updatedAt: raw.updatedAt ?? undefined,
+    version: raw.version ?? undefined,
+    projectName: raw.projectName ?? undefined,
+    inspectorName: raw.inspectorName ?? undefined,
   };
 }
 
@@ -1058,6 +1090,11 @@ export interface UpdateInspectionRequest {
   status: InspectionStatus;
   /** Outcome (set once concluded). */
   result?: InspectionResult;
+  /**
+   * The `version` of the inspection as the editor loaded it. When it is no
+   * longer current the update is refused with 409; omitting it skips the check.
+   */
+  version?: number;
   /** Project the inspection belongs to. */
   projectId?: number;
   /** Site location (max 300). */
@@ -1219,6 +1256,203 @@ export function updateInspectionToJson(
     status: dto.status,
   };
   if (dto.result !== undefined) json.result = dto.result;
+  if (dto.version !== undefined) json.version = dto.version;
   inspectionCommonToJson(dto, json);
   return json;
+}
+
+/** The problem title the backend puts on a save made from an out-of-date copy. */
+export const INSPECTION_CHANGED_TITLE = 'Inspection Changed';
+
+/**
+ * The backend's refusal of a save whose `version` is no longer current:
+ * someone else saved the inspection after this copy was read. Reload it and
+ * apply the change again; do not resend automatically.
+ */
+export interface InspectionChanged {
+  /** The sentence the backend wrote. */
+  message: string;
+  inspectionId?: string;
+  inspectionNumber?: string;
+  /** The version the refused request carried. */
+  sentVersion?: number;
+  /** The version now stored, when the backend knew it. */
+  currentVersion?: number;
+}
+
+/**
+ * Reads the stale-copy refusal out of a failed save, or returns undefined for
+ * any other error. Duck-typed on `status` and `body`, like
+ * {@link readChecklistIncomplete}.
+ */
+export function readInspectionChanged(
+  error: unknown
+): InspectionChanged | undefined {
+  if (error === null || typeof error !== 'object') return undefined;
+  const { status, body, message } = error as {
+    status?: unknown;
+    body?: unknown;
+    message?: unknown;
+  };
+  if (status !== 409 || body === null || typeof body !== 'object')
+    return undefined;
+  const raw = body as Record<string, unknown>;
+  if (raw.title !== INSPECTION_CHANGED_TITLE) return undefined;
+  const num = (v: unknown) => (typeof v === 'number' ? v : undefined);
+  return {
+    message:
+      typeof raw.message === 'string'
+        ? raw.message
+        : typeof raw.detail === 'string'
+          ? raw.detail
+          : typeof message === 'string'
+            ? message
+            : '',
+    inspectionId:
+      typeof raw.inspectionId === 'string' ? raw.inspectionId : undefined,
+    inspectionNumber:
+      typeof raw.inspectionNumber === 'string'
+        ? raw.inspectionNumber
+        : undefined,
+    sentVersion: num(raw.sentVersion),
+    currentVersion: num(raw.currentVersion),
+  };
+}
+
+/**
+ * One check point recorded on its own. Every field is optional; an omitted
+ * field keeps its stored value and an empty string clears `remarks` or
+ * `measurement`. Leave `version` out so two inspectors on different check
+ * points never clash.
+ */
+export interface RecordCheckItemRequest {
+  status?: CheckItemStatus;
+  remarks?: string;
+  measurement?: string;
+  version?: number;
+}
+
+/** Serializes a {@link RecordCheckItemRequest}, sending only the fields set. */
+export function recordCheckItemToJson(
+  req: RecordCheckItemRequest
+): Record<string, unknown> {
+  const json: Record<string, unknown> = {};
+  if (req.status !== undefined) json.status = req.status;
+  if (req.remarks !== undefined) json.remarks = req.remarks;
+  if (req.measurement !== undefined) json.measurement = req.measurement;
+  if (req.version !== undefined) json.version = req.version;
+  return json;
+}
+
+/**
+ * Photos uploaded through the inspection's photo presign call, to add to one
+ * check point or defect: the `key` of each presigned upload once the file has
+ * been PUT to its URL.
+ */
+export interface InspectionPhotosRequest {
+  keys: string[];
+  version?: number;
+}
+
+const InspectionSummarySchema = z.object({
+  id: z.string().nullish(),
+  inspectionNumber: nullableString,
+  title: nullableString,
+  type: opaque,
+  category: opaque,
+  trade: opaque,
+  tradeId: nullableString,
+  tradeName: nullableString,
+  status: opaque,
+  result: opaque,
+  projectId: optionalNumericId,
+  projectName: nullableString,
+  location: nullableString,
+  areaInspected: nullableString,
+  scheduledDate: backendDate,
+  scheduledTime: nullableString,
+  inspectorId: unassignedNumericId,
+  inspectorName: nullableString,
+  contractorId: optionalNumericId,
+  totalCheckPoints: nullableNumber,
+  passedCheckPoints: nullableNumber,
+  failedCheckPoints: nullableNumber,
+  defectsFound: nullableNumber,
+  origin: opaque,
+  riskLevel: opaque,
+  spatialNodeId: nullableString,
+  createdAt: backendDate,
+  updatedAt: backendDate,
+});
+
+/**
+ * An inspection as a list row: its scalar fields and counts, with the project
+ * and inspector named, and no check items or defects. Read the inspection by
+ * id for those.
+ */
+export interface InspectionSummary {
+  id: string;
+  inspectionNumber: string;
+  title: string;
+  type: InspectionType;
+  category: InspectionCategory;
+  trade?: InspectionTrade;
+  tradeId?: string;
+  tradeName?: string;
+  status: InspectionStatus;
+  result?: InspectionResult;
+  projectId?: number;
+  projectName?: string;
+  location?: string;
+  areaInspected?: string;
+  scheduledDate?: string;
+  scheduledTime?: string;
+  inspectorId: number | null;
+  inspectorName?: string;
+  contractorId?: number;
+  totalCheckPoints: number;
+  passedCheckPoints: number;
+  failedCheckPoints: number;
+  defectsFound: number;
+  origin: InspectionOrigin;
+  riskLevel?: ComplianceRiskLevel;
+  spatialNodeId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** Parses one row of `GET /inspections/summary`. */
+export function parseInspectionSummary(json: unknown): InspectionSummary {
+  const raw = InspectionSummarySchema.parse(json);
+  const type = parseInspectionType(raw.type);
+  return {
+    id: parseUuid(raw.id, 'parseInspectionSummary.id'),
+    inspectionNumber: raw.inspectionNumber ?? '',
+    title: raw.title ?? '',
+    type,
+    category: parseInspectionCategory(raw.category, type),
+    trade: parseInspectionTrade(raw.trade),
+    tradeId: raw.tradeId ?? undefined,
+    tradeName: raw.tradeName ?? undefined,
+    status: parseInspectionStatus(raw.status),
+    result: parseInspectionResult(raw.result),
+    projectId: raw.projectId ?? undefined,
+    projectName: raw.projectName ?? undefined,
+    location: raw.location ?? undefined,
+    areaInspected: raw.areaInspected ?? undefined,
+    scheduledDate: raw.scheduledDate ?? undefined,
+    scheduledTime: raw.scheduledTime ?? undefined,
+    inspectorId: raw.inspectorId || null,
+    inspectorName: raw.inspectorName ?? undefined,
+    contractorId: raw.contractorId ?? undefined,
+    totalCheckPoints: raw.totalCheckPoints ?? 0,
+    passedCheckPoints: raw.passedCheckPoints ?? 0,
+    failedCheckPoints: raw.failedCheckPoints ?? 0,
+    defectsFound: raw.defectsFound ?? 0,
+    origin: parseInspectionOrigin(raw.origin),
+    riskLevel: parseComplianceRiskLevel(raw.riskLevel),
+    spatialNodeId: raw.spatialNodeId ?? undefined,
+    createdAt: raw.createdAt ?? undefined,
+    updatedAt: raw.updatedAt ?? undefined,
+  };
 }

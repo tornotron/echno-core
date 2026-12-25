@@ -131,6 +131,10 @@ const NcrSchema = z.object({
   inspectionTitle: nullableString,
   projectId: optionalNumericId,
   projectName: nullableString,
+  siteEngineerName: nullableString,
+  raisedByName: nullableString,
+  verifiedByName: nullableString,
+  closedByName: nullableString,
 });
 
 /**
@@ -211,6 +215,14 @@ export interface Ncr {
   projectId?: number;
   /** Display name of that project. Unset where `projectId` is unset. */
   projectName?: string;
+  /** Name of the assigned site engineer. Unset where `siteEngineerId` is unset. */
+  siteEngineerName?: string;
+  /** Name of the employee who raised the report. Unset where `raisedById` is unset. */
+  raisedByName?: string;
+  /** Name of the employee who verified the corrective work. */
+  verifiedByName?: string;
+  /** Name of the employee who closed the report. */
+  closedByName?: string;
 }
 
 /**
@@ -250,6 +262,10 @@ export function parseNcr(json: unknown): Ncr {
     inspectionTitle: raw.inspectionTitle ?? undefined,
     projectId: raw.projectId ?? undefined,
     projectName: raw.projectName ?? undefined,
+    siteEngineerName: raw.siteEngineerName ?? undefined,
+    raisedByName: raw.raisedByName ?? undefined,
+    verifiedByName: raw.verifiedByName ?? undefined,
+    closedByName: raw.closedByName ?? undefined,
   };
 }
 
