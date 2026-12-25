@@ -180,6 +180,7 @@ Entry points: 197
 - ChangePayload
 - ChangePayloadSchema
 - ChangePlanRequest
+- checkItemNeedsPhoto
 - CheckItemStatus
 - CHECKLIST_INCOMPLETE_TITLE
 - ChecklistIncomplete
@@ -646,6 +647,7 @@ Entry points: 197
 - isManager
 - isManagerOrAbove
 - isMemberInvitationOpen
+- isMissingRequiredPhoto
 - isModuleDisabled
 - isNcrOverdue
 - isObservationPending
@@ -754,6 +756,7 @@ Entry points: 197
 - MilestonePayloadSchema
 - MilestoneRequirement
 - MilestoneRequirementRequest
+- MissingPhotoCheckItem
 - MODULE_DISABLED
 - ModuleDescriptor
 - ModuleId
@@ -1173,6 +1176,7 @@ Entry points: 197
 - RaiseRiskRequest
 - readChecklistIncomplete
 - readInspectionChanged
+- readRequiredPhotosMissing
 - readTreatment
 - realtimeQueryOptions
 - Receipt
@@ -1219,6 +1223,8 @@ Entry points: 197
 - removeMember
 - ReplaceAnnotationsRequest
 - replaceAnnotationsToJson
+- REQUIRED_PHOTOS_MISSING_TITLE
+- RequiredPhotosMissing
 - RequirementStatus
 - RequirementStatusRequest
 - RequirementType
@@ -3395,6 +3401,7 @@ Entry points: 197
 - CatalogueEntry
 - CatalogueGroup
 - catalogueGroupLabel
+- checkItemNeedsPhoto
 - CheckItemStatus
 - CHECKLIST_INCOMPLETE_TITLE
 - ChecklistIncomplete
@@ -3467,12 +3474,14 @@ Entry points: 197
 - isAnnotationWithinImage
 - isCheckItemAnswered
 - isLegacyInspectionTrade
+- isMissingRequiredPhoto
 - isNcrOverdue
 - isObservationPending
 - isRegionActive
 - isReviewBatchItemSettled
 - LegacyInspectionTrade
 - MAX_DEFECT_ANNOTATIONS
+- MissingPhotoCheckItem
 - Ncr
 - NcrAction
 - ncrActionLabels
@@ -3547,6 +3556,7 @@ Entry points: 197
 - passedReinspections
 - readChecklistIncomplete
 - readInspectionChanged
+- readRequiredPhotosMissing
 - RecordCheckItemRequest
 - recordCheckItemToJson
 - RegionBox
@@ -3567,6 +3577,8 @@ Entry points: 197
 - rejectReasonLabels
 - ReplaceAnnotationsRequest
 - replaceAnnotationsToJson
+- REQUIRED_PHOTOS_MISSING_TITLE
+- RequiredPhotosMissing
 - REVIEW_BATCH_ITEM_STATUSES
 - REVIEW_BATCH_MAX_IDS
 - ReviewBatchItemResult

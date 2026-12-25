@@ -303,6 +303,103 @@ export function readChecklistIncomplete(
 }
 
 /**
+ * Whether a check point is held to its photo requirement: it is marked
+ * `photosRequired` and was passed or failed. Not-applicable and not-done record
+ * that nothing was checked, so there is nothing to photograph. Mirrors the
+ * backend gate, which refuses a submission while any such check point carries
+ * no photo; see {@link readRequiredPhotosMissing}.
+ */
+export function checkItemNeedsPhoto(item: {
+  photosRequired?: boolean;
+  status: CheckItemStatus;
+}): boolean {
+  return (
+    item.photosRequired === true &&
+    (item.status === CheckItemStatus.PASSED ||
+      item.status === CheckItemStatus.FAILED)
+  );
+}
+
+/**
+ * Whether a check point still lacks a photo it needs before the inspection
+ * can be submitted. A blank reference is not a photo.
+ */
+export function isMissingRequiredPhoto(item: {
+  photosRequired?: boolean;
+  status: CheckItemStatus;
+  photos?: ReadonlyArray<string | null | undefined> | null;
+}): boolean {
+  if (!checkItemNeedsPhoto(item)) return false;
+  return !(item.photos ?? []).some((photo) => !!photo && photo.trim() !== '');
+}
+
+/** One check point missing a required photo, as the backend's 422 body lists it. */
+export type MissingPhotoCheckItem = UnansweredCheckItem;
+
+/** The backend's refusal of a submission with check points missing a required photo. */
+export interface RequiredPhotosMissing {
+  /** The sentence the backend wrote, naming the first few items. */
+  message: string;
+  /** The inspection the refusal is about, when the body named it. */
+  inspectionId?: string;
+  inspectionNumber?: string;
+  /** The check points missing a photo, in checklist order. Never empty. */
+  missingPhotoItems: MissingPhotoCheckItem[];
+}
+
+/** The problem title the backend puts on a submission refused for missing photos. */
+export const REQUIRED_PHOTOS_MISSING_TITLE = 'Photos Missing';
+
+/**
+ * Reads the missing-photo refusal out of a failed update, or returns undefined
+ * for any other error. Duck-typed like {@link readChecklistIncomplete}.
+ */
+export function readRequiredPhotosMissing(
+  error: unknown
+): RequiredPhotosMissing | undefined {
+  if (error === null || typeof error !== 'object') return undefined;
+  const { status, body, message } = error as {
+    status?: unknown;
+    body?: unknown;
+    message?: unknown;
+  };
+  if (status !== 422 || body === null || typeof body !== 'object')
+    return undefined;
+  const raw = body as Record<string, unknown>;
+  if (
+    !Array.isArray(raw.missingPhotoItems) ||
+    raw.missingPhotoItems.length === 0
+  )
+    return undefined;
+  const parsed = z
+    .array(UnansweredCheckItemSchema)
+    .safeParse(raw.missingPhotoItems);
+  if (!parsed.success) return undefined;
+  return {
+    message:
+      typeof raw.message === 'string'
+        ? raw.message
+        : typeof raw.detail === 'string'
+          ? raw.detail
+          : typeof message === 'string'
+            ? message
+            : '',
+    inspectionId:
+      typeof raw.inspectionId === 'string' ? raw.inspectionId : undefined,
+    inspectionNumber:
+      typeof raw.inspectionNumber === 'string'
+        ? raw.inspectionNumber
+        : undefined,
+    missingPhotoItems: parsed.data.map((item) => ({
+      index: item.index,
+      id: item.id ?? undefined,
+      category: item.category ?? '',
+      checkPoint: item.checkPoint ?? '',
+    })),
+  };
+}
+
+/**
  * Narrows an untyped backend string to {@link InspectionType}, defaulting to
  * `QUALITY` when the value is absent or unrecognized.
  */

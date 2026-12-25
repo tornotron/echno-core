@@ -7,6 +7,16 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v12.2.0] - 2026-12-25
+
+- Required photos on inspection check points. Additive.
+  - The backend now refuses a submission while a passed or failed check point marked
+    `photosRequired` carries no photo, with a 422 titled `Photos Missing` that lists the check
+    points under `missingPhotoItems`. `readRequiredPhotosMissing(error)`,
+    `REQUIRED_PHOTOS_MISSING_TITLE`, `RequiredPhotosMissing` and `MissingPhotoCheckItem` read it.
+  - `checkItemNeedsPhoto(item)` and `isMissingRequiredPhoto(item)` apply the same rule on the
+    client, so a screen can hold its submit button back before the server refuses.
+
 ## [v12.1.0] - 2026-12-25
 
 - Inspections for the mobile apps (tornotron/echno-backend#1155, #1154, #1156). Additive.
