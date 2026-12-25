@@ -26,3 +26,32 @@ describe('parseEmployee boundary validation', () => {
     expect(() => parseEmployee({ id: 1 })).toThrow();
   });
 });
+
+describe('parseEmployee accessRoles', () => {
+  test('reads every role held, across the organization and on a project', () => {
+    const employee = parseEmployee({
+      id: 1,
+      organizationId: 5,
+      orgRoles: ['project-manager'],
+      accessRoles: [
+        { roleId: 'r-1', name: 'Project Manager', projectId: null, projectName: null },
+        { roleId: 'r-2', name: 'Site Lead', projectId: 12, projectName: 'Harbour View' },
+      ],
+    });
+
+    expect(employee.accessRoles).toEqual([
+      { roleId: 'r-1', name: 'Project Manager', projectId: undefined, projectName: undefined },
+      { roleId: 'r-2', name: 'Site Lead', projectId: 12, projectName: 'Harbour View' },
+    ]);
+  });
+
+  test('is absent when the backend does not send it', () => {
+    expect(parseEmployee({ id: 1, organizationId: 5 }).accessRoles).toBeUndefined();
+  });
+
+  test('rejects a role with no id', () => {
+    expect(() =>
+      parseEmployee({ id: 1, organizationId: 5, accessRoles: [{ name: 'Site Lead' }] })
+    ).toThrow();
+  });
+});
