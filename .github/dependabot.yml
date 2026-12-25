@@ -1,5 +1,6 @@
 # Weekly dependency updates against development. Minor and patch bumps arrive
-# grouped.
+# grouped. Major versions are never offered: each one is planned as its own piece of
+# work.
 version: 2
 updates:
   - package-ecosystem: bun
@@ -12,6 +13,9 @@ updates:
       bun-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -22,3 +26,6 @@ updates:
       actions-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
