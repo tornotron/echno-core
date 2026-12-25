@@ -119,9 +119,9 @@ export const emailChangeRequestsService = {
    * @throws {ApiError} 400 once decided.
    */
   async reject(id: string, reason?: string): Promise<EmailChangeRequest> {
+    const payload: { reason?: string } = {};
     const trimmed = reason?.trim();
-    return safeParse(
-      await api.post<ApiResponse>(`${BASE}/${id}/reject`, trimmed ? { reason: trimmed } : {})
-    );
+    if (trimmed) payload.reason = trimmed;
+    return safeParse(await api.post<ApiResponse>(`${BASE}/${id}/reject`, payload));
   },
 };
