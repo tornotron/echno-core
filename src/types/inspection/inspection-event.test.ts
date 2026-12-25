@@ -43,6 +43,12 @@ describe('parseInspectionEvent', () => {
     expect(event({ subjectType: 'ncr' }).subjectType).toBe('INSPECTION');
   });
 
+  test('keeps the actor name, and leaves it out when the server sends none', () => {
+    expect(event({ actorName: 'Anita Rao' }).actorName).toBe('Anita Rao');
+    expect(event({ actorName: null }).actorName).toBeUndefined();
+    expect(event({}).actorName).toBeUndefined();
+  });
+
   test('an unknown event type is kept as its wire string', () => {
     expect(event({ eventType: 'evidence.attached' }).eventType).toBe(
       'evidence.attached'

@@ -126,6 +126,7 @@ const InspectionEventSchema = z.object({
   eventType: nullableString,
   actorType: z.unknown().nullish(),
   actorId: nullableString,
+  actorName: nullableString,
   occurredAt: backendDate,
   before: StateSchema,
   after: StateSchema,
@@ -163,6 +164,11 @@ export interface InspectionEvent {
    * device id, a model name or a job name.
    */
   actorId?: string;
+  /**
+   * The name of the person who acted, resolved by the server. Set only for a
+   * `USER` actor it can name; absent for devices, models and jobs.
+   */
+  actorName?: string;
   /** When it happened (ISO string). */
   occurredAt: string;
   /** The changed fields as they were, when the event changed anything. */
@@ -194,6 +200,7 @@ export function parseInspectionEvent(json: unknown): InspectionEvent {
     eventType: raw.eventType ?? '',
     actorType: parseInspectionEventActorType(raw.actorType),
     actorId: raw.actorId ?? undefined,
+    actorName: raw.actorName ?? undefined,
     occurredAt: raw.occurredAt ?? '',
     before: raw.before ?? undefined,
     after: raw.after ?? undefined,
