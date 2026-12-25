@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 201
+Entry points: 197
 
 ## `@tornotron/echno-core`
 
@@ -426,10 +426,7 @@ Entry points: 201
 - ElementTypeCatalogueEntry
 - elementTypeKeys
 - elementTypeService
-- emailBody
-- emailSubject
 - Employee
-- EmployeeDetails
 - employeeKeys
 - EmployeeLookup
 - EmployeePageParams
@@ -479,8 +476,6 @@ Entry points: 201
 - formatRiskNumber
 - formatSpatialPath
 - FoundTermValue
-- GenerateInviteCodeRequest
-- generateInviteCodeToJson
 - GeoLocation
 - getAccrualMethodLabel
 - getApprovalActionLabel
@@ -498,7 +493,6 @@ Entry points: 201
 - getFileTypeColor
 - getFileTypeFromMimeType
 - getFileTypeIcon
-- getInvitationStatus
 - getIssuePriorityColor
 - getIssuePriorityLabel
 - getIssueStatusColor
@@ -620,12 +614,6 @@ Entry points: 201
 - InventoryTransactionType
 - inventoryTransactionTypeBadgeColors
 - inventoryTransactionTypeLabels
-- Invitation
-- InvitationDraft
-- invitationKeys
-- invitationService
-- InvitationStatus
-- invitationToJson
 - Invoice
 - INVOICE_PAGE_SIZE
 - InvoiceLine
@@ -646,10 +634,8 @@ Entry points: 201
 - isEarlyCheckout
 - isEngineer
 - isEntitledStatus
-- isExpired
 - isExtractJobActive
 - isInspector
-- isInvitationValid
 - isLateArrival
 - isLegacyInspectionTrade
 - isManager
@@ -683,7 +669,6 @@ Entry points: 201
 - isSupervisor
 - isSupervisorOrAbove
 - isWithinGeofence
-- JoinOrganizationRequest
 - JournalEntry
 - JournalEntryLine
 - JournalEntryStatus
@@ -972,7 +957,6 @@ Entry points: 201
 - parseInspectionTrade
 - parseInspectionType
 - parseInventoryTransaction
-- parseInvitation
 - parseInvoice
 - parseInvoiceLine
 - parseInvoiceStatus
@@ -1685,7 +1669,6 @@ Entry points: 201
 - useFinanceInvoices
 - useFinancePayment
 - useFinanceSettings
-- useGenerateInviteCode
 - useGRN
 - useGRNs
 - useGRNsByDateRange
@@ -1721,7 +1704,6 @@ Entry points: 201
 - useInventoryTransactionsByStorageLocation
 - useInventoryTransactionsByStorageLocationAndMaterial
 - useInventoryTransactionsByType
-- useInvitationsByOrganization
 - useIssue
 - useIssueComment
 - useIssueComments
@@ -1732,7 +1714,6 @@ Entry points: 201
 - useIssuesByTask
 - useIssuesPage
 - useIssueStats
-- useJoinOrganization
 - useJournalEntries
 - useJournalEntry
 - useLabour
@@ -1866,7 +1847,6 @@ Entry points: 201
 - useRequestDocumentReversal
 - useRequestRegularization
 - useRequestRegularizationByDate
-- useResendInvitation
 - useResendMemberInvitation
 - useResolveChangeConflict
 - useRestoreSpatialNode
@@ -1995,8 +1975,6 @@ Entry points: 201
 - useUpsertPostingAccountMapping
 - useUser
 - useUserEmployees
-- useValidateInviteCode
-- useValidateInviteCodeMutation
 - useVendor
 - useVendorBankAccounts
 - useVendorContacts
@@ -2017,8 +1995,6 @@ Entry points: 201
 - useWorkCategory
 - useWorkingWeek
 - useWorkSubcategories
-- ValidateInviteCodeRequest
-- ValidateInviteCodeResponse
 - Vendor
 - VENDOR_STATUS_COLORS
 - VENDOR_STATUS_LABELS
@@ -2047,7 +2023,6 @@ Entry points: 201
 - wbsService
 - WbsStatus
 - WeekendHolidayTreatment
-- whatsappMessage
 - WorkCategory
 - workCategoryKeys
 - workCategoryService
@@ -2859,7 +2834,6 @@ Entry points: 201
 - useEmployeeRoles
 - useEmployees
 - useEmployeesPage
-- useJoinOrganization
 - useManagerName
 - useManagerNames
 - useManagers
@@ -2900,7 +2874,6 @@ Entry points: 201
 - isManagerOrAbove
 - isSupervisor
 - isSupervisorOrAbove
-- JoinOrganizationRequest
 - MANAGER_ROLES
 - NORMAL_ROLES
 - OrgRole
@@ -3643,42 +3616,6 @@ Entry points: 201
 - parseStorageLocationStock
 - StockDirection
 - StorageLocationStock
-
-## `@tornotron/echno-core/invitation/hooks`
-
-- invitationKeys
-- useGenerateInviteCode
-- useInvitationsByOrganization
-- useResendInvitation
-- useValidateInviteCode
-- useValidateInviteCodeMutation
-
-## `@tornotron/echno-core/invitation/hooks/keys`
-
-- invitationKeys
-
-## `@tornotron/echno-core/invitation/services`
-
-- invitationService
-
-## `@tornotron/echno-core/invitation/types`
-
-- emailBody
-- emailSubject
-- EmployeeDetails
-- GenerateInviteCodeRequest
-- generateInviteCodeToJson
-- getInvitationStatus
-- Invitation
-- InvitationDraft
-- InvitationStatus
-- invitationToJson
-- isExpired
-- isInvitationValid
-- parseInvitation
-- ValidateInviteCodeRequest
-- ValidateInviteCodeResponse
-- whatsappMessage
 
 ## `@tornotron/echno-core/issue-comment/services`
 

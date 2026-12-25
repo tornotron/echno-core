@@ -19,9 +19,6 @@
  * an open invitation. Resend and revoke answer 400 for an accepted or revoked
  * invitation.
  *
- * The invite-code client in `invitation-service` stays alongside this one
- * until web has moved off it.
- *
  * All functions throw {@link ApiError} on non-2xx responses or parse failures.
  */
 

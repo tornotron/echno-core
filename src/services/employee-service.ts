@@ -10,16 +10,9 @@
  * @remarks
  * Two service-level findings to be aware of:
  *
- * 1. There is no direct create on this prefix. `EmployeeControllerWeb` has its
- *    plain `@PostMapping` commented out, so `POST /employee/web` is a path
- *    nothing routes, and {@link employeeService.joinOrganization} is the only
- *    employee create this package can call. A direct create does exist on the
- *    non-web prefix, but it names the organization by `organizationName`
- *    rather than deriving the tenant from the token, so it is not a route the
- *    console should be pointed at without a redesign. This package used to
- *    publish a `create` addressing the absent path, plus a hook that threw
- *    rather than call it; both are gone. Whether a web create should exist is
- *    echno-backend#675.
+ * 1. There is no create. `EmployeeControllerWeb` publishes no create mapping;
+ *    a person joins an organization through an invitation by link (see
+ *    `member-invitations-service`).
  * 2. `PATCH /employee/web/{id}` answers with an `ApiResponse` acknowledgement
  *    (`{ message }`), not the employee. {@link employeeService.update} reads
  *    the record back with {@link employeeService.getById} after the write, so
@@ -40,7 +33,6 @@ import {
   updateEmployeeToJson,
 } from '../types/employee/employee-update';
 import { EmployeeStatus } from '../types/employee/employee-status';
-import { JoinOrganizationRequest } from '../types/employee/employee-join';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -244,58 +236,6 @@ export const employeeService = {
    */
   async delete(id: number): Promise<void> {
     await api.delete(`/employee/web/${id}`);
-  },
-
-  /**
-   * Provisions a new employee record for a user joining an organization.
-   *
-   * `POST /employee/web/joinOrganization/userId/{userId}/organizationId/{organizationId}`
-   * → `EmployeeDto` (full).
-   *
-   * This is the only employee-create code path the backend actually
-   * supports today.
-   *
-   * The path segments are named rather than bare. This package used to send
-   * `/joinOrganization/{userId}/{organizationId}`, which is the shape
-   * `EmployeeController` publishes on the non-web prefix; `EmployeeControllerWeb`
-   * spells both ids out, so every call 404'd. Checked against the controller's
-   * own mapping rather than against a status code, since an unmatched path
-   * behind Spring Security answers 401 exactly as a real one does.
-   *
-   * `status` is sent because `EmployeeJoinOrgDto` marks it required. The
-   * backend field also carries a default of `active`, so an omitted value bound
-   * to the same thing, but the document says required and a client that reads
-   * the document has to be able to satisfy it.
-   *
-   * A newly created employee must have a reporting manager (ClickUp
-   * 14zdkkvrf25, backend #823), so the body is a {@link JoinOrganizationRequest}
-   * whose `managerId` is required. Passing a bare {@link EmployeeStatus} is
-   * still accepted for the one case the backend exempts, the first employee of
-   * an organization with no active employee yet; for any other organization
-   * the backend answers 400 naming `managerId`.
-   *
-   * @param userId - Surrogate ID of the user joining.
-   * @param organizationId - Surrogate ID of the target organization.
-   * @param request - The join details, or a bare status for the first employee.
-   * @returns The newly-created {@link Employee} record.
-   * @throws {ApiError} On non-2xx transport responses or parse failures (status 422).
-   */
-  async joinOrganization(
-    userId: number,
-    organizationId: number,
-    request: EmployeeStatus | JoinOrganizationRequest = EmployeeStatus.active
-  ): Promise<Employee> {
-    const body: JoinOrganizationRequest =
-      typeof request === 'string' ? { managerId: null, status: request } : request;
-    const payload: Record<string, unknown> = {
-      status: body.status ?? EmployeeStatus.active,
-    };
-    if (body.managerId !== null) payload.managerId = body.managerId;
-    const data = await api.post<ApiResponse>(
-      `/employee/web/joinOrganization/userId/${userId}/organizationId/${organizationId}`,
-      payload
-    );
-    return safeParseEmployee(data);
   },
 
   /**

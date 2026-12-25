@@ -8,10 +8,6 @@
  * the email; nobody becomes an employee until they accept with the invited
  * address.
  *
- * Named `MemberInvitation*` so it sits beside the invite-code types in
- * `types/invitation` (`Invitation`, `InvitationStatus`), which stay exported
- * until web has moved off them.
- *
  * Invitation and role ids are UUID strings; projects, managers and shift
  * timings keep their numeric ids.
  */

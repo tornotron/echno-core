@@ -6,7 +6,7 @@
 
 Checked against `tornotron/echno-backend` `development`, reduced into `etc/backend-request-fields.json` by `scripts/backend-contract.ts`.
 
-Write calls in `src/services`: 254
+Write calls in `src/services`: 251
 
 ## Coverage
 
@@ -16,14 +16,12 @@ Write calls in `src/services`: 254
 | sends nothing | 55 |
 | endpoint accepts any field name | 0 |
 | endpoint documents no request body | 0 |
-| endpoint not in the document | 3 |
+| endpoint not in the document | 0 |
 | not readable | 14 |
 
-## Findings (3)
+## Findings (0)
 
-- src/services/employee-service.ts:294  POST /api/v1/employee/web/joinOrganization/userId/{}/organizationId/{}  is not an endpoint in the document
-- src/services/invitation-service.ts:100  POST /api/v1/invitation/web/validate/userId/{}  is not an endpoint in the document
-- src/services/invitation-service.ts:74  POST /api/v1/invitation/web/generateCode/organizationId/{}  is not an endpoint in the document
+None.
 
 ## Call sites this pass cannot read (14)
 

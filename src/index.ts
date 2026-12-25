@@ -69,9 +69,6 @@ export * from './services/organization-service';
 export * from './hooks/organization';
 
 // Invitation
-export * from './types/invitation';
-export * from './services/invitation-service';
-export * from './hooks/invitation';
 
 // Storage Locations
 export * from './types/storage-locations';
@@ -278,8 +275,7 @@ export * from './services/contract-billing-service';
 export * from './hooks/contract-billing';
 
 // Member invitations: invitations by link to join the caller's organization, with the roles the
-// person gets and the employee details the join form collects (tornotron/echno-backend#914). The
-// invite-code exports under `// Invitation` stay until web has moved off them.
+// person gets and the employee details the join form collects (tornotron/echno-backend#914).
 export * from './types/member-invitations';
 export * from './services/member-invitations-service';
 export * from './hooks/member-invitations';

@@ -10,8 +10,8 @@
  *
  * **`employeeService.create`** posted to `/employee/web`, where
  * `EmployeeControllerWeb` has its plain `@PostMapping` commented out. The hook
- * behind it threw rather than make the call, so nothing was ever sent, and the
- * only employee create this package can reach is `joinOrganization`. A direct
+ * behind it threw rather than make the call, so nothing was ever sent. A person
+ * joins an organization through an invitation by link. A direct
  * create does exist on the non-web prefix, but it names the organization by
  * `organizationName` instead of deriving the tenant from the token, so it is
  * not a route the console should be pointed at without a redesign. Whether a
@@ -50,9 +50,6 @@ afterEach(() => {
 describe('calls to routes the backend does not publish', () => {
   test('the employee service offers no direct create', () => {
     expect(employeeService).not.toHaveProperty('create');
-    // The replacement is not "nothing": an employee is still created, through
-    // the one path the controller does publish.
-    expect(typeof employeeService.joinOrganization).toBe('function');
   });
 
   test('the issue-comment service offers no update', () => {

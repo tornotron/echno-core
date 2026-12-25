@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { invitationKeys } from '../invitation/keys';
 import { memberInvitationsKeys } from './keys';
 
 const source = readFileSync(
@@ -14,9 +13,6 @@ describe('memberInvitationsKeys', () => {
     expect(memberInvitationsKeys.detail('5e0f')).toEqual(['member-invitations', 'detail', '5e0f']);
   });
 
-  test('the root is apart from the invite-code root', () => {
-    expect(memberInvitationsKeys.all[0]).not.toBe(invitationKeys.all[0]);
-  });
 });
 
 describe('member invitation mutations', () => {
