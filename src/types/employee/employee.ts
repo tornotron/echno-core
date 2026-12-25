@@ -61,6 +61,16 @@ const EmployeeResponseSchema = z.object({
   experience: money,
   emergencyContact: nullableString,
   orgRoles: z.array(z.string()).nullish(),
+  accessRoles: z
+    .array(
+      z.object({
+        roleId: z.string(),
+        name: nullableString,
+        projectId: optionalNumericId,
+        projectName: nullableString,
+      })
+    )
+    .nullish(),
   attachments: z.array(z.unknown()).nullish(),
   employeeId: nullableString,
   organizationId: opaque,
@@ -79,6 +89,25 @@ const EmployeeResponseSchema = z.object({
   createdAt: backendDate,
   updatedAt: backendDate,
 });
+
+/**
+ * One role an employee holds, as the Roles & Permissions screen names it:
+ * a starting role or one the organization made, across the organization or
+ * on one project. Read-only; roles are changed through the access API.
+ */
+export interface EmployeeAccessRole {
+  /** The role's id. */
+  roleId: string;
+
+  /** The role's display name. */
+  name: string;
+
+  /** The project the role holds on; absent when it holds across the organization. */
+  projectId?: number;
+
+  /** That project's name; absent when the role holds across the organization. */
+  projectName?: string;
+}
 
 /**
  * Authenticated user's employee record within a single organization.
@@ -130,8 +159,18 @@ export interface Employee {
   /**
    * Authorisation roles assigned to this employee. Unknown values are
    * silently dropped during parse (see {@link orgRoleFromString}).
+   *
+   * @deprecated Holds only the old organization roles: roles the
+   *   organization made, and starting roles with no old counterpart, are
+   *   missing. Read {@link Employee.accessRoles} to show what someone holds.
    */
   orgRoles: OrgRole[];
+
+  /**
+   * Every role the employee holds, ordered by role name and then project.
+   * Absent when the backend did not send it (one older than this field).
+   */
+  accessRoles?: EmployeeAccessRole[];
 
   /** Full attachment list returned by the backend. */
   attachments?: Attachment[];
@@ -275,6 +314,14 @@ export function parseEmployee(json: unknown): Employee {
           .map((role) => orgRoleFromString(role))
           .filter((r): r is OrgRole => r !== undefined)
       : [],
+    accessRoles: raw.accessRoles
+      ? raw.accessRoles.map((role) => ({
+          roleId: role.roleId,
+          name: role.name ?? '',
+          projectId: role.projectId ?? undefined,
+          projectName: role.projectName ?? undefined,
+        }))
+      : undefined,
     attachments,
     cv,
     profilePicture,

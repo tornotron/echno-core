@@ -7,6 +7,14 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v13.1.0] - 2026-12-26
+
+- `Employee.accessRoles` (`EmployeeAccessRole[]`): every role the employee holds, starting roles and
+  roles the organization made, across it or on one project, with the role's name and the project's.
+  Read from the backend's new `accessRoles` field on the employee read. Additive.
+- `Employee.orgRoles` is deprecated: it holds only the old organization roles, so custom roles and
+  starting roles with no old counterpart are missing from it. It is still parsed.
+
 ## [v13.0.0] - 2026-12-25
 
 - Breaking: removed `roleManagementService`, `useAssignRole` and `useUnassignRole`. They called

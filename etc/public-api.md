@@ -428,6 +428,7 @@ Entry points: 196
 - elementTypeKeys
 - elementTypeService
 - Employee
+- EmployeeAccessRole
 - employeeKeys
 - EmployeeLookup
 - EmployeePageParams
@@ -2868,6 +2869,7 @@ Entry points: 196
 - ADMIN_ROLES
 - Department
 - Employee
+- EmployeeAccessRole
 - EmployeeLookup
 - EmployeeStatus
 - employeeStatusFromString
