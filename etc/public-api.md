@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 196
+Entry points: 200
 
 ## `@tornotron/echno-core`
 
@@ -429,6 +429,11 @@ Entry points: 196
 - ElementTypeCatalogueEntry
 - elementTypeKeys
 - elementTypeService
+- EmailChangeRequest
+- EmailChangeRequestListParams
+- emailChangeRequestsKeys
+- emailChangeRequestsService
+- EmailChangeStatus
 - Employee
 - EmployeeAccessRole
 - employeeKeys
@@ -641,6 +646,8 @@ Entry points: 196
 - isBimVersionInProgress
 - isCheckItemAnswered
 - isEarlyCheckout
+- isEmailChangeOpen
+- isEmailChangePending
 - isEngineer
 - isEntitledStatus
 - isExtractJobActive
@@ -936,6 +943,7 @@ Entry points: 196
 - parseDownloadUrl
 - parseDrawingEntry
 - parseElementTypeCatalogueEntry
+- parseEmailChangeRequest
 - parseEmployee
 - parseEmployeeLookup
 - parseEvidenceUpload
@@ -1484,6 +1492,7 @@ Entry points: 196
 - useApproveAttendance
 - useApproveConstructionInvoice
 - useApproveDocumentReversal
+- useApproveEmailChange
 - useApproveLeaveRequest
 - useApproverRequests
 - useArchiveIngestPackage
@@ -1529,6 +1538,7 @@ Entry points: 196
 - useCanApprove
 - useCancelConstructionInvoice
 - useCancelDocumentReversal
+- useCancelEmailChange
 - useCancelInvoice
 - useCancelLeaveRequest
 - useCancelSiteTransfer
@@ -1659,6 +1669,7 @@ Entry points: 196
 - useDrawings
 - useDuplicateLeavePolicy
 - useElementTypeCatalogue
+- useEmailChangeRequests
 - useEmployee
 - useEmployeeBalances
 - useEmployeeBalanceSummary
@@ -1777,6 +1788,7 @@ Entry points: 196
 - useMovementById
 - useMovementsByAttendance
 - useMoveSpatialNode
+- useMyEmailChangeRequests
 - useNcrEvents
 - useObligations
 - useObservation
@@ -1862,6 +1874,7 @@ Entry points: 196
 - useReinspectionsByNcr
 - useRejectBillPayment
 - useRejectDocumentReversal
+- useRejectEmailChange
 - useRejectLeaveRequest
 - useRemoveEmployeeFromProject
 - useRemoveManager
@@ -1870,6 +1883,7 @@ Entry points: 196
 - useReparseIngestDocument
 - useReplaceBillAdjustments
 - useRequestDocumentReversal
+- useRequestEmailChange
 - useRequestRegularization
 - useRequestRegularizationByDate
 - useResendMemberInvitation
@@ -2853,6 +2867,33 @@ Entry points: 196
 - rejectDocumentReversalToJson
 - ReversibleDocumentType
 - reversibleDocumentTypeLabels
+
+## `@tornotron/echno-core/email-change-requests/hooks`
+
+- emailChangeRequestsKeys
+- useApproveEmailChange
+- useCancelEmailChange
+- useEmailChangeRequests
+- useMyEmailChangeRequests
+- useRejectEmailChange
+- useRequestEmailChange
+
+## `@tornotron/echno-core/email-change-requests/hooks/keys`
+
+- emailChangeRequestsKeys
+
+## `@tornotron/echno-core/email-change-requests/services`
+
+- emailChangeRequestsService
+
+## `@tornotron/echno-core/email-change-requests/types`
+
+- EmailChangeRequest
+- EmailChangeRequestListParams
+- EmailChangeStatus
+- isEmailChangeOpen
+- isEmailChangePending
+- parseEmailChangeRequest
 
 ## `@tornotron/echno-core/employee/hooks`
 

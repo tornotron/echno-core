@@ -278,6 +278,9 @@ export * from './hooks/contract-billing';
 export * from './types/member-invitations';
 export * from './services/member-invitations-service';
 export * from './hooks/member-invitations';
+export * from './types/email-change-requests';
+export * from './services/email-change-requests-service';
+export * from './hooks/email-change-requests';
 
 // Access: what the signed-in member may do in their current organization, and what the Roles &
 // Permissions screen reads and writes, from the access matrix (tornotron/echno-backend#914). Roles
