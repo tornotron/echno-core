@@ -7,6 +7,13 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v12.3.0] - 2026-12-25
+
+- `OrgRole.QA_ENGINEER` (label "QA/QC Engineer"), the backend's `qa-engineer` org role. Additive.
+  - `parseEmployee` used to drop it, so a QA engineer's `orgRoles` came back without it and every
+    gate written for the role read false. It is an inspector role (`INSPECTOR_ROLES`,
+    `isInspector`) and, as on the backend, not an admin or manager role.
+
 ## [v12.2.0] - 2026-12-25
 
 - Required photos on inspection check points. Additive.

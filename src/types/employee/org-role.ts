@@ -106,6 +106,13 @@ export enum OrgRole {
   PLANNING_ENGINEER = 'PLANNING_ENGINEER',
   /** Technical coordination between trades. */
   TECHNICAL_COORDINATOR = 'TECHNICAL_COORDINATOR',
+  /**
+   * Quality assurance and control. Backed by the backend's `qa-engineer`
+   * org role, which reviews quality requirements read from tender files,
+   * uploads tender files, and defines inspection checklists. Not a manager
+   * role: a QA engineer signs off quality, not headcount.
+   */
+  QA_ENGINEER = 'QA_ENGINEER',
 
   // ── Management & Supervisory ──
   /** Project manager — manager tier. */
@@ -179,6 +186,7 @@ const ORG_ROLE_LABELS: Record<OrgRole, string> = {
   [OrgRole.SAFETY_OFFICER]: 'Safety Officer',
   [OrgRole.PLANNING_ENGINEER]: 'Planning Engineer',
   [OrgRole.TECHNICAL_COORDINATOR]: 'Technical Coordinator',
+  [OrgRole.QA_ENGINEER]: 'QA/QC Engineer',
   [OrgRole.PROJECT_MANAGER]: 'Project Manager',
   [OrgRole.SITE_MANAGER]: 'Site Manager',
   [OrgRole.SITE_SUPERVISOR]: 'Site Supervisor',
@@ -235,6 +243,7 @@ export const ENGINEERING_ROLES: ReadonlySet<OrgRole> = new Set([
 export const INSPECTOR_ROLES: ReadonlySet<OrgRole> = new Set([
   OrgRole.SAFETY_OFFICER,
   OrgRole.QUANTITY_SURVEYOR,
+  OrgRole.QA_ENGINEER,
 ]);
 
 /** All remaining roles that don't fall into a privileged group. */

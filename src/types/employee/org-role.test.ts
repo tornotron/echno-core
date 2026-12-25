@@ -5,6 +5,7 @@ import {
   MANAGER_ROLES,
   NORMAL_ROLES,
   getOrgRoleLabel,
+  isInspector,
   isAdmin,
   isManager,
   OrgRole,
@@ -56,5 +57,33 @@ describe('the store-keeper role survives the trip from the backend', () => {
     expect(MANAGER_ROLES.has(storeKeeper)).toBe(false);
     expect(isAdmin([storeKeeper])).toBe(false);
     expect(isManager([storeKeeper])).toBe(false);
+  });
+});
+
+// Same trap as the store-keeper role above: without the member, `parseEmployee`
+// silently drops the backend's `qa-engineer` and every QA gate in the web app
+// reads false for the one role it was written for.
+describe('the QA engineer role survives the trip from the backend', () => {
+  test('parses out of an employee payload instead of being dropped', () => {
+    const employee = parseEmployee({
+      id: 2,
+      employeeName: 'Meera',
+      organizationId: 5,
+      orgRoles: ['QA_ENGINEER'],
+    });
+
+    expect(employee.orgRoles).toStrictEqual(['QA_ENGINEER' as OrgRole]);
+  });
+
+  test('has a label of its own', () => {
+    expect(getOrgRoleLabel('QA_ENGINEER' as OrgRole)).toBe('QA/QC Engineer');
+  });
+
+  test('is an inspector, never an admin or manager', () => {
+    const qa = 'QA_ENGINEER' as OrgRole;
+
+    expect(isInspector([qa])).toBe(true);
+    expect(isAdmin([qa])).toBe(false);
+    expect(isManager([qa])).toBe(false);
   });
 });
