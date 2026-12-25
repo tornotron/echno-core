@@ -75,3 +75,24 @@ export function useRemoveWbsDependency() {
     onSuccess: invalidate,
   });
 }
+
+/**
+ * Reads an Excel WBS without writing anything. Mutate with
+ * `{ projectId, file }`; nothing is invalidated.
+ */
+export function usePreviewWbsImport() {
+  return useMutation({
+    mutationFn: ({ projectId, file }: { projectId: number; file: File | Blob }) =>
+      wbsService.previewImport(projectId, file),
+  });
+}
+
+/** Imports an Excel WBS. Mutate with `{ projectId, file }`. */
+export function useImportWbs() {
+  const invalidate = useInvalidateWbs();
+  return useMutation({
+    mutationFn: ({ projectId, file }: { projectId: number; file: File | Blob }) =>
+      wbsService.importSheet(projectId, file),
+    onSuccess: invalidate,
+  });
+}

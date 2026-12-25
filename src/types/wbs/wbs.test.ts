@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   WbsDependencyType,
+  WbsImportAction,
   WbsStatus,
   parseWbsActivity,
   parseWbsDependency,
+  parseWbsImportPreview,
   parseWbsSchedule,
 } from './wbs';
 
@@ -86,5 +88,58 @@ describe('parseWbsDependency and parseWbsSchedule', () => {
 
   test('an empty schedule is empty, not an error', () => {
     expect(parseWbsSchedule({})).toEqual({ activities: [], dependencies: [] });
+  });
+});
+
+describe('parseWbsImportPreview', () => {
+  test('reads rows with their action, errors and warnings', () => {
+    const preview = parseWbsImportPreview({
+      sheetName: 'WBS',
+      rows: [
+        {
+          rowNumber: 7,
+          wbsCode: '1.1.1',
+          level: 3,
+          title: 'Appoint designer',
+          doneBy: 'Owner',
+          scheduleId: 'A010',
+          budgetedCost: '120000.00',
+          parentWbsCode: '1.1',
+          action: 'UPDATE',
+          errors: ['Schedule ID A010 is also on row 4.'],
+          warnings: null,
+        },
+      ],
+      fileErrors: null,
+      createCount: 0,
+      updateCount: 1,
+      unchangedCount: 0,
+      errorCount: 1,
+      applied: false,
+    });
+    const row = preview.rows[0]!;
+    expect(row.action).toBe(WbsImportAction.UPDATE);
+    expect(row.budgetedCost).toBe(120000);
+    expect(row.errors).toHaveLength(1);
+    expect(row.warnings).toEqual([]);
+    expect(preview.fileErrors).toEqual([]);
+    expect(preview.errorCount).toBe(1);
+  });
+
+  test('a file the backend could not read has no rows and one file error', () => {
+    const preview = parseWbsImportPreview({ rows: [], fileErrors: ['Not an .xlsx'], errorCount: 1 });
+    expect(preview.rows).toEqual([]);
+    expect(preview.applied).toBe(false);
+    expect(preview.fileErrors).toHaveLength(1);
+  });
+});
+
+describe('schedule identifiers', () => {
+  test('an activity carries its Schedule ID, work package and done-by', () => {
+    const a = parseWbsActivity({ id: 1, scheduleId: 'A010', workPackage: 'OC', doneBy: 'Designer, SE' });
+    expect(a.scheduleId).toBe('A010');
+    expect(a.workPackage).toBe('OC');
+    expect(a.doneBy).toBe('Designer, SE');
+    expect(parseWbsActivity({ id: 2, scheduleId: null }).scheduleId).toBeUndefined();
   });
 });

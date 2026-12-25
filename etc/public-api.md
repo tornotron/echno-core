@@ -1093,6 +1093,8 @@ Entry points: 196
 - parseVisionSettings
 - parseWbsActivity
 - parseWbsDependency
+- parseWbsImportPreview
+- parseWbsImportRow
 - parseWbsSchedule
 - parseWorkCategory
 - parseWorkingWeek
@@ -1701,6 +1703,7 @@ Entry points: 196
 - useImportChartOfAccounts
 - useImportRisks
 - useImportSpatialRows
+- useImportWbs
 - useIndent
 - useIndentItem
 - useIndentItems
@@ -1807,6 +1810,7 @@ Entry points: 196
 - usePresignBimSource
 - usePresignCompanyEvidence
 - usePresignIngestDocument
+- usePreviewWbsImport
 - useProcessRegularization
 - useProfitAndLoss
 - useProgressInspection
@@ -2038,6 +2042,9 @@ Entry points: 196
 - WbsActivity
 - WbsDependency
 - WbsDependencyType
+- WbsImportAction
+- WbsImportPreview
+- WbsImportRow
 - wbsKeys
 - WbsSchedule
 - wbsService
@@ -4648,6 +4655,8 @@ Entry points: 196
 - useAddWbsDependency
 - useCreateWbsActivity
 - useDeleteWbsActivity
+- useImportWbs
+- usePreviewWbsImport
 - useRemoveWbsDependency
 - useUpdateWbsActivity
 - useWbsSchedule
@@ -4667,11 +4676,16 @@ Entry points: 196
 - CreateWbsDependencyRequest
 - parseWbsActivity
 - parseWbsDependency
+- parseWbsImportPreview
+- parseWbsImportRow
 - parseWbsSchedule
 - UpdateWbsActivityRequest
 - WbsActivity
 - WbsDependency
 - WbsDependencyType
+- WbsImportAction
+- WbsImportPreview
+- WbsImportRow
 - WbsSchedule
 - WbsStatus
 
