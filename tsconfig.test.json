@@ -30,6 +30,6 @@
   // real declarations rather than a stub. `scripts/` is here for the same
   // reason the tests are: the production config's `include` never reached it,
   // so it has never been typechecked either.
-  "include": ["src", "scripts"],
+  "include": ["src", "scripts", "test"],
   "exclude": ["node_modules", "dist"]
 }

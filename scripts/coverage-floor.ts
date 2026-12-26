@@ -10,7 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-const FLOOR = { lines: 54, functions: 57 };
+const FLOOR = { lines: 59.1, functions: 67.1 };
 
 // Only the library's own sources count. Scripts that tests import are left out.
 const report = readFileSync(process.argv[2] ?? 'coverage/lcov.info', 'utf8')
