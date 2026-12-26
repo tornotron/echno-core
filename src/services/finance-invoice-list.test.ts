@@ -21,6 +21,15 @@ import { financeInvoiceService, INVOICE_PAGE_SIZE } from './finance-invoice-serv
 import { parseConstructionInvoice } from '../types/finance';
 import { InvoiceStatus } from '../types/finance/finance-enums';
 
+const CONSTRUCTION_TOTALS = {
+  subtotal: 0,
+  taxAmount: 0,
+  discountAmount: 0,
+  totalAmount: 0,
+  paidAmount: 0,
+  balanceAmount: 0,
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
 
@@ -145,6 +154,7 @@ describe('listing accounts-receivable invoices', () => {
 describe('the link from a construction invoice to the receivable it raised', () => {
   test('parses arInvoiceId', () => {
     const parsed = parseConstructionInvoice({
+      ...CONSTRUCTION_TOTALS,
       id: '9c2f7a10-4b6d-4f0e-8a21-1d3c5e7b9f42',
       invoiceNumber: 'CI-2026-0031',
       type: 'SALES',
@@ -162,6 +172,7 @@ describe('the link from a construction invoice to the receivable it raised', () 
     // Only a sales or service invoice materializes one, so absent is the
     // ordinary case and must not become a null the caller has to test for.
     const parsed = parseConstructionInvoice({
+      ...CONSTRUCTION_TOTALS,
       id: '9c2f7a10-4b6d-4f0e-8a21-1d3c5e7b9f42',
       invoiceNumber: 'CI-2026-0032',
       type: 'PURCHASE',

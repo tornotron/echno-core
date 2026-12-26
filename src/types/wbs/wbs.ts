@@ -21,6 +21,7 @@ import {
   nullableBoolean,
   nullableNumber,
   nullableString,
+  requiredMoney,
 } from '../../lib/validation/backend-schema';
 
 /** Where an activity stands. */
@@ -235,8 +236,8 @@ const WbsActivitySchema = z.object({
   forecastEndDate: backendDate,
   progress: nullableNumber,
   weight: nullableNumber,
-  budgetedCost: z.coerce.number().nullish(),
-  actualCost: z.coerce.number().nullish(),
+  budgetedCost: requiredMoney,
+  actualCost: requiredMoney,
   isLeaf: nullableBoolean,
   isMilestone: nullableBoolean,
   parentId: optionalId,
@@ -301,8 +302,8 @@ export function parseWbsActivity(json: unknown): WbsActivity {
     forecastEndDate: raw.forecastEndDate ?? undefined,
     progress: raw.progress ?? 0,
     weight: raw.weight ?? 1,
-    budgetedCost: raw.budgetedCost ?? 0,
-    actualCost: raw.actualCost ?? 0,
+    budgetedCost: raw.budgetedCost,
+    actualCost: raw.actualCost,
     isLeaf: raw.isLeaf ?? true,
     isMilestone: raw.isMilestone ?? false,
     parentId: raw.parentId ?? undefined,

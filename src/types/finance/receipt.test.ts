@@ -51,20 +51,24 @@ describe('parseReceipt', () => {
     expect(parseReceipt({ id: 1, amount: '1500.50' }).amount).toBe(1500.5);
   });
 
-  test('defaults a missing amount to 0 and currency to INR', () => {
-    const receipt = parseReceipt({ id: 1 });
+  test('defaults a missing currency to INR and keeps a real zero', () => {
+    const receipt = parseReceipt({ id: 1, amount: '0' });
     expect(receipt.amount).toBe(0);
     expect(receipt.currency).toBe('INR');
   });
 
+  test.each([[undefined], [null], [''], ['abc']])('refuses an amount of %p', (amount) => {
+    expect(() => parseReceipt({ id: 1, amount })).toThrow();
+  });
+
   test('falls back to default enums on an unknown or absent value', () => {
-    const receipt = parseReceipt({ id: 1, type: 'BOGUS' });
+    const receipt = parseReceipt({ id: 1, amount: 1, type: 'BOGUS' });
     expect(receipt.type).toBe(ReceiptType.payment);
     expect(receipt.status).toBe(ReceiptStatus.draft);
   });
 
   test('leaves optional links, tax and dates undefined when absent', () => {
-    const receipt = parseReceipt({ id: 1 });
+    const receipt = parseReceipt({ id: 1, amount: 1 });
     expect(receipt.projectId).toBeUndefined();
     expect(receipt.customerId).toBeUndefined();
     expect(receipt.taxAmount).toBeUndefined();
@@ -74,12 +78,12 @@ describe('parseReceipt', () => {
 
   test('reads a numeric customerId from an older backend as no customer', () => {
     // Finance customers are keyed by UUID (echno-backend#864); a number cannot name one.
-    const receipt = parseReceipt({ id: 1, customerId: 12 });
+    const receipt = parseReceipt({ id: 1, amount: 1, customerId: 12 });
     expect(receipt.customerId).toBeUndefined();
   });
 
   test('defaults an absent receivedFrom to an empty string', () => {
-    expect(parseReceipt({ id: 1 }).receivedFrom).toBe('');
+    expect(parseReceipt({ id: 1, amount: 1 }).receivedFrom).toBe('');
   });
 
   test('rejects a missing id instead of fabricating one', () => {

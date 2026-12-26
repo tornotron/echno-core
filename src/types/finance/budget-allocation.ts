@@ -14,7 +14,7 @@
 import { z } from 'zod';
 import { parseUuid } from '../../lib/utils/parse-id';
 import {
-  money,
+  requiredMoney,
   nullableString,
   numericId,
 } from '../../lib/validation/backend-schema';
@@ -24,7 +24,7 @@ const BudgetAllocationResponseSchema = z.object({
   projectId: numericId,
   costCategoryId: z.string().nullish(),
   costCategoryName: nullableString,
-  allocatedAmount: money,
+  allocatedAmount: requiredMoney,
 });
 
 /** A per-project, per-cost-category budget allocation. */
@@ -58,7 +58,7 @@ export function parseBudgetAllocation(json: unknown): BudgetAllocation {
       'parseBudgetAllocation.costCategoryId'
     ),
     costCategoryName: raw.costCategoryName ?? '',
-    allocatedAmount: raw.allocatedAmount ?? 0,
+    allocatedAmount: raw.allocatedAmount,
   };
 }
 

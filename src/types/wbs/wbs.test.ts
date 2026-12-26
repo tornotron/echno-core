@@ -49,12 +49,17 @@ describe('parseWbsActivity', () => {
   });
 
   test('defaults what an older backend leaves out', () => {
-    const row = parseWbsActivity({ id: '9', status: 'SOMETHING_NEW' });
+    const row = parseWbsActivity({ id: '9', status: 'SOMETHING_NEW', budgetedCost: 0, actualCost: 0 });
     expect(row.id).toBe(9);
     expect(row.status).toBe(WbsStatus.NOT_STARTED);
     expect(row.isMilestone).toBe(false);
     expect(row.isLeaf).toBe(true);
     expect(row.delayDays).toBeUndefined();
+  });
+
+  test('refuses an activity with no cost rather than reading it as 0', () => {
+    expect(() => parseWbsActivity({ ...activity, budgetedCost: undefined })).toThrow();
+    expect(() => parseWbsActivity({ ...activity, actualCost: null })).toThrow();
   });
 
   test('an on-time activity keeps a delay of zero, not absent', () => {
@@ -136,10 +141,10 @@ describe('parseWbsImportPreview', () => {
 
 describe('schedule identifiers', () => {
   test('an activity carries its Schedule ID, work package and done-by', () => {
-    const a = parseWbsActivity({ id: 1, scheduleId: 'A010', workPackage: 'OC', doneBy: 'Designer, SE' });
+    const a = parseWbsActivity({ ...activity, id: 1, scheduleId: 'A010', workPackage: 'OC', doneBy: 'Designer, SE' });
     expect(a.scheduleId).toBe('A010');
     expect(a.workPackage).toBe('OC');
     expect(a.doneBy).toBe('Designer, SE');
-    expect(parseWbsActivity({ id: 2, scheduleId: null }).scheduleId).toBeUndefined();
+    expect(parseWbsActivity({ ...activity, id: 2, scheduleId: null }).scheduleId).toBeUndefined();
   });
 });

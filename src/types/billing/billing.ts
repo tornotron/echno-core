@@ -22,6 +22,7 @@ import {
   nullableBoolean,
   nullableNumber,
   nullableString,
+  requiredMoney,
   numericId,
 } from '../../lib/validation/backend-schema';
 
@@ -355,8 +356,8 @@ const PlanResponseSchema = z.object({
   code: z.string().min(1),
   name: nullableString,
   description: nullableString,
-  monthlyPrice: z.coerce.number().nullish(),
-  annualPrice: z.coerce.number().nullish(),
+  monthlyPrice: requiredMoney,
+  annualPrice: requiredMoney,
   currency: nullableString,
   trialDays: nullableNumber,
   maxUsers: nullableNumber,
@@ -429,7 +430,7 @@ const CheckoutSessionResponseSchema = z.object({
   providerOrderId: nullableString,
   planCode: nullableString,
   billingPeriod: enumOr(BILLING_PERIODS, 'MONTHLY'),
-  amountPaise: nullableNumber,
+  amountPaise: requiredMoney,
   currency: nullableString,
   recurring: nullableBoolean,
   authUrl: nullableString,
@@ -485,8 +486,8 @@ export function parsePlan(json: unknown): Plan {
     code: raw.code,
     name: raw.name ?? raw.code,
     description: raw.description ?? '',
-    monthlyPrice: raw.monthlyPrice ?? 0,
-    annualPrice: raw.annualPrice ?? 0,
+    monthlyPrice: raw.monthlyPrice,
+    annualPrice: raw.annualPrice,
     currency: raw.currency ?? 'INR',
     trialDays: raw.trialDays ?? 0,
     maxUsers: raw.maxUsers ?? null,
@@ -589,7 +590,7 @@ export function parseCheckoutSession(json: unknown): CheckoutSession {
   if (!providerSubscriptionId && !providerOrderId) {
     throw new Error('Checkout session carries neither a subscription id nor an order id');
   }
-  const amountPaise = raw.amountPaise ?? 0;
+  const amountPaise = raw.amountPaise;
   const mandate = raw.mandate
     ? {
         amountCapPaise: raw.mandate.amountCapPaise ?? amountPaise,

@@ -7,6 +7,15 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.2.1] - 2026-12-26
+
+- Money the backend always sends is no longer read as `0` when it is missing, blank or not a
+  number: the parse fails instead. This covers payments and their allocations, receipts,
+  construction payments, the trial balance, profit and loss and balance sheet reports, invoices,
+  construction invoices, budget allocations, journal lines, contract billing figures, plan prices,
+  the checkout amount, stock values, activity costs and company turnover. Fields the backend can
+  send as `null` stay optional.
+
 ## [v14.2.0] - 2026-12-26
 
 - `UpdateLeavePolicyRequest` accepts `null` for `description`, `accrualRatePerMonth`,

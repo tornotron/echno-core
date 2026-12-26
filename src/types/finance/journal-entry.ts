@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { parseUuid } from '../../lib/utils/parse-id';
 import {
   backendDate,
-  money,
+  requiredMoney,
   nullableNumber,
   nullableString,
   opaque,
@@ -22,8 +22,8 @@ const JournalEntryLineSchema = z.object({
   accountId: nullableString,
   accountCode: nullableString,
   accountName: nullableString,
-  debit: money,
-  credit: money,
+  debit: requiredMoney,
+  credit: requiredMoney,
   narration: nullableString,
   lineOrder: nullableNumber,
 });
@@ -104,8 +104,8 @@ export function parseJournalEntryLine(json: unknown): JournalEntryLine {
     accountId: raw.accountId ?? undefined,
     accountCode: raw.accountCode ?? undefined,
     accountName: raw.accountName ?? undefined,
-    debit: raw.debit ?? 0,
-    credit: raw.credit ?? 0,
+    debit: raw.debit,
+    credit: raw.credit,
     narration: raw.narration ?? undefined,
     lineOrder: raw.lineOrder ?? undefined,
   };

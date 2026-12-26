@@ -9,11 +9,15 @@ afterEach(() => {
   }
 });
 
-const subscriptionDto = { id: 7, status: 'ACTIVE', plan: { id: 3, code: 'PRO' } };
+const PRICES = { monthlyPrice: 0, annualPrice: 0 };
+const subscriptionDto = { id: 7, status: 'ACTIVE', plan: { id: 3, code: 'PRO', ...PRICES } };
 
 describe('billingService plan catalog', () => {
   test('lists public plans from the public endpoint', async () => {
-    spyOn(api, 'get').mockResolvedValue([{ id: 1, code: 'FREE' }, { id: 3, code: 'PRO' }]);
+    spyOn(api, 'get').mockResolvedValue([
+      { id: 1, code: 'FREE', ...PRICES },
+      { id: 3, code: 'PRO', ...PRICES },
+    ]);
     const plans = await billingService.listPublicPlans();
     expect(api.get).toHaveBeenCalledWith('/billing/plans/web/public');
     expect(plans.map((p) => p.code)).toEqual(['FREE', 'PRO']);

@@ -11,7 +11,7 @@
 import { z } from 'zod';
 import { AccountType, parseAccountType } from './finance-enums';
 import {
-  money,
+  requiredMoney,
   nullableBoolean,
   nullableString,
 } from '../../lib/validation/backend-schema';
@@ -29,7 +29,7 @@ export interface AccountLine {
 const AccountLineResponseSchema = z.object({
   accountCode: nullableString,
   accountName: nullableString,
-  amount: money,
+  amount: requiredMoney,
 });
 
 /** Parses a raw account-line payload into a typed {@link AccountLine}. */
@@ -38,7 +38,7 @@ export function parseAccountLine(json: unknown): AccountLine {
   return {
     accountCode: raw.accountCode ?? '',
     accountName: raw.accountName ?? '',
-    amount: raw.amount ?? 0,
+    amount: raw.amount,
   };
 }
 
@@ -64,10 +64,10 @@ const TrialBalanceRowResponseSchema = z.object({
   accountCode: nullableString,
   accountName: nullableString,
   type: nullableString,
-  totalDebit: money,
-  totalCredit: money,
-  debitBalance: money,
-  creditBalance: money,
+  totalDebit: requiredMoney,
+  totalCredit: requiredMoney,
+  debitBalance: requiredMoney,
+  creditBalance: requiredMoney,
 });
 
 /** Parses a raw trial-balance row into a typed {@link TrialBalanceRow}. */
@@ -77,10 +77,10 @@ export function parseTrialBalanceRow(json: unknown): TrialBalanceRow {
     accountCode: raw.accountCode ?? '',
     accountName: raw.accountName ?? '',
     type: parseAccountType(raw.type),
-    totalDebit: raw.totalDebit ?? 0,
-    totalCredit: raw.totalCredit ?? 0,
-    debitBalance: raw.debitBalance ?? 0,
-    creditBalance: raw.creditBalance ?? 0,
+    totalDebit: raw.totalDebit,
+    totalCredit: raw.totalCredit,
+    debitBalance: raw.debitBalance,
+    creditBalance: raw.creditBalance,
   };
 }
 
@@ -101,8 +101,8 @@ export interface TrialBalanceReport {
 const TrialBalanceReportResponseSchema = z.object({
   asOfDate: nullableString,
   rows: z.array(z.unknown()).nullish(),
-  totalDebit: money,
-  totalCredit: money,
+  totalDebit: requiredMoney,
+  totalCredit: requiredMoney,
   balanced: nullableBoolean,
 });
 
@@ -114,8 +114,8 @@ export function parseTrialBalanceReport(json: unknown): TrialBalanceReport {
     rows: Array.isArray(raw.rows)
       ? raw.rows.map((r) => parseTrialBalanceRow(r))
       : [],
-    totalDebit: raw.totalDebit ?? 0,
-    totalCredit: raw.totalCredit ?? 0,
+    totalDebit: raw.totalDebit,
+    totalCredit: raw.totalCredit,
     balanced: raw.balanced ?? false,
   };
 }
@@ -142,10 +142,10 @@ const ProfitAndLossReportResponseSchema = z.object({
   fromDate: nullableString,
   toDate: nullableString,
   income: z.array(z.unknown()).nullish(),
-  totalIncome: money,
+  totalIncome: requiredMoney,
   expense: z.array(z.unknown()).nullish(),
-  totalExpense: money,
-  netProfit: money,
+  totalExpense: requiredMoney,
+  netProfit: requiredMoney,
 });
 
 /** Parses a raw P&L payload into a typed {@link ProfitAndLossReport}. */
@@ -157,12 +157,12 @@ export function parseProfitAndLossReport(json: unknown): ProfitAndLossReport {
     income: Array.isArray(raw.income)
       ? raw.income.map((l) => parseAccountLine(l))
       : [],
-    totalIncome: raw.totalIncome ?? 0,
+    totalIncome: raw.totalIncome,
     expense: Array.isArray(raw.expense)
       ? raw.expense.map((l) => parseAccountLine(l))
       : [],
-    totalExpense: raw.totalExpense ?? 0,
-    netProfit: raw.netProfit ?? 0,
+    totalExpense: raw.totalExpense,
+    netProfit: raw.netProfit,
   };
 }
 
@@ -193,13 +193,13 @@ export interface BalanceSheetReport {
 const BalanceSheetReportResponseSchema = z.object({
   asOfDate: nullableString,
   assets: z.array(z.unknown()).nullish(),
-  totalAssets: money,
+  totalAssets: requiredMoney,
   liabilities: z.array(z.unknown()).nullish(),
-  totalLiabilities: money,
+  totalLiabilities: requiredMoney,
   equity: z.array(z.unknown()).nullish(),
-  totalEquity: money,
-  retainedEarningsForPeriod: money,
-  totalLiabilitiesAndEquity: money,
+  totalEquity: requiredMoney,
+  retainedEarningsForPeriod: requiredMoney,
+  totalLiabilitiesAndEquity: requiredMoney,
   balanced: nullableBoolean,
 });
 
@@ -211,17 +211,17 @@ export function parseBalanceSheetReport(json: unknown): BalanceSheetReport {
     assets: Array.isArray(raw.assets)
       ? raw.assets.map((l) => parseAccountLine(l))
       : [],
-    totalAssets: raw.totalAssets ?? 0,
+    totalAssets: raw.totalAssets,
     liabilities: Array.isArray(raw.liabilities)
       ? raw.liabilities.map((l) => parseAccountLine(l))
       : [],
-    totalLiabilities: raw.totalLiabilities ?? 0,
+    totalLiabilities: raw.totalLiabilities,
     equity: Array.isArray(raw.equity)
       ? raw.equity.map((l) => parseAccountLine(l))
       : [],
-    totalEquity: raw.totalEquity ?? 0,
-    retainedEarningsForPeriod: raw.retainedEarningsForPeriod ?? 0,
-    totalLiabilitiesAndEquity: raw.totalLiabilitiesAndEquity ?? 0,
+    totalEquity: raw.totalEquity,
+    retainedEarningsForPeriod: raw.retainedEarningsForPeriod,
+    totalLiabilitiesAndEquity: raw.totalLiabilitiesAndEquity,
     balanced: raw.balanced ?? false,
   };
 }

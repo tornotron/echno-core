@@ -16,8 +16,14 @@ describe('parsePayment money coercion', () => {
     expect(parsePayment({ id: UUID, amount: 42 }).amount).toBe(42);
   });
 
-  test('defaults a missing amount to 0', () => {
-    expect(parsePayment({ id: UUID }).amount).toBe(0);
+  test.each([[undefined], [null], [''], ['abc']])('refuses an amount of %p', (amount) => {
+    expect(() => parsePayment({ id: UUID, amount })).toThrow();
+  });
+
+  test('refuses an allocation with no amount', () => {
+    expect(() =>
+      parsePayment({ id: UUID, amount: 1, allocations: [{ invoiceId: UUID }] })
+    ).toThrow();
   });
 
   test('rejects a non-numeric amount instead of yielding NaN', () => {

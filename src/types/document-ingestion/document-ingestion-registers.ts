@@ -25,6 +25,7 @@ import {
   nullableBoolean,
   nullableNumber,
   nullableString,
+  requiredMoney,
 } from '../../lib/validation/backend-schema';
 import { type Candidate, type PackageStage, type SourceRef, parseSourceRef } from './document-ingestion';
 import { payloadInt, payloadText, payloadTextList } from './payload-values';
@@ -755,7 +756,7 @@ const MatrixSchema = z.object({
   rows: z.array(z.unknown()).nullish(),
 });
 
-const TurnoverYearSchema = z.object({ financialYear: nullableString, amount: money });
+const TurnoverYearSchema = z.object({ financialYear: nullableString, amount: requiredMoney });
 const SimilarProjectSchema = z.object({
   name: nullableString,
   client: nullableString,
@@ -1067,7 +1068,7 @@ export function parseCompanyProfile(json: unknown): CompanyProfile {
     yearsInBusiness: opt(raw.yearsInBusiness),
     turnover: (raw.turnover ?? []).map((t) => {
       const year = TurnoverYearSchema.parse(t);
-      return { financialYear: year.financialYear ?? '', amount: year.amount ?? 0 };
+      return { financialYear: year.financialYear ?? '', amount: year.amount };
     }),
     similarProjects: (raw.similarProjects ?? []).map((p) => {
       const project = SimilarProjectSchema.parse(p);

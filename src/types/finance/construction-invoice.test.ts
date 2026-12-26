@@ -6,6 +6,16 @@ import {
   ConstructionInvoiceStatus,
 } from './construction-invoice';
 
+const TOTALS = {
+  subtotal: 0,
+  taxAmount: 0,
+  discountAmount: 0,
+  totalAmount: 0,
+  paidAmount: 0,
+  balanceAmount: 0,
+};
+const LINE_AMOUNTS = { unitPrice: 0, taxAmount: 0, discountAmount: 0, subtotal: 0, total: 0 };
+
 const UUID = '11111111-1111-1111-1111-111111111111';
 
 // The backend serializes the BigDecimal money fields as strings; the boundary
@@ -14,6 +24,7 @@ const UUID = '11111111-1111-1111-1111-111111111111';
 describe('parseConstructionInvoice', () => {
   test('parses a valid payload with enums and lines', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       invoiceNumber: 'INV-001',
       type: 'PURCHASE',
@@ -23,6 +34,7 @@ describe('parseConstructionInvoice', () => {
       totalAmount: '2500.00',
       lines: [
         {
+          ...LINE_AMOUNTS,
           id: '22222222-2222-2222-2222-222222222222',
           description: 'Cement',
           quantity: '10',
@@ -41,6 +53,7 @@ describe('parseConstructionInvoice', () => {
 
   test('coerces a string-serialized total to a number', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       totalAmount: '1500.50',
@@ -48,14 +61,15 @@ describe('parseConstructionInvoice', () => {
     expect(invoice.totalAmount).toBe(1500.5);
   });
 
-  test('defaults a missing total to 0', () => {
-    expect(
-      parseConstructionInvoice({ id: UUID, projectId: 1 }).totalAmount
-    ).toBe(0);
+  test.each([[undefined], [null], [''], ['abc']])('refuses a total of %p', (totalAmount) => {
+    expect(() =>
+      parseConstructionInvoice({ ...TOTALS, id: UUID, projectId: 1, totalAmount })
+    ).toThrow();
   });
 
   test('falls back to default enums on an unknown value', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       type: 'BOGUS',
@@ -70,12 +84,13 @@ describe('parseConstructionInvoice', () => {
 
   test('rejects a blank id', () => {
     expect(() =>
-      parseConstructionInvoice({ id: '   ', projectId: 1 })
+      parseConstructionInvoice({ ...TOTALS, id: '   ', projectId: 1 })
     ).toThrow();
   });
 
   test('accepts the APPROVED status', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       status: 'APPROVED',
@@ -87,6 +102,7 @@ describe('parseConstructionInvoice', () => {
     const journalId = '33333333-3333-3333-3333-333333333333';
     const reversalId = '44444444-4444-4444-4444-444444444444';
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       status: 'APPROVED',
@@ -108,7 +124,7 @@ describe('parseConstructionInvoice', () => {
   });
 
   test('leaves the workflow audit fields undefined when absent', () => {
-    const invoice = parseConstructionInvoice({ id: UUID, projectId: 1 });
+    const invoice = parseConstructionInvoice({ ...TOTALS, id: UUID, projectId: 1 });
     expect(invoice.submittedBy).toBeUndefined();
     expect(invoice.submittedAt).toBeUndefined();
     expect(invoice.approvedBy).toBeUndefined();
@@ -123,6 +139,7 @@ describe('parseConstructionInvoice', () => {
   // trail silently loses the only part of it a person can read.
   test('carries the resolved name beside each stamp id', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       submittedBy: 12,
@@ -142,6 +159,7 @@ describe('parseConstructionInvoice', () => {
   // must pass through untouched: neither is a sentinel it may reinterpret.
   test('passes the email and deleted-account forms through unchanged', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       submittedBy: 12,
@@ -157,6 +175,7 @@ describe('parseConstructionInvoice', () => {
   // approved" distinguishable from "the approver's account is gone".
   test('leaves a name undefined when its stamp is unset', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       submittedBy: 12,
@@ -171,10 +190,12 @@ describe('parseConstructionInvoice', () => {
   test('parses the cost-category tag on a line', () => {
     const categoryId = '99999999-9999-9999-9999-999999999999';
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       lines: [
         {
+          ...LINE_AMOUNTS,
           id: '22222222-2222-2222-2222-222222222222',
           description: 'Cement',
           costCategoryId: categoryId,
@@ -188,10 +209,12 @@ describe('parseConstructionInvoice', () => {
 
   test('defaults a line cost-category tag to null when absent', () => {
     const invoice = parseConstructionInvoice({
+      ...TOTALS,
       id: UUID,
       projectId: 1,
       lines: [
         {
+          ...LINE_AMOUNTS,
           id: '22222222-2222-2222-2222-222222222222',
           description: 'Cement',
         },

@@ -23,14 +23,15 @@ describe('parseBudgetAllocation', () => {
     expect(allocation.allocatedAmount).toBe(15000);
   });
 
-  test('defaults a missing amount to 0', () => {
-    const allocation = parseBudgetAllocation({
-      id: UUID,
-      projectId: 1,
-      costCategoryId: CATEGORY_UUID,
-    });
-    expect(allocation.allocatedAmount).toBe(0);
-    expect(allocation.costCategoryName).toBe('');
+  test.each([[undefined], [null], [''], ['abc']])('refuses an amount of %p', (allocatedAmount) => {
+    expect(() =>
+      parseBudgetAllocation({
+        id: UUID,
+        projectId: 1,
+        costCategoryId: CATEGORY_UUID,
+        allocatedAmount,
+      })
+    ).toThrow();
   });
 
   test('throws when costCategoryId is missing', () => {
