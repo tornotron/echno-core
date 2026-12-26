@@ -67,6 +67,12 @@ describe('goods receipt figures', () => {
     expect(stats.previousPeriod?.total).toBe(2);
   });
 
+  test('a null figure is an error, never a zero', async () => {
+    spyOn(api, 'get').mockResolvedValue({ ...figures, total: null });
+
+    await expect(grnService.getStats()).rejects.toThrow();
+  });
+
   test('a body without the figures is an error', async () => {
     spyOn(api, 'get').mockResolvedValue({ total: 1 });
 

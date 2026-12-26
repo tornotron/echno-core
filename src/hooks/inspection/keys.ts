@@ -25,7 +25,7 @@
  */
 import type { InspectionEventPageParams, InspectionEventQueryParams } from '../../services/inspection-event-service';
 import type { ObservationListParams } from '../../services/observation-service';
-import type { InspectionListParams } from '../../services/inspection-service';
+import type { InspectionListParams, InspectionStatsParams } from '../../services/inspection-service';
 import type { NcrStatsParams } from '../../services/ncr-service';
 
 /**
@@ -115,7 +115,7 @@ export const inspectionKeys = {
    * Under `lists()`, which every inspection write invalidates, so the figures
    * refresh with the list.
    */
-  stats: (params: InspectionListParams) =>
+  stats: (params: InspectionStatsParams) =>
     [...inspectionKeys.lists(), 'figures', params] as const,
 };
 

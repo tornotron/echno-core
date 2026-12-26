@@ -134,6 +134,8 @@ export function useCreateTask() {
       // Page caches hold a PagedTask envelope, so they are refetched rather
       // than patched.
       queryClient.invalidateQueries({ queryKey: taskKeys.pages() });
+      // Project figures and progress are worked out from the tasks.
+      queryClient.invalidateQueries({ queryKey: projectKeys.summaries() });
     },
     onError: (error) => {
       logger.error('Failed to create task:', error);
@@ -271,6 +273,8 @@ export function useUpdateTask() {
       queryClient.invalidateQueries({ queryKey: taskKeys.detail(id) });
       queryClient.invalidateQueries({ predicate: isTaskListCache });
       queryClient.invalidateQueries({ queryKey: taskKeys.pages() });
+      // Project figures and progress are worked out from the tasks.
+      queryClient.invalidateQueries({ queryKey: projectKeys.summaries() });
 
       // Cross-namespace: Project caches `tasks: Task[]` nested. Consumers
       // (gantt, evm s-curve, health, projects-grid) read project.tasks
@@ -412,6 +416,8 @@ export function useDeleteTask() {
         });
       }
       queryClient.invalidateQueries({ queryKey: taskKeys.pages() });
+      // Project figures and progress are worked out from the tasks.
+      queryClient.invalidateQueries({ queryKey: projectKeys.summaries() });
     },
   });
 }
