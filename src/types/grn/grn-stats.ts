@@ -20,7 +20,7 @@ export interface GrnStats {
   previousPeriod: GrnStats | null;
 }
 
-const count = z.coerce.number();
+const count = z.number();
 
 const figures = z.object({
   total: count,

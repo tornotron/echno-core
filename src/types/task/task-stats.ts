@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { TaskStatus } from './task-status';
 
 /** Counts of the tasks matching the filters. */
 export interface TaskStats {
@@ -19,11 +20,16 @@ export interface TaskStats {
   overdue: number;
 }
 
-const count = z.coerce.number();
+const count = z.number();
 
 const TaskStatsSchema = z.object({
   total: count,
-  byStatus: z.record(z.string(), count),
+  byStatus: z.object({
+    [TaskStatus.upcoming]: count,
+    [TaskStatus.onGoing]: count,
+    [TaskStatus.onHold]: count,
+    [TaskStatus.completed]: count,
+  }),
   active: count,
   overdue: count,
 });

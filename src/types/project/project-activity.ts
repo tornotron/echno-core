@@ -25,7 +25,7 @@ export interface ProjectActivity {
   years: number[];
 }
 
-const count = z.coerce.number();
+const count = z.number();
 
 const ProjectActivitySchema = z.object({
   year: count,
