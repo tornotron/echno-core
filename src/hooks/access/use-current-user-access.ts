@@ -27,23 +27,27 @@ import { accessKeys } from './keys';
  * the next focus, without a reload.
  *
  * `can` returns false while the access is loading or failed to load, so a
- * gate fails closed. Read `isLoading` first and hold the page, so a permitted
+ * gate fails closed. A failed refetch counts too: the earlier answer is
+ * dropped, and `access` is `undefined` until a read succeeds again. Read `isLoading` first and hold the page, so a permitted
  * member does not see a flash of "Access Denied".
  *
  * `can` answers for grants held across the organization; `canOnProject`
  * also counts grants held only on the given project.
  *
  * @returns `access` (the {@link CurrentUserAccess}, or `undefined` while
- *   loading), `can(area, action, scope?)`,
+ *   loading or after a failed read), `can(area, action, scope?)`,
  *   `canOnProject(projectId, area, action, scope?)`, `isLoading` and `error`.
  */
 export function useCurrentUserAccess() {
-  const { data: access, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: accessKeys.currentUser(),
     queryFn: () => accessService.getCurrentUserAccess(),
     ...standardQueryOptions,
     retry: shouldRetry,
   });
+
+  // TanStack keeps the last data after a failed refetch.
+  const access = error ? undefined : data;
 
   const can = useCallback(
     (area: string, action: string, scope?: AccessScope) => holdsPermission(access, area, action, scope),

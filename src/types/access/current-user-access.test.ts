@@ -38,6 +38,17 @@ describe('parseCurrentUserAccess boundary validation', () => {
 });
 
 describe('holdsPermission', () => {
+  test('a grant at ALL covers a narrower scope', () => {
+    const held = parseCurrentUserAccess({
+      organizationId: 1,
+      employeeId: 2,
+      grants: { 'assets:edit': ['ALL'] },
+      projectGrants: { 11: { 'finance:edit': ['ALL'] } },
+    });
+    expect(holdsPermission(held, 'assets', 'edit', 'OWN')).toBe(true);
+    expect(holdsPermissionOnProject(held, 11, 'finance', 'edit', 'RELATED')).toBe(true);
+  });
+
   const access = parseCurrentUserAccess(backendShape);
 
   test('holds a permission at any scope it was given', () => {

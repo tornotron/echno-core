@@ -70,6 +70,25 @@ describe('useCurrentUserAccess', () => {
     expect(result.current.can('finance', 'view')).toBe(false);
   });
 
+  test('holds nothing once a refetch fails, and again after one succeeds', async () => {
+    const access = { grants: { 'finance:read': ['ALL'] }, projectGrants: { 1: { 'finance:edit': ['ALL'] } } };
+    stub(s, 'getCurrentUserAccess', access);
+    const { result, client } = render(() => useCurrentUserAccess());
+    await waitFor(() => expect(result.current.can('finance', 'read')).toBe(true));
+
+    const error = refusal();
+    stubFailure(s, 'getCurrentUserAccess', error);
+    await client.refetchQueries({ queryKey: accessKeys.currentUser() });
+    await waitFor(() => expect(result.current.error).toBe(error));
+    expect(result.current.access).toBeUndefined();
+    expect(result.current.can('finance', 'read')).toBe(false);
+    expect(result.current.canOnProject(1, 'finance', 'edit')).toBe(false);
+
+    stub(s, 'getCurrentUserAccess', access);
+    await client.refetchQueries({ queryKey: accessKeys.currentUser() });
+    await waitFor(() => expect(result.current.can('finance', 'read')).toBe(true));
+  });
+
   test('caches the answer under the current-user key', async () => {
     const access = { permissions: [], projects: [] };
     stub(s, 'getCurrentUserAccess', access);

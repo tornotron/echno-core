@@ -7,6 +7,14 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.1.1] - 2026-12-26
+
+- `useCurrentUserAccess` holds nothing after a failed refetch: `access` is
+  `undefined` and `can` and `canOnProject` answer false until a read succeeds.
+  The earlier answer used to stay in force.
+- `holdsPermission` and `holdsPermissionOnProject` count a grant at `ALL` for a
+  narrower scope asked for.
+
 ## [v15.1.0] - 2026-12-26
 
 - `getAll` on construction invoices, construction payments, checklist templates, inspections and
