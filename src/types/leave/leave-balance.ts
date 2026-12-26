@@ -25,8 +25,13 @@ const LeaveBalanceResponseSchema = z.object({
   employeeId: opaque,
   leavePolicyId: opaque,
   leavePolicy: z
-    .object({ id: opaque, leaveTypeName: nullableString })
+    .object({
+      id: opaque,
+      leaveTypeName: nullableString,
+      annualQuota: nullableNumber,
+    })
     .nullish(),
+  annualQuota: nullableNumber,
   leaveTypeName: nullableString,
   year: nullableNumber,
   openingBalance: nullableNumber,
@@ -81,6 +86,11 @@ export interface LeaveBalance {
   leaveTypeName?: string;
   /** Accrual year the balance covers. */
   year: number;
+  /**
+   * Days the policy grants for a year. `0` when the payload carries neither a
+   * quota of its own nor one on the embedded policy.
+   */
+  annualQuota: number;
   /** Balance at the start of the year. */
   openingBalance: number;
   /** Days accrued so far this year. */
@@ -189,6 +199,7 @@ export function parseLeaveBalance(json: unknown): LeaveBalance {
     leaveTypeName:
       raw.leaveTypeName ?? raw.leavePolicy?.leaveTypeName ?? undefined,
     year: raw.year ?? new Date().getFullYear(),
+    annualQuota: raw.annualQuota ?? raw.leavePolicy?.annualQuota ?? 0,
     openingBalance: raw.openingBalance ?? 0,
     accrued: raw.accrued ?? 0,
     used: raw.used ?? 0,

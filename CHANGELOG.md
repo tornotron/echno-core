@@ -7,6 +7,11 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.3.0] - 2026-12-26
+
+- `LeaveBalance` carries `annualQuota`, the days the policy grants for a year, read from the
+  policy embedded in each balance. A client no longer has to join it on from the policy list.
+
 ## [v14.2.2] - 2026-12-26
 
 - A new leave request refetches the request lists. It was appended to every cached list, including
