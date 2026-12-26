@@ -22,10 +22,10 @@ export interface UpdateLeavePolicyRequest {
   annualQuota?: number;
   /** New monthly accrual rate. */
   accrualRatePerMonth?: number;
-  /** New carry-forward limit. */
-  carryForwardLimit?: number;
-  /** New carry-forward expiry (months). */
-  carryForwardExpiryMonths?: number;
+  /** New carry-forward limit; `null` removes the cap. */
+  carryForwardLimit?: number | null;
+  /** New carry-forward expiry (months); `null` means it never expires. */
+  carryForwardExpiryMonths?: number | null;
   /** New minimum days per request. */
   minDaysPerRequest?: number;
   /** New maximum days per request. */

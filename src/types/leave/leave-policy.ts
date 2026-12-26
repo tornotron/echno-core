@@ -84,8 +84,11 @@ export interface LeavePolicy {
   annualQuota: number;
   /** Days accrued per month. */
   accrualRatePerMonth: number;
-  /** Maximum days that may carry forward to the next period. */
-  carryForwardLimit: number;
+  /**
+   * Maximum days that may carry forward to the next period. Absent means no
+   * cap (the whole unused balance carries forward); `0` means nothing does.
+   */
+  carryForwardLimit?: number;
   /** Months after which carried-forward balance expires. */
   carryForwardExpiryMonths?: number;
   /** Minimum days per single request. */
@@ -156,7 +159,7 @@ export function parseLeavePolicy(json: unknown): LeavePolicy {
     description: raw.description ?? undefined,
     annualQuota: raw.annualQuota ?? 0,
     accrualRatePerMonth: raw.accrualRatePerMonth ?? 0,
-    carryForwardLimit: raw.carryForwardLimit ?? 0,
+    carryForwardLimit: raw.carryForwardLimit ?? undefined,
     carryForwardExpiryMonths: raw.carryForwardExpiryMonths ?? undefined,
     minDaysPerRequest: raw.minDaysPerRequest ?? 0.5,
     maxDaysPerRequest: raw.maxDaysPerRequest ?? undefined,
