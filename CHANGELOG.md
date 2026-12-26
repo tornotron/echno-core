@@ -7,6 +7,15 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.0.1] - 2026-12-26
+
+- `useUpdateUserOrganization` cancels only an in-flight read of the profile. It cancelled every
+  query under `userKeys.all`, which includes the employee records, and a cancelled first read of
+  those stayed pending with nothing to fetch it again, so `useEmployeeRoles` reported no roles for
+  the rest of the page.
+- `useCurrentUserEmployee` is loading while the profile is, as well as the employee records. It
+  reported "no record, not loading" while the profile that picks the record was on the way.
+
 ## [v15.0.0] - 2026-12-26
 
 Breaking: two return types change.

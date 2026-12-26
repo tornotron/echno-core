@@ -115,11 +115,17 @@ export function useEmployee(id: number) {
  *
  * @returns `{ data, isLoading, error }` shaped like a query hook, where
  *   `data` is the active employee or `undefined` when the user is not
- *   currently scoped to an organization.
+ *   currently scoped to an organization, and `isLoading` is true while
+ *   either the profile or the employee records are loading.
  */
 export function useCurrentUserEmployee() {
-  const { data: user } = useUser();
-  const { data: employees, isLoading, error } = useUserEmployees();
+  const { data: user, isLoading: userLoading, error: userError } = useUser();
+  const { data: employees, isLoading: employeesLoading, error: employeesError } =
+    useUserEmployees();
+  // The record is a join of both reads, so it is loading while either is. Reporting only the
+  // employee read let a gate decide on "no record" while the profile that picks it was on the way.
+  const isLoading = userLoading || employeesLoading;
+  const error = employeesError ?? userError;
 
   const defaultOrgId = user?.defaultOrganizationId;
 
