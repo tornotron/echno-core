@@ -33,6 +33,12 @@ export const grnKeys = {
   /** Query key for the unpaginated GRN list. */
   lists: () => [...grnKeys.all, 'list'] as const,
 
+  /** Invalidation prefix for the goods receipt figures. */
+  figures: () => [...grnKeys.all, 'figures'] as const,
+
+  /** The goods receipt figures for one set of filters. */
+  stats: (params: object) => [...grnKeys.figures(), params] as const,
+
   /** Query key for a single GRN by ID (carries the embedded `items` array). */
   detail: (id: number) => [...grnKeys.all, 'detail', id] as const,
 

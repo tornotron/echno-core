@@ -89,6 +89,12 @@ export interface InspectionListParams {
   inspectorId?: number;
 }
 
+/** Filters of the inspection figures. */
+export interface InspectionStatsParams extends InspectionListParams {
+  /** Count only the inspections the caller is the inspector of. */
+  mine?: boolean;
+}
+
 /** {@link InspectionListParams} with the page to read, for the summary list. */
 export interface InspectionSummaryListParams extends InspectionListParams {
   page?: number;
@@ -257,8 +263,11 @@ export const inspectionService = {
    * @returns The {@link InspectionStats}.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
-  async getStats(params: InspectionListParams = {}): Promise<InspectionStats> {
+  async getStats(
+    params: InspectionStatsParams = {}
+  ): Promise<InspectionStats> {
     const query = listQuery(params);
+    if (params.mine) query.mine = true;
     delete query.status;
     delete query.result;
     const data = await api.get<ApiResponse>(`${BASE}/stats`, query);

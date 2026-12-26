@@ -9,3 +9,4 @@ export * from './task-type';
 export * from './task';
 export * from './task-create';
 export * from './task-update';
+export * from './task-stats';

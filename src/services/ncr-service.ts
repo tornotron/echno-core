@@ -172,6 +172,8 @@ export interface NcrStatsParams
   from?: string;
   /** Latest raised date, inclusive (`yyyy-MM-dd`), in the sites' zone. */
   to?: string;
+  /** Count only the reports assigned to the caller as site engineer. */
+  mine?: boolean;
 }
 
 /** NCR Service — non-conformance reports and their sign-off workflow. */
@@ -212,6 +214,7 @@ export const ncrService = {
     if (params.category !== undefined) query.category = params.category;
     if (params.from !== undefined) query.from = params.from;
     if (params.to !== undefined) query.to = params.to;
+    if (params.mine) query.mine = true;
     const data = await api.get<ApiResponse>(`${BASE}/stats`, query);
     return safeParse(data, parseNcrStats, 'NCR figures');
   },

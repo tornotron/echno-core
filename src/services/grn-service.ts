@@ -26,6 +26,8 @@ import {
   parseGoodsReceivedNote,
 } from '../types/grn';
 import { parsePage, readAllPages } from '../lib/utils/page';
+import { GrnStats, parseGrnStats } from '../types/grn/grn-stats';
+import { safeParse } from '../lib/utils/safe-parse';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -86,7 +88,40 @@ function safeParseGRNs(data: Raw[]): GoodsReceivedNote[] {
   }
 }
 
+/** Filters of the goods receipt figures. */
+export interface GrnStatsParams {
+  projectId?: number;
+  vendorId?: number;
+  /** Earliest received date, inclusive (`yyyy-MM-dd`). */
+  from?: string;
+  /** Latest received date, inclusive (`yyyy-MM-dd`). */
+  to?: string;
+  /** Count only the receipts the caller received. */
+  mine?: boolean;
+}
+
 export const grnService = {
+  /**
+   * Fetches the figures for the receipts the caller can see.
+   *
+   * `GET /grns/web/stats`, counted on the server. With `from` and `to` both
+   * set, the period of equal length just before comes back too.
+   *
+   * @param params - Optional filters.
+   * @returns The {@link GrnStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: GrnStatsParams = {}): Promise<GrnStats> {
+    const query: Record<string, string | number | boolean> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    if (params.vendorId !== undefined) query.vendorId = params.vendorId;
+    if (params.from !== undefined) query.from = params.from;
+    if (params.to !== undefined) query.to = params.to;
+    if (params.mine) query.mine = true;
+    const data = await api.get<Raw>('/grns/web/stats', query);
+    return safeParse(data, parseGrnStats, 'goods receipt figures');
+  },
+
   /**
    * Creates a new GRN together with its line items (`POST /grns/web`).
    * Posting the GRN increments material stock and writes

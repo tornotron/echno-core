@@ -25,6 +25,18 @@ export interface ProjectStats {
   workforce: number;
   /** Mean project progress, or `null` when no project matches. */
   averageProgress: number | null;
+  /** Projects with at least one employee on their team. */
+  teams?: number;
+  /** Projects with an end date. */
+  withEndDate?: number;
+  /** Projects whose end date is still ahead. */
+  endingLater?: number;
+  /**
+   * Mean share of completed tasks over the projects with tasks, as a
+   * percentage; `null` when none has tasks. `teams` onwards are absent from an
+   * older backend.
+   */
+  taskCompletion?: number | null;
 }
 
 const count = z.coerce.number().catch(0);
@@ -37,6 +49,10 @@ const ProjectStatsSchema = z.object({
   cities: count,
   workforce: count,
   averageProgress: z.coerce.number().nullish().catch(null),
+  teams: z.number().optional().catch(undefined),
+  withEndDate: z.number().optional().catch(undefined),
+  endingLater: z.number().optional().catch(undefined),
+  taskCompletion: z.number().nullish().catch(null),
 });
 
 /**

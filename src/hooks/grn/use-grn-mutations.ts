@@ -38,7 +38,13 @@ import { inventoryTransactionKeys } from '../inventory-transactions';
  */
 function isGrnListCache(query: { queryKey: ReadonlyArray<unknown> }): boolean {
   const key = query.queryKey;
-  return Array.isArray(key) && key[0] === 'grn' && key[1] !== 'detail';
+  return (
+    Array.isArray(key) &&
+    key[0] === 'grn' &&
+    key[1] !== 'detail' &&
+    // The figures are an object, not a list of receipts.
+    key[1] !== 'figures'
+  );
 }
 
 /**
@@ -133,6 +139,7 @@ export const useCreateGRN = () => {
             q.queryKey[1] === 'vendor' ||
             q.queryKey[1] === 'date-range'),
       });
+      queryClient.invalidateQueries({ queryKey: grnKeys.figures() });
 
       // Cross-namespace: GRN posting increases stock for each item's material.
       // Material stock view (`MaterialWithStockDto`) is a different shape than
@@ -205,6 +212,7 @@ export const useUpdateGRN = () => {
         { predicate: isGrnListCache },
         (old) => old?.map((g) => (g.id === updatedGrn.id ? updatedGrn : g))
       );
+      queryClient.invalidateQueries({ queryKey: grnKeys.figures() });
     },
     onError: (error) =>
       logger.error('Failed to update GRN:', error),

@@ -542,6 +542,8 @@ Entry points: 200
 - GrnItem
 - grnKeys
 - grnService
+- GrnStats
+- GrnStatsParams
 - groupCatalogueRows
 - GroupedLeaveCalendarEntry
 - HalfDayType
@@ -615,6 +617,7 @@ Entry points: 200
 - InspectionResult
 - inspectionService
 - InspectionStats
+- InspectionStatsParams
 - InspectionStatus
 - InspectionSummary
 - InspectionSummaryListParams
@@ -968,6 +971,7 @@ Entry points: 200
 - parseFinanceSettings
 - parseGoodsReceivedNote
 - parseGrnItem
+- parseGrnStats
 - parseGroupedLeaveCalendarEntry
 - parseHoliday
 - parseIndent
@@ -1059,6 +1063,7 @@ Entry points: 200
 - parseProgressInspection
 - parseProgressInspectionPage
 - parseProject
+- parseProjectActivity
 - parseProjectBillingSummary
 - parseProjectCostControl
 - parseProjectCostControlLine
@@ -1102,6 +1107,7 @@ Entry points: 200
 - parseStorageLocationStock
 - parseSubscription
 - parseTask
+- parseTaskStats
 - parseTenderProfile
 - parseToolboxTalk
 - parseToolboxTalkAttendee
@@ -1155,6 +1161,8 @@ Entry points: 200
 - Project
 - PROJECT_FIELD_KEYS
 - PROJECT_FIELD_KEYS_ON_PROJECT
+- ProjectActivity
+- ProjectActivityBucket
 - ProjectAttendanceSummary
 - ProjectBillingListParams
 - ProjectBillingState
@@ -1364,6 +1372,8 @@ Entry points: 200
 - taskKeys
 - TaskPageParams
 - taskService
+- TaskStats
+- TaskStatsParams
 - TaskStatus
 - taskStatusFromLabel
 - taskStatusFromString
@@ -1728,6 +1738,7 @@ Entry points: 200
 - useGRNsByDateRange
 - useGRNsByVendor
 - useGRNsPaginated
+- useGrnStats
 - useGroupedCalendar
 - useHoliday
 - useHolidaysForYear
@@ -1852,6 +1863,7 @@ Entry points: 200
 - useProgressInspectionEvidence
 - useProgressInspections
 - useProject
+- useProjectActivity
 - useProjectBudget
 - useProjectCostControl
 - useProjectQualityRequirements
@@ -1972,6 +1984,7 @@ Entry points: 200
 - useTasks
 - useTasksByProject
 - useTasksPage
+- useTaskStats
 - useTeamCalendar
 - useTenderProfile
 - useTitleBlockImage
@@ -3287,6 +3300,7 @@ Entry points: 200
 - useGRNsByDateRange
 - useGRNsByVendor
 - useGRNsPaginated
+- useGrnStats
 - useUpdateGRN
 
 ## `@tornotron/echno-core/grn/hooks/keys`
@@ -3296,6 +3310,7 @@ Entry points: 200
 ## `@tornotron/echno-core/grn/services`
 
 - grnService
+- GrnStatsParams
 
 ## `@tornotron/echno-core/grn/types`
 
@@ -3304,8 +3319,10 @@ Entry points: 200
 - createGrnToJson
 - GoodsReceivedNote
 - GrnItem
+- GrnStats
 - parseGoodsReceivedNote
 - parseGrnItem
+- parseGrnStats
 - UpdateGrnRequest
 - updateGrnToJson
 
@@ -3476,6 +3493,7 @@ Entry points: 200
 - AnnotationListParams
 - InspectionListParams
 - inspectionService
+- InspectionStatsParams
 - InspectionSummaryListParams
 - PagedInspections
 - PagedInspectionSummaries
@@ -4165,6 +4183,7 @@ Entry points: 200
 - useEmployeesByProject
 - usePrefetchProject
 - useProject
+- useProjectActivity
 - useProjects
 - useProjectsByEmployee
 - useProjectsByOrganization
@@ -4193,10 +4212,13 @@ Entry points: 200
 - getProjectStatusLabel
 - getProjectStatusName
 - parseProject
+- parseProjectActivity
 - parseProjectStats
 - parseProjectSummary
 - parseProjectType
 - Project
+- ProjectActivity
+- ProjectActivityBucket
 - ProjectFiles
 - ProjectStats
 - ProjectStatus
@@ -4502,6 +4524,7 @@ Entry points: 200
 - useTasks
 - useTasksByProject
 - useTasksPage
+- useTaskStats
 - useUpdateTask
 
 ## `@tornotron/echno-core/task/hooks/keys`
@@ -4513,6 +4536,7 @@ Entry points: 200
 - PagedTask
 - TaskPageParams
 - taskService
+- TaskStatsParams
 
 ## `@tornotron/echno-core/task/types`
 
@@ -4530,8 +4554,10 @@ Entry points: 200
 - getTaskTypeIcon
 - getTaskTypeLabel
 - parseTask
+- parseTaskStats
 - Task
 - TaskFiles
+- TaskStats
 - TaskStatus
 - taskStatusFromLabel
 - taskStatusFromString
