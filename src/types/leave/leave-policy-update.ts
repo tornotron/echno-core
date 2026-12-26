@@ -12,30 +12,33 @@ import type {
   WeekendHolidayTreatment,
 } from './leave-enums';
 
-/** Patch fields for a leave policy; an omitted field is left unchanged. */
+/**
+ * Patch fields for a leave policy; an omitted field is left unchanged and `null`
+ * clears a field that may be empty.
+ */
 export interface UpdateLeavePolicyRequest {
   /** New leave-type display name. */
   leaveTypeName?: string;
   /** New description. */
-  description?: string;
+  description?: string | null;
   /** New annual quota. */
   annualQuota?: number;
   /** New monthly accrual rate. */
-  accrualRatePerMonth?: number;
+  accrualRatePerMonth?: number | null;
   /** New carry-forward limit; `null` removes the cap. */
   carryForwardLimit?: number | null;
   /** New carry-forward expiry (months); `null` means it never expires. */
   carryForwardExpiryMonths?: number | null;
   /** New minimum days per request. */
-  minDaysPerRequest?: number;
+  minDaysPerRequest?: number | null;
   /** New maximum days per request. */
-  maxDaysPerRequest?: number;
+  maxDaysPerRequest?: number | null;
   /** New advance-notice requirement (days). */
-  advanceNoticeDays?: number;
+  advanceNoticeDays?: number | null;
   /** New attachment-required toggle. */
   requiresAttachment?: boolean;
   /** New attachment-required threshold (days). */
-  attachmentRequiredAfterDays?: number;
+  attachmentRequiredAfterDays?: number | null;
   /**
    * Retired; never sent. Every leave request now has one approver, the
    * employee's immediate manager, who may transfer it to a manager above them
@@ -46,7 +49,7 @@ export interface UpdateLeavePolicyRequest {
    */
   multiLevelApprovalEnabled?: boolean;
   /** What the supporting document should be, shown when one is required. */
-  supportingDocumentNote?: string;
+  supportingDocumentNote?: string | null;
   /** How the quota reaches the balance. */
   accrualMethod?: AccrualMethod;
   /** How weekends and declared holidays inside a request are charged. */
@@ -56,7 +59,7 @@ export interface UpdateLeavePolicyRequest {
   /** New applicable-genders value. */
   applicableGenders?: string;
   /** New minimum-service requirement (months). */
-  minServiceMonths?: number;
+  minServiceMonths?: number | null;
   /** New half-day-allowed toggle. */
   allowHalfDay?: boolean;
   /** New paid/unpaid toggle. */
