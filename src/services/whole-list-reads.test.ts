@@ -122,12 +122,17 @@ describe('getAll on a list the unpaged endpoint cuts at 500 rows', () => {
     ],
   ])('%s follows every page', async (path, name, url) => {
     const service = (await import(path))[name];
-    get = spyOn(api, 'get').mockResolvedValue(envelope(0, 1, []) as never);
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      query: { pageNo: number }
+    ) => envelope(query.pageNo, 2, [{}])) as never);
 
-    expect(await service.getAll()).toEqual([]);
-    expect(get.mock.calls[0]).toEqual([
-      url,
-      { pageNo: 0, pageSize: ALL_PAGES_SIZE },
+    // The stand-in rows are not valid records, so only the requests are read.
+    await service.getAll().catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
     ]);
   });
 });
