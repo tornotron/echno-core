@@ -94,7 +94,8 @@ export function useUpdateUserWithFiles() {
  * may fire on background sync to mirror state across devices.
  *
  * Optimistic update:
- * - `onMutate` cancels in-flight queries for `userKeys.all`, snapshots
+ * - `onMutate` cancels an in-flight read of the profile (`userKeys.all`,
+ *   exactly, so the employee records beneath it keep loading), snapshots
  *   `previousUser`, and writes the optimistic
  *   `{ ...previousUser, defaultOrganizationId }` so UI scope flips immediately.
  *
@@ -119,7 +120,11 @@ export function useUpdateUserOrganization() {
       organizationId: number | null;
     }) => userService.updateUserOrganization(id, organizationId),
     onMutate: async ({ organizationId }) => {
-      await queryClient.cancelQueries({ queryKey: userKeys.all });
+      // Only the profile itself. `userKeys.all` is also the prefix of the employee records and
+      // the organization list, and cancelling one of those mid-flight leaves it pending with no
+      // fetch running and nothing to start another, so `useEmployeeRoles` reported no roles for
+      // the rest of the page's life.
+      await queryClient.cancelQueries({ queryKey: userKeys.all, exact: true });
       const previousUser = queryClient.getQueryData<User>(userKeys.all);
 
       if (previousUser) {
