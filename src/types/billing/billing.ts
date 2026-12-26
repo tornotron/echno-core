@@ -117,7 +117,9 @@ export interface Plan {
   code: string;
   name: string;
   description: string;
+  /** Rupees per month; `0` when the plan has no monthly price, which the backend treats as free. */
   monthlyPrice: number;
+  /** Rupees per year; `0` when the plan has no annual price, which the backend treats as free. */
   annualPrice: number;
   currency: string;
   trialDays: number;
@@ -356,8 +358,10 @@ const PlanResponseSchema = z.object({
   code: z.string().min(1),
   name: nullableString,
   description: nullableString,
-  monthlyPrice: requiredMoney,
-  annualPrice: requiredMoney,
+  // Both columns are nullable: the seeded plans carry no price, and a plan can
+  // be saved without an annual price.
+  monthlyPrice: requiredMoney.nullish(),
+  annualPrice: requiredMoney.nullish(),
   currency: nullableString,
   trialDays: nullableNumber,
   maxUsers: nullableNumber,
@@ -486,8 +490,10 @@ export function parsePlan(json: unknown): Plan {
     code: raw.code,
     name: raw.name ?? raw.code,
     description: raw.description ?? '',
-    monthlyPrice: raw.monthlyPrice,
-    annualPrice: raw.annualPrice,
+    // The backend charges nothing for a cycle with no price
+    // (MandatePolicy.toPaise), so a missing price reads as 0.
+    monthlyPrice: raw.monthlyPrice ?? 0,
+    annualPrice: raw.annualPrice ?? 0,
     currency: raw.currency ?? 'INR',
     trialDays: raw.trialDays ?? 0,
     maxUsers: raw.maxUsers ?? null,

@@ -69,6 +69,7 @@ const LeaveTransactionResponseSchema = z.object({
   balanceAfter: nullableNumber,
   leaveRequestId: optionalNumericId,
   reason: nullableString,
+  description: nullableString,
   transactionDate: backendDate,
   createdById: optionalNumericId,
   createdAt: backendDate,
@@ -147,7 +148,7 @@ export interface LeaveTransaction {
   balanceAfter: number;
   /** Leave request that produced the entry, if any. */
   leaveRequestId?: number;
-  /** Reason recorded for the entry. */
+  /** Reason recorded for the entry (the backend sends it as `description`). */
   reason?: string;
   /** When the entry was recorded. */
   transactionDate: Date;
@@ -269,7 +270,7 @@ export function parseLeaveTransaction(json: unknown): LeaveTransaction {
     balanceBefore: raw.balanceBefore ?? 0,
     balanceAfter: raw.balanceAfter ?? 0,
     leaveRequestId: raw.leaveRequestId ?? undefined,
-    reason: raw.reason ?? undefined,
+    reason: raw.reason ?? raw.description ?? undefined,
     transactionDate: parseUTCDate(raw.transactionDate) ?? new Date(),
     createdById: raw.createdById ?? undefined,
     createdAt: parseUTCDate(raw.createdAt) ?? undefined,

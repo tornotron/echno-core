@@ -7,6 +7,21 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.0.0] - 2026-12-26
+
+Breaking: two return types change.
+
+- `leaveService.adjustBalance` resolves to the `LeaveTransaction` the backend returns from
+  `POST /leave-balances/web/adjust`. It used to parse that reply as a `LeaveBalance`, which
+  always failed on the missing policy id, so an adjustment the server had applied was reported as
+  a failure and a retry applied it twice. `useAdjustBalance` now keys its cache refresh from the
+  request: it refetches the employee's balances, summaries and transaction ledger.
+- `Receipt.amount` is optional. `ReceiptDto.amount` is nullable, and one such row made the whole
+  receipt list fail to parse.
+- A plan with no monthly or annual price parses again and reads that price as `0`, the amount the
+  backend charges for it. The seeded plans carry no price, so 14.2.1 broke the plan catalog.
+- `LeaveTransaction.reason` is read from the `description` the backend sends.
+
 ## [v14.3.0] - 2026-12-26
 
 - `LeaveBalance` carries `annualQuota`, the days the policy grants for a year, read from the
