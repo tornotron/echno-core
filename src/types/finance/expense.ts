@@ -20,10 +20,10 @@ import { parsePositiveInt } from '../../lib/utils/parse-id';
 import { parseUTCDate } from '../../lib/utils/date-helpers';
 import {
   backendDate,
-  money,
   nullableString,
   numericId,
   optionalNumericId,
+  requiredMoney,
 } from '../../lib/validation/backend-schema';
 
 /** Nature of an expense against the project cost. */
@@ -104,7 +104,7 @@ const ExpenseSchema = z.object({
   category: nullableString,
   status: nullableString,
   description: nullableString,
-  amount: money,
+  amount: requiredMoney,
   currency: nullableString,
   expenseDate: backendDate,
   paymentMethod: nullableString,
@@ -175,6 +175,7 @@ export interface Expense {
  * @param json - The untyped JSON object from the backend.
  * @returns A validated `Expense`.
  * @throws {TypeError} If `id` is missing or not a positive integer.
+ * @throws {z.ZodError} If `amount` is missing or not a number.
  */
 export function parseExpense(json: unknown): Expense {
   const raw = ExpenseSchema.parse(json);
@@ -185,7 +186,7 @@ export function parseExpense(json: unknown): Expense {
     category: parseExpenseCategory(raw.category),
     status: parseExpenseStatus(raw.status),
     description: raw.description ?? '',
-    amount: raw.amount ?? 0,
+    amount: raw.amount,
     currency: raw.currency ?? 'INR',
     expenseDate: parseUTCDate(raw.expenseDate) ?? undefined,
     paymentMethod: raw.paymentMethod ?? undefined,
