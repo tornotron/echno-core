@@ -28,7 +28,7 @@ import {
   parseMaterialStock,
   parseStorageLocationStock,
 } from '../types/inventory-transactions';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -169,7 +169,12 @@ export const inventoryTransactionsService = {
    * @throws {ApiError} On a non-2xx response or parse failure.
    */
   async getAll(): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>('/inventory-transactions/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/inventory-transactions/web/all', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseAll(data);
   },
 

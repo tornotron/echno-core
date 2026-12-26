@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { api } from '../lib/api/api-client';
-import { ALL_PAGES_LIMIT, ALL_PAGES_SIZE, readAllPages } from '../lib/utils/page';
+import {
+  ALL_PAGES_LIMIT,
+  ALL_PAGES_SIZE,
+  readAllPages,
+} from '../lib/utils/page';
 
 const envelope = (page: number, totalPages: number, content: unknown[]) => ({
   content,
@@ -49,13 +53,17 @@ describe('a caller that names a page', () => {
 
   test('still gets that page alone', async () => {
     const { ncrService } = await import('./ncr-service');
-    const { checklistTemplateService } = await import('./checklist-template-service');
+    const { checklistTemplateService } =
+      await import('./checklist-template-service');
     get = spyOn(api, 'get').mockResolvedValue(envelope(1, 3, []) as never);
 
     await ncrService.getAll({ page: 1, size: 1 });
     await checklistTemplateService.getAll({ page: 1 });
 
-    expect(get.mock.calls.map((call: unknown[]) => call[1])).toEqual([{ page: 1, size: 1 }, { page: 1 }]);
+    expect(get.mock.calls.map((call: unknown[]) => call[1])).toEqual([
+      { page: 1, size: 1 },
+      { page: 1 },
+    ]);
   });
 });
 
@@ -72,5 +80,54 @@ describe('a paged read of a whole list', () => {
     expect(await grnService.getAllPaginated()).toEqual([]);
     expect(await purchaseOrdersService.getAllPaginated()).toEqual([]);
     expect(await siteTransfersService.getAllPaginated()).toEqual([]);
+  });
+});
+
+describe('getAll on a list the unpaged endpoint cuts at 500 rows', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  test.each([
+    ['./materials-service', 'materialsService', '/materials/web/all'],
+    ['./task-service', 'taskService', '/tasks/web/paginated'],
+    ['./employee-service', 'employeeService', '/employee/web/paginated'],
+    ['./project-service', 'projectService', '/project/web/paginated'],
+    ['./issue-service', 'issueService', '/issues/web/paginated'],
+    ['./vendor-service', 'vendorService', '/vendors/web/all'],
+    ['./grn-service', 'grnService', '/grns/web/all'],
+    [
+      './purchase-orders-service',
+      'purchaseOrdersService',
+      '/purchase-orders/web/all',
+    ],
+    [
+      './site-transfers-service',
+      'siteTransfersService',
+      '/site-transfers/web/all',
+    ],
+    [
+      './storage-locations-service',
+      'storageLocationsService',
+      '/storage-locations/web/all',
+    ],
+    [
+      './material-consumption-service',
+      'materialConsumptionService',
+      '/material-consumptions/web/all',
+    ],
+    [
+      './inventory-transactions-service',
+      'inventoryTransactionsService',
+      '/inventory-transactions/web/all',
+    ],
+  ])('%s follows every page', async (path, name, url) => {
+    const service = (await import(path))[name];
+    get = spyOn(api, 'get').mockResolvedValue(envelope(0, 1, []) as never);
+
+    expect(await service.getAll()).toEqual([]);
+    expect(get.mock.calls[0]).toEqual([
+      url,
+      { pageNo: 0, pageSize: ALL_PAGES_SIZE },
+    ]);
   });
 });

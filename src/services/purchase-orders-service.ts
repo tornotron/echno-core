@@ -21,7 +21,7 @@ import {
   createPurchaseOrderToJson,
   updatePurchaseOrderToJson,
 } from '../types/purchase-orders';
-import { parsePage } from '../lib/utils/page';
+import { parsePage, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -108,13 +108,19 @@ export const purchaseOrdersService = {
   /**
    * Fetches every purchase order (unpaginated).
    *
-   * `GET /purchase-orders/web` → `PurchaseOrderDto[]` (full).
+   * `GET /purchase-orders/web/all`, page by page: the unpaged
+   * `GET /purchase-orders/web` stops at 500 rows.
    *
    * @returns An array of {@link PurchaseOrder} objects.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getAll(): Promise<PurchaseOrder[]> {
-    const data = await api.get<Raw[]>('/purchase-orders/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/purchase-orders/web/all', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParsePurchaseOrders(data);
   },
 

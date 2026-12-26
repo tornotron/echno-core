@@ -33,7 +33,7 @@ import {
   updateEmployeeToJson,
 } from '../types/employee/employee-update';
 import { EmployeeStatus } from '../types/employee/employee-status';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -131,7 +131,8 @@ export const employeeService = {
   /**
    * Fetches every employee record visible to the caller.
    *
-   * `GET /employee/web` → `EmployeeDto[]` (full).
+   * `GET /employee/web/paginated`, page by page: the unpaged
+   * `GET /employee/web` stops at 500 rows.
    *
    * Returns an empty array when the payload is not an array (defensive
    * against legacy ack-only responses).
@@ -140,7 +141,12 @@ export const employeeService = {
    * @throws {ApiError} On non-2xx transport responses or parse failures (status 422).
    */
   async getAll(): Promise<Employee[]> {
-    const data = await api.get<ApiResponse[]>('/employee/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>('/employee/web/paginated', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as ApiResponse[];
     return safeParseEmployees(data);
   },
 

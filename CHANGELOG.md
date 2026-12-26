@@ -7,6 +7,12 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.2.0] - 2026-12-26
+
+- `getAll` for materials, tasks, employees, projects, issues, vendors, GRNs, purchase orders, site
+  transfers, storage locations, material consumptions and inventory transactions reads every page
+  of the paged endpoint. The unpaged one stops at 500 rows.
+
 ## [v15.1.1] - 2026-12-26
 
 - `useCurrentUserAccess` holds nothing after a failed refetch: `access` is
@@ -495,7 +501,7 @@ rest of `invitation/*`) stay until web has moved off them.
   expired invitation renews its link and expiry.
 - `types/access`, `services/access-service`, `hooks/access`: `CurrentUserAccess`, `AccessScope`,
   `parseCurrentUserAccess`, `holdsPermission` and `useCurrentUserAccess()` (with `can(area, action,
-  scope?)`, false while loading); `AccessCatalog`, `AccessArea`, `AccessGrant`, `AccessRole` and
+scope?)`, false while loading); `AccessCatalog`, `AccessArea`, `AccessGrant`, `AccessRole` and
   `AccessUser` with their parsers, `useAccessCatalog`, `useAccessRoles` and `useAccessUsers`, under
   `accessKeys`. Reads only, with no departments or groups.
 
@@ -651,6 +657,7 @@ The receipt's customer is the finance customer's UUID (tornotron/echno-backend#8
 
 Breaking: the field's type changes. Code that set or read a numeric `customerId` on a receipt
 must pass the customer's UUID instead.
+
 ## [v8.24.0] - 2026-09-25
 
 Regularization calendar (tornotron/echno-backend#870, ClickUp 86d45k05b).
@@ -1415,6 +1422,7 @@ types, one new hook, one new cache key.
 - **`useMaterialStockSummary(params)`** — the hook, and **`materialsKeys.stockSummary(params)`**,
   its cache key. The scope is in the key, so a project's totals and the organization's never share
   an entry.
+
 ## [v5.2.0] - 2026-09-01
 
 Site transfers become the two-step document echno-backend#660 made them. Creating a cross-project
@@ -1484,7 +1492,7 @@ new service method, two new types, one new hook, one new cache predicate.
 
 ### Changed
 
-- **`isMaterialListCache` now excludes the `page` key.** It matches by what a key is *not*, so a
+- **`isMaterialListCache` now excludes the `page` key.** It matches by what a key is _not_, so a
   new shape under the `materials` namespace is matched by default, and the updaters it feeds call
   `.map` and `.filter` on whatever they match. Left alone, the first edit to any material would
   have thrown inside `onSuccess` against a `PagedMaterials`.

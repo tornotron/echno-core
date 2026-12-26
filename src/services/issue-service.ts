@@ -19,7 +19,7 @@ import {
   UpdateIssueRequest,
   updateIssueToJson,
 } from '../types/issue/issue-update';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -143,7 +143,10 @@ export interface IssueStats {
  * Normalizes a Spring `Page<IssueDto>` body (or a bare array, for resilience)
  * into a {@link PagedIssue} so callers always receive page metadata.
  */
-function safeParseIssuePage(data: ApiResponse, params: IssuePageParams): PagedIssue {
+function safeParseIssuePage(
+  data: ApiResponse,
+  params: IssuePageParams
+): PagedIssue {
   if (Array.isArray(data)) {
     const content = safeParseIssues(data);
     return {
@@ -169,13 +172,19 @@ export const issueService = {
   /**
    * Fetches every issue visible to the current user.
    *
-   * `GET /issues/web` → `IssueDto[]` (full — nested entities populated).
+   * `GET /issues/web/paginated`, page by page: the unpaged
+   * `GET /issues/web` stops at 500 rows.
    *
    * @returns A resolved array of {@link Issue} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<Issue[]> {
-    const data = await api.get<ApiResponse[]>('/issues/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>('/issues/web/paginated', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as ApiResponse[];
     return safeParseIssues(data);
   },
 
