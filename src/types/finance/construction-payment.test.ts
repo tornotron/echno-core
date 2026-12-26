@@ -57,7 +57,7 @@ describe('parseConstructionPayment', () => {
   });
 
   test('rejects a missing id instead of fabricating one', () => {
-    expect(() => parseConstructionPayment({ projectId: 1 })).toThrow();
+    expect(() => parseConstructionPayment({ projectId: 1, amount: 1 })).toThrow();
   });
 
   test('rejects a non-numeric amount instead of yielding NaN', () => {

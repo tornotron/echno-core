@@ -28,7 +28,7 @@ describe('parseStorageLocationStock', () => {
 
   test('throws when a numeric field has a non-numeric type', () => {
     expect(() =>
-      parseStorageLocationStock({ storageLocationId: 'not-a-number' })
+      parseStorageLocationStock({ storageLocationId: 'not-a-number', totalStockValue: 0 })
     ).toThrow();
   });
 });

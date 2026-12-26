@@ -83,7 +83,7 @@ describe('parsePlan', () => {
   });
 
   test('rejects a plan without a code', () => {
-    expect(() => parsePlan({ id: 1 })).toThrow();
+    expect(() => parsePlan({ id: 1, monthlyPrice: 0, annualPrice: 0 })).toThrow();
   });
 });
 
@@ -234,11 +234,11 @@ describe('parseCheckoutSession', () => {
   });
 
   test('rejects a session with neither a subscription id nor an order id', () => {
-    expect(() => parseCheckoutSession({ keyId: 'rzp_test_abc' })).toThrow();
+    expect(() => parseCheckoutSession({ keyId: 'rzp_test_abc', amountPaise: 100 })).toThrow();
   });
 
   test('rejects a session without a key id', () => {
-    expect(() => parseCheckoutSession({ providerOrderId: 'order_1' })).toThrow();
+    expect(() => parseCheckoutSession({ providerOrderId: 'order_1', amountPaise: 100 })).toThrow();
   });
 });
 
