@@ -36,6 +36,8 @@ import {
   RecordCheckItemRequest,
   recordCheckItemToJson,
   InspectionPhotosRequest,
+  InspectionStats,
+  parseInspectionStats,
 } from '../types/inspection';
 import {
   parsePresignedUpload,
@@ -43,6 +45,7 @@ import {
   UploadRequest,
 } from '../types/attachment';
 import { readPageMeta, readAllPages } from '../lib/utils/page';
+import { safeParse } from '../lib/utils/safe-parse';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -241,6 +244,27 @@ export interface PagedInspectionSummaries {
 
 /** Inspection Service — site inspections with their check points and defects. */
 export const inspectionService = {
+  /**
+   * Fetches the headline figures for every inspection the caller can see.
+   *
+   * `GET /inspections/web/stats` → `InspectionStatsDto`, counted on the server
+   * over the same filters and project reach as the listing. `status` and
+   * `result` are ignored, since the figures break down by them. With both
+   * `from` and `to`, the figures of the period of equal length just before
+   * come back as `previousPeriod`.
+   *
+   * @param params - The listing's filters.
+   * @returns The {@link InspectionStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: InspectionListParams = {}): Promise<InspectionStats> {
+    const query = listQuery(params);
+    delete query.status;
+    delete query.result;
+    const data = await api.get<ApiResponse>(`${BASE}/stats`, query);
+    return safeParse(data, parseInspectionStats, 'inspection figures');
+  },
+
   /**
    * Lists inspections, optionally filtered.
    *

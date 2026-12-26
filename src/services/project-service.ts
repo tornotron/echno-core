@@ -25,6 +25,8 @@ import {
   ProjectFiles,
 } from '../types/project';
 import { readPageMeta, readAllPages } from '../lib/utils/page';
+import { ProjectStats, parseProjectStats } from '../types/project/project-stats';
+import { safeParse } from '../lib/utils/safe-parse';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -174,6 +176,24 @@ export const projectService = {
     if (params.search) query.search = params.search;
     const data = await api.get<ApiResponse>('/project/web/summary', query);
     return safeParseProjectSummaryPage(data, pageSize);
+  },
+
+  /**
+   * Fetches the headline figures for every project the caller can see.
+   *
+   * `GET /project/web/stats` → `ProjectStatsDto`, counted on the server over
+   * the same search and access filter as {@link getSummaries}, so the figures
+   * cover every project rather than the rows a page holds.
+   *
+   * @param params.search - Case-insensitive match on the project name.
+   * @returns The {@link ProjectStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: { search?: string } = {}): Promise<ProjectStats> {
+    const query: Record<string, string> = {};
+    if (params.search) query.search = params.search;
+    const data = await api.get<ApiResponse>('/project/web/stats', query);
+    return safeParse(data, parseProjectStats, 'project figures');
   },
 
   /**

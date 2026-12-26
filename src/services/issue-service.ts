@@ -131,12 +131,22 @@ export interface IssuePageParams extends IssueFilterParams {
   status?: string;
 }
 
+/** Options of the issue stats endpoint on top of the shared filters. */
+export interface IssueStatsParams extends IssueFilterParams {
+  /** Count only the issues assigned to the caller. */
+  mine?: boolean;
+}
+
 /** Per-status issue counts for the dashboard, under the active filters. */
 export interface IssueStats {
   /** Total matching issues across every status. */
   total: number;
-  /** Count per `IssueStatus` name; absent statuses default to zero. */
+  /** Count per `IssueStatus` name; every status is present, absent ones default to zero. */
   byStatus: Record<string, number>;
+  /** Issues neither resolved nor closed, as the backend defines open. */
+  open: number;
+  /** Issues in the blocked status. */
+  blocked: number;
 }
 
 /**
@@ -215,27 +225,39 @@ export const issueService = {
   /**
    * Fetches per-status issue counts for the dashboard cards.
    *
-   * `GET /issues/web/stats` → `{ total, byStatus }` under the same
-   * `projectId`/`search`/`type` filters as {@link getPage} (status excluded, so
-   * the breakdown always spans every status). This keeps the dashboard totals
-   * correct when the table only holds one page.
+   * `GET /issues/web/stats` → `{ total, byStatus, open, blocked }` under the
+   * same `projectId`/`search`/`type` filters as {@link getPage} (status
+   * excluded, so the breakdown always spans every status). This keeps the
+   * dashboard totals correct when the table only holds one page. `mine`
+   * counts only the issues assigned to the caller.
    *
-   * @param params - Optional `projectId` / `search` / `type` filters.
+   * @param params - Optional `projectId` / `search` / `type` filters and `mine`.
    * @returns The {@link IssueStats} aggregate.
    * @throws {ApiError} On non-2xx response.
    */
-  async getStats(params: IssueFilterParams = {}): Promise<IssueStats> {
-    const query: Record<string, string | number> = {};
+  async getStats(params: IssueStatsParams = {}): Promise<IssueStats> {
+    const query: Record<string, string | number | boolean> = {};
     if (params.projectId !== undefined) query.projectId = params.projectId;
     if (params.search) query.search = params.search;
     if (params.type) query.type = params.type;
+    if (params.mine) query.mine = true;
     const data = await api.get<ApiResponse>('/issues/web/stats', query);
+    const byStatus: Record<string, number> =
+      data?.byStatus && typeof data.byStatus === 'object'
+        ? (data.byStatus as Record<string, number>)
+        : {};
+    const count = (value: unknown, fallback: number) =>
+      typeof value === 'number' ? value : fallback;
+    // An older backend sent total and byStatus only; work the two counts out
+    // from byStatus then, with the backend's own definition of open.
+    const derivedOpen = Object.entries(byStatus)
+      .filter(([status]) => status !== 'resolved' && status !== 'closed')
+      .reduce((sum, [, n]) => sum + (typeof n === 'number' ? n : 0), 0);
     return {
-      total: typeof data?.total === 'number' ? data.total : 0,
-      byStatus:
-        data?.byStatus && typeof data.byStatus === 'object'
-          ? (data.byStatus as Record<string, number>)
-          : {},
+      total: count(data?.total, 0),
+      byStatus,
+      open: count(data?.open, derivedOpen),
+      blocked: count(data?.blocked, count(byStatus.blocked, 0)),
     };
   },
 

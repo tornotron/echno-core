@@ -38,8 +38,11 @@ import {
   parseNcr,
   VerifyNcrRequest,
   verifyNcrToJson,
+  NcrStats,
+  parseNcrStats,
 } from '../types/inspection';
 import { readPageMeta, readAllPages } from '../lib/utils/page';
+import { safeParse } from '../lib/utils/safe-parse';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -155,6 +158,22 @@ function toQuery(
   return query;
 }
 
+/**
+ * Filters for the NCR figures: the register's filters without `status`,
+ * `open` and paging, which the figures break down by or have no use for, plus
+ * the category of the inspection a report was raised against and a period on
+ * the date it was raised.
+ */
+export interface NcrStatsParams
+  extends Omit<NcrListParams, 'status' | 'open' | 'page' | 'size'> {
+  /** Category of the inspection each report was raised against (e.g. `qa-qc`). */
+  category?: string;
+  /** Earliest raised date, inclusive (`yyyy-MM-dd`), in the sites' zone. */
+  from?: string;
+  /** Latest raised date, inclusive (`yyyy-MM-dd`), in the sites' zone. */
+  to?: string;
+}
+
 /** NCR Service — non-conformance reports and their sign-off workflow. */
 /** One page of NCRs, with the totals a pager needs. */
 export interface PagedNcrs {
@@ -176,6 +195,27 @@ export interface PagedNcrs {
 }
 
 export const ncrService = {
+  /**
+   * Fetches the headline figures for every NCR the caller can see.
+   *
+   * `GET /ncrs/web/stats` → `NcrStatsDto`, counted on the server over the
+   * same filters and project reach as the register. With both `from` and
+   * `to`, the figures of the period of equal length just before come back as
+   * `previousPeriod`.
+   *
+   * @param params - The register's filters, plus `category`, `from` and `to`.
+   * @returns The {@link NcrStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: NcrStatsParams = {}): Promise<NcrStats> {
+    const query = toQuery(params);
+    if (params.category !== undefined) query.category = params.category;
+    if (params.from !== undefined) query.from = params.from;
+    if (params.to !== undefined) query.to = params.to;
+    const data = await api.get<ApiResponse>(`${BASE}/stats`, query);
+    return safeParse(data, parseNcrStats, 'NCR figures');
+  },
+
   /**
    * Lists non-conformance reports, optionally filtered.
    *

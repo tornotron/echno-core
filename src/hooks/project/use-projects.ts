@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { projectService } from '../../services/project-service';
 import { shouldRetry } from '../../lib/query/retry';
 import { projectKeys } from './keys';
+import type { ProjectStats } from '../../types/project/project-stats';
 export { projectKeys } from './keys';
 
 /**
@@ -25,6 +26,26 @@ export function useProjects() {
     queryKey: projectKeys.lists(),
     queryFn: () => projectService.getAll(),
     staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: shouldRetry,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30_000),
+  });
+}
+
+/**
+ * Fetches the headline figures for every project the caller can see:
+ * total, counts by status, active, completed, cities, workforce and average
+ * progress, counted on the server rather than from a page of rows.
+ *
+ * `GET /project/web/stats`. Cached under `projectKeys.stats(params)`.
+ *
+ * @param params.search - Case-insensitive match on the project name.
+ * @returns A TanStack `UseQueryResult` wrapping {@link ProjectStats}.
+ */
+export function useProjectStats(params: { search?: string } = {}) {
+  return useQuery<ProjectStats>({
+    queryKey: projectKeys.stats(params),
+    queryFn: () => projectService.getStats(params),
+    staleTime: 60 * 1000,
     retry: shouldRetry,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30_000),
   });
