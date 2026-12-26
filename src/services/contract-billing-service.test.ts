@@ -26,6 +26,17 @@ import { contractBillingService } from './contract-billing-service';
 
 const ID = 'b5a1c3d2-8e4f-4a6b-9c7d-0e1f2a3b4c5d';
 
+const FIGURES = { certifiedToDate: 0, netApprovedToDate: 0, paidToDate: 0, amountDue: 0 };
+const BILL = {
+  grossClaimed: 0,
+  grossAmount: 0,
+  additionsTotal: 0,
+  deductionsTotal: 0,
+  netPayable: 0,
+  previousCertified: 0,
+  cumulativeCertified: 0,
+};
+
 afterEach(() => {
   for (const method of ['get', 'post', 'put', 'delete'] as const) {
     (api[method] as unknown as { mockRestore?: () => void }).mockRestore?.();
@@ -42,7 +53,7 @@ describe('contractBillingService paths', () => {
   });
 
   test('opening a bill posts only the fields given', async () => {
-    spyOn(api, 'post').mockResolvedValue({ id: ID, billingModel: 'RUNNING_ACCOUNT' });
+    spyOn(api, 'post').mockResolvedValue({ ...BILL, id: ID, billingModel: 'RUNNING_ACCOUNT' });
     await contractBillingService.createBill({
       subContractId: 3,
       billingModel: BillingModel.RUNNING_ACCOUNT,
@@ -58,7 +69,7 @@ describe('contractBillingService paths', () => {
   });
 
   test('a rule posts its basis and only the amount that goes with it', async () => {
-    spyOn(api, 'post').mockResolvedValue({ id: 'r1' });
+    spyOn(api, 'post').mockResolvedValue({ id: 'r1', appliedToDate: 0 });
     await contractBillingService.addDeductionRule(3, {
       kind: DeductionKind.RETENTION,
       label: 'Retention 5%',
@@ -74,7 +85,7 @@ describe('contractBillingService paths', () => {
   });
 
   test('each workflow step posts to its own path', async () => {
-    spyOn(api, 'post').mockResolvedValue({ id: ID });
+    spyOn(api, 'post').mockResolvedValue({ ...BILL, id: ID });
     for (const [call, step] of [
       [contractBillingService.submitBill, 'submit'],
       [contractBillingService.verifyBill, 'verify'],
@@ -90,7 +101,7 @@ describe('contractBillingService paths', () => {
   });
 
   test('the measurement and claim drop unset line fields', async () => {
-    spyOn(api, 'put').mockResolvedValue({ id: ID });
+    spyOn(api, 'put').mockResolvedValue({ ...BILL, id: ID });
     await contractBillingService.saveMeasurement(ID, {
       measurementDate: '2026-09-19',
       lines: [{ lineId: 'l1', acceptedQuantity: 10 }],
@@ -124,7 +135,7 @@ describe('project billing and payment paths', () => {
     const get = spyOn(api, 'get').mockResolvedValue({ content: [], totalElements: 0, totalPages: 0 } as never);
     await contractBillingService.listProjects({ search: 'tower', pageNo: 1, pageSize: 12 });
     expect(get).toHaveBeenCalledWith('/contract-billing/web/projects', { search: 'tower', pageNo: 1, pageSize: 12 });
-    get.mockResolvedValue({ projectId: 7 } as never);
+    get.mockResolvedValue({ ...FIGURES, contractValue: 0, projectId: 7 } as never);
     expect((await contractBillingService.getProject(7)).projectId).toBe(7);
     expect(get).toHaveBeenLastCalledWith('/contract-billing/web/projects/7');
     get.mockResolvedValue([] as never);
@@ -133,7 +144,7 @@ describe('project billing and payment paths', () => {
   });
 
   test('a bill drafted from inspections says so, and an ordinary bill does not', async () => {
-    const post = spyOn(api, 'post').mockResolvedValue({ id: ID } as never);
+    const post = spyOn(api, 'post').mockResolvedValue({ ...BILL, id: ID } as never);
     await contractBillingService.createBill({ subContractId: 1, billingModel: BillingModel.RUNNING_ACCOUNT, draftFromInspections: true });
     expect(post.mock.calls[0]?.[1]).toEqual({ subContractId: 1, billingModel: 'RUNNING_ACCOUNT', draftFromInspections: true });
     await contractBillingService.createBill({ subContractId: 1, billingModel: BillingModel.RUNNING_ACCOUNT });
@@ -199,7 +210,7 @@ describe('who authorizes a payment', () => {
     expect(view.payments[1]?.readerMayAuthorize).toBe(false);
     expect(view.payments[2]?.authorizeBlock).toBeUndefined();
 
-    const older = parseBillPayments({ billId: ID, payments: [{ id: 'p1', billId: ID, status: 'REQUESTED' }] });
+    const older = parseBillPayments({ billId: ID, payments: [{ id: 'p1', billId: ID, status: 'REQUESTED', amount: 1 }] });
     expect(older.readerIsAuthorizer).toBe(false);
     expect(older.authorizerActive).toBe(false);
     expect(older.payments[0]?.readerMayAuthorize).toBe(false);
@@ -227,6 +238,7 @@ describe('project billing and payment parsers', () => {
     const row = parseProjectBillingSummary({
       projectId: 7,
       projectName: 'Tower A',
+      ...FIGURES,
       contractValue: '1000000.00',
       amountDue: '40.50',
       billingState: 'PAYMENT_DUE',
@@ -235,7 +247,7 @@ describe('project billing and payment parsers', () => {
     expect(row.amountDue).toBe(40.5);
     expect(row.billingState).toBe(ProjectBillingState.PAYMENT_DUE);
     expect(row.city).toBeUndefined();
-    expect(parseProjectBillingSummary({ projectId: 7, billingState: 'NEW' }).billingState).toBe(ProjectBillingState.IN_PROGRESS);
+    expect(parseProjectBillingSummary({ ...FIGURES, contractValue: 0, projectId: 7, billingState: 'NEW' }).billingState).toBe(ProjectBillingState.IN_PROGRESS);
   });
 
   test('payments read as numbers, and an unknown status is treated as still in flight', () => {
@@ -268,18 +280,24 @@ describe('project billing and payment parsers', () => {
     expect(event.billId).toBe(ID);
   });
 
-  test('the overview and a contract default their new figures, for a backend that has not sent them yet', () => {
-    expect(parseBillingOverview({}).paidToDate).toBe(0);
-    expect(parseBillingOverview({ paymentsInFlight: 2 }).paymentsInFlight).toBe(2);
-    expect(parseContractBillingSummary({ subContractId: 1 }).amountDue).toBe(0);
-    expect(parseBill({ id: ID, amountPaid: '5.00', paymentState: 'UNPAID' }).amountPaid).toBe(5);
-    expect(parseBill({ id: ID }).paymentState).toBeUndefined();
+  test('the overview, a contract and a bill keep a zero and refuse a missing figure', () => {
+    expect(parseBillingOverview(FIGURES).paidToDate).toBe(0);
+    expect(parseBillingOverview({ ...FIGURES, paymentsInFlight: 2 }).paymentsInFlight).toBe(2);
+    expect(parseContractBillingSummary({ ...FIGURES, subContractId: 1 }).amountDue).toBe(0);
+    expect(parseBill({ ...BILL, id: ID, amountPaid: '5.00', paymentState: 'UNPAID' }).amountPaid).toBe(5);
+    expect(parseBill({ ...BILL, id: ID }).paymentState).toBeUndefined();
+    expect(() => parseBillingOverview({})).toThrow();
+    expect(() => parseContractBillingSummary({ subContractId: 1 })).toThrow();
+    expect(() => parseProjectBillingSummary({ ...FIGURES, projectId: 7 })).toThrow();
+    expect(() => parseBill({ ...BILL, id: ID, netPayable: null })).toThrow();
+    expect(() => parseBillPayments({ billId: ID, payments: [{ id: 'p1', billId: ID }] })).toThrow();
   });
 });
 
 describe('contract billing parsers', () => {
   test('a bill reads its figures as numbers and an unknown status as draft', () => {
     const bill = parseBill({
+      ...BILL,
       id: ID,
       billingModel: 'MILESTONE',
       status: 'SOMETHING_NEW',
@@ -297,7 +315,7 @@ describe('contract billing parsers', () => {
   });
 
   test('a contract that has not started billing has no model', () => {
-    const summary = parseContractBillingSummary({ subContractId: 4, contractName: 'Civil', billingModel: null });
+    const summary = parseContractBillingSummary({ ...FIGURES, subContractId: 4, contractName: 'Civil', billingModel: null });
     expect(summary.billingModel).toBeUndefined();
     expect(summary.openBill).toBeUndefined();
     expect(summary.certifiedToDate).toBe(0);

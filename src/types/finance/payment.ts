@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { parseUuid } from '../../lib/utils/parse-id';
 import {
   backendDate,
-  money,
+  requiredMoney,
   nullableString,
 } from '../../lib/validation/backend-schema';
 
@@ -18,7 +18,7 @@ const AllocationSchema = z.object({
   id: z.string().nullish(),
   invoiceId: nullableString,
   invoiceNumber: nullableString,
-  allocatedAmount: money,
+  allocatedAmount: requiredMoney,
 });
 
 const PaymentSchema = z.object({
@@ -27,7 +27,7 @@ const PaymentSchema = z.object({
   customerId: nullableString,
   customerName: nullableString,
   paymentDate: backendDate,
-  amount: money,
+  amount: requiredMoney,
   companyBankAccountId: nullableString,
   bankName: nullableString,
   bankAccountNumber: nullableString,
@@ -88,7 +88,7 @@ export function parseAllocation(json: unknown): Allocation {
     id: parseUuid(raw.id, 'parseAllocation.id'),
     invoiceId: raw.invoiceId ?? undefined,
     invoiceNumber: raw.invoiceNumber ?? undefined,
-    allocatedAmount: raw.allocatedAmount ?? 0,
+    allocatedAmount: raw.allocatedAmount,
   };
 }
 
@@ -107,7 +107,7 @@ export function parsePayment(json: unknown): Payment {
     customerId: raw.customerId ?? undefined,
     customerName: raw.customerName ?? undefined,
     paymentDate: raw.paymentDate ?? undefined,
-    amount: raw.amount ?? 0,
+    amount: raw.amount,
     companyBankAccountId: raw.companyBankAccountId ?? undefined,
     bankName: raw.bankName ?? undefined,
     bankAccountNumber: raw.bankAccountNumber ?? undefined,

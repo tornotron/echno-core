@@ -68,8 +68,13 @@ describe('parsePlan', () => {
     });
   });
 
+  test('refuses a plan with no price rather than listing it as free', () => {
+    expect(() => parsePlan({ id: 1, code: 'PRO', annualPrice: 10 })).toThrow();
+    expect(() => parsePlan({ id: 1, code: 'PRO', monthlyPrice: 10 })).toThrow();
+  });
+
   test('strips unknown keys and defaults absent optionals', () => {
-    const plan = parsePlan({ id: 1, code: 'FREE', somethingNew: 1 });
+    const plan = parsePlan({ id: 1, code: 'FREE', monthlyPrice: 0, annualPrice: 0, somethingNew: 1 });
     expect(plan.name).toBe('FREE');
     expect(plan.features).toEqual([]);
     expect(plan.maxUsers).toBeNull();

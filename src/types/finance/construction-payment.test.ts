@@ -39,16 +39,17 @@ describe('parseConstructionPayment', () => {
     expect(payment.amount).toBe(1500.5);
   });
 
-  test('defaults a missing amount to 0', () => {
-    expect(
-      parseConstructionPayment({ id: UUID, projectId: 1 }).amount
-    ).toBe(0);
+  test.each([[undefined], [null], [''], ['abc']])('refuses an amount of %p', (amount) => {
+    expect(() =>
+      parseConstructionPayment({ id: UUID, projectId: 1, amount })
+    ).toThrow();
   });
 
   test('falls back to default enums on an unknown value', () => {
     const payment = parseConstructionPayment({
       id: UUID,
       projectId: 1,
+      amount: 1,
       status: 'BOGUS',
     });
     expect(payment.status).toBe(ConstructionPaymentVoucherStatus.PENDING);

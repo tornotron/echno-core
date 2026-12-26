@@ -18,7 +18,7 @@ describe('wbsService paths', () => {
   });
 
   test('create sends only the fields given', async () => {
-    spyOn(api, 'post').mockResolvedValue({ id: 1, wbsCode: '1' });
+    spyOn(api, 'post').mockResolvedValue({ id: 1, wbsCode: '1', budgetedCost: 0, actualCost: 0 });
     await wbsService.createActivity(7, { wbsCode: '1', title: 'Footings', endDate: '2026-09-10', isMilestone: true });
     expect(api.post).toHaveBeenCalledWith('/project/7/wbs/web', {
       wbsCode: '1',
@@ -29,7 +29,7 @@ describe('wbsService paths', () => {
   });
 
   test('update is a partial PUT on the element', async () => {
-    spyOn(api, 'put').mockResolvedValue({ id: 5 });
+    spyOn(api, 'put').mockResolvedValue({ id: 5, budgetedCost: 0, actualCost: 0 });
     await wbsService.updateActivity(7, 5, { forecastEndDate: '2026-09-25' });
     expect(api.put).toHaveBeenCalledWith('/project/7/wbs/web/5', { forecastEndDate: '2026-09-25' });
   });
@@ -49,8 +49,8 @@ describe('wbsService paths', () => {
   });
 
   test('the schedule identifiers travel on create and update', async () => {
-    spyOn(api, 'post').mockResolvedValue({ id: 1, wbsCode: '1.1.1', scheduleId: 'A010' });
-    spyOn(api, 'put').mockResolvedValue({ id: 1 });
+    spyOn(api, 'post').mockResolvedValue({ id: 1, wbsCode: '1.1.1', scheduleId: 'A010', budgetedCost: 0, actualCost: 0 });
+    spyOn(api, 'put').mockResolvedValue({ id: 1, budgetedCost: 0, actualCost: 0 });
     const created = await wbsService.createActivity(7, {
       wbsCode: '1.1.1',
       title: 'Appoint designer',

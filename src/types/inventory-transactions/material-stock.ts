@@ -11,6 +11,7 @@ import { z } from 'zod';
 import {
   money,
   nullableString,
+  requiredMoney,
   numericId,
 } from '../../lib/validation/backend-schema';
 
@@ -25,7 +26,7 @@ const LocationStockSchema = z.object({
   projectId: numericId,
   projectName: nullableString,
   stock: money,
-  stockValue: money,
+  stockValue: requiredMoney,
 });
 
 const MaterialStockResponseSchema = z.object({
@@ -33,7 +34,7 @@ const MaterialStockResponseSchema = z.object({
   materialName: nullableString,
   locationStock: z.array(LocationStockSchema).nullish(),
   totalStock: money,
-  totalStockValue: money,
+  totalStockValue: requiredMoney,
 });
 
 /**
@@ -105,10 +106,10 @@ export function parseMaterialStock(json: unknown): MaterialStock {
           projectId: Number(ls.projectId),
           projectName: ls.projectName ?? '',
           stock: Number(ls.stock ?? 0),
-          stockValue: Number(ls.stockValue ?? 0),
+          stockValue: ls.stockValue,
         }))
       : [],
     totalStock: Number(raw.totalStock ?? 0),
-    totalStockValue: Number(raw.totalStockValue ?? 0),
+    totalStockValue: raw.totalStockValue,
   };
 }

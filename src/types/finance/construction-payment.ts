@@ -15,7 +15,7 @@ import { z } from "zod";
 import { parseUuid } from "../../lib/utils/parse-id";
 import {
   backendDate,
-  money,
+  requiredMoney,
   nullableString,
   numericId,
   optionalNumericId,
@@ -140,7 +140,7 @@ const ConstructionPaymentSchema = z.object({
   labourId: optionalNumericId,
   payeeName: nullableString,
   payeeDetails: nullableString,
-  amount: money,
+  amount: requiredMoney,
   currency: nullableString,
   paymentDate: backendDate,
   transactionId: nullableString,
@@ -271,7 +271,7 @@ export function parseConstructionPayment(json: unknown): ConstructionPayment {
     labourId: raw.labourId ?? undefined,
     payeeName: raw.payeeName ?? undefined,
     payeeDetails: raw.payeeDetails ?? undefined,
-    amount: raw.amount ?? 0,
+    amount: raw.amount,
     currency: raw.currency ?? undefined,
     paymentDate: raw.paymentDate ?? undefined,
     transactionId: raw.transactionId ?? undefined,
