@@ -17,7 +17,7 @@ import {
   CreateMaterialConsumptionRequest,
   createMaterialConsumptionToJson,
 } from '../types/materials';
-import { parsePage } from '../lib/utils/page';
+import { parsePage, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -109,13 +109,19 @@ export const materialConsumptionService = {
   /**
    * Fetches every consumption event (unpaginated).
    *
-   * `GET /material-consumptions/web` → `MaterialConsumptionDto[]` (full).
+   * `GET /material-consumptions/web/all`, page by page: the unpaged
+   * `GET /material-consumptions/web` stops at 500 rows.
    *
    * @returns An array of {@link MaterialConsumption} objects.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getAll(): Promise<MaterialConsumption[]> {
-    const data = await api.get<Raw[]>('/material-consumptions/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/material-consumptions/web/all', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseMaterialConsumptions(data);
   },
 

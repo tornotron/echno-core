@@ -25,7 +25,7 @@ import {
   updateGrnToJson,
   parseGoodsReceivedNote,
 } from '../types/grn';
-import { parsePage } from '../lib/utils/page';
+import { parsePage, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -109,7 +109,9 @@ export const grnService = {
    * @throws {ApiError} On a non-2xx response or parse failure.
    */
   async getAll(): Promise<GoodsReceivedNote[]> {
-    const data = await api.get<Raw[]>('/grns/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/grns/web/all', { pageNo: page, pageSize: size })
+    )) as Raw[];
     return safeParseGRNs(data);
   },
 

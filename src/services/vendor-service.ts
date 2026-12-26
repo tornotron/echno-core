@@ -40,6 +40,7 @@ import {
   setVendorPaymentTermsToJson,
   parseVendor,
 } from '../types/vendor';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -202,13 +203,16 @@ export const vendorService = {
   /**
    * Fetches every vendor (unpaginated).
    *
-   * `GET /vendors/web` → `VendorDto[]` (full).
+   * `GET /vendors/web/all`, page by page: the unpaged
+   * `GET /vendors/web` stops at 500 rows.
    *
    * @returns A resolved array of {@link Vendor} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<Vendor[]> {
-    const data = await api.get<Raw[]>('/vendors/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/vendors/web/all', { pageNo: page, pageSize: size })
+    )) as Raw[];
     return safeParseVendors(data);
   },
 

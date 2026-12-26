@@ -17,7 +17,7 @@ import {
   createTaskToJson,
 } from '../types/task/task-create';
 import { UpdateTaskRequest, updateTaskToJson } from '../types/task/task-update';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -107,20 +107,22 @@ export const taskService = {
   /**
    * Fetches the current tenant's tasks.
    *
-   * `GET /tasks/web` → `TaskDto[]` (full — nested entities populated).
+   * `GET /tasks/web/paginated`, page by page: the unpaged
+   * `GET /tasks/web` stops at 500 rows.
    *
-   * The backend bounds this at 500 rows and reports the true total in
-   * `X-Total-Count`, setting `X-Result-Capped` when rows were left out. It
-   * used to page at ten by default and discard the envelope, so this method
-   * silently returned the ten lowest-id tasks in the tenant. Use
-   * {@link getPage} where a list needs to walk past the cap, and
+   * Use {@link getPage} where a list needs one page at a time, and
    * {@link getByProjectId} where only one project's tasks are wanted.
    *
    * @returns A resolved array of {@link Task} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<Task[]> {
-    const data = await api.get<ApiResponse[]>('/tasks/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>('/tasks/web/paginated', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as ApiResponse[];
     return safeParseTasks(data);
   },
 

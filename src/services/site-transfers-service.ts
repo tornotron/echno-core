@@ -32,11 +32,8 @@ import {
   SiteTransferAssetOption,
   parseSiteTransferAssetOption,
 } from '../types/site-transfers';
-import {
-  StatusTransition,
-  parseStatusTransition,
-} from '../types/history';
-import { readPageMeta, parsePage } from '../lib/utils/page';
+import { StatusTransition, parseStatusTransition } from '../types/history';
+import { readPageMeta, parsePage, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -199,7 +196,9 @@ export const siteTransfersService = {
    * @throws {ApiError} On a non-2xx response or parse failure.
    */
   async getAll(): Promise<SiteTransfer[]> {
-    const data = await api.get<Raw[]>('/site-transfers/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/site-transfers/web/all', { pageNo: page, pageSize: size })
+    )) as Raw[];
     return safeParseSiteTransfers(data);
   },
 

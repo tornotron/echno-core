@@ -24,7 +24,7 @@ import {
   updateProjectToJson,
   ProjectFiles,
 } from '../types/project';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -132,13 +132,19 @@ export const projectService = {
   /**
    * Fetches every project visible to the current user.
    *
-   * `GET /project/web` → `ProjectDto[]` (full — nested arrays populated).
+   * `GET /project/web/paginated`, page by page: the unpaged
+   * `GET /project/web` stops at 500 rows.
    *
    * @returns A resolved array of {@link Project} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<Project[]> {
-    const data = await api.get<ApiResponse[]>('/project/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>('/project/web/paginated', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as ApiResponse[];
     return safeParseProjects(data);
   },
 

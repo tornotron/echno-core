@@ -28,7 +28,7 @@ import {
   MaterialStockSummary,
   parseMaterialStockSummary,
 } from '../types/materials';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -389,13 +389,16 @@ export const materialsService = {
   /**
    * Fetches every material (unpaginated).
    *
-   * `GET /materials/web` → `MaterialDto[]` (full).
+   * `GET /materials/web/all`, page by page: the unpaged
+   * `GET /materials/web` stops at 500 rows.
    *
    * @returns An array of {@link Material} objects.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getAll(): Promise<Material[]> {
-    const data = await api.get<Raw[]>('/materials/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/materials/web/all', { pageNo: page, pageSize: size })
+    )) as Raw[];
     return safeParseMaterials(data);
   },
 

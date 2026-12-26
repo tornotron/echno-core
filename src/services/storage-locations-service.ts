@@ -19,6 +19,7 @@ import {
   UpdateStorageLocationRequest,
   updateStorageLocationToJson,
 } from '../types/storage-locations';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -102,7 +103,8 @@ export const storageLocationsService = {
   /**
    * Fetches every storage location.
    *
-   * `GET /storage-locations/web` → `StorageLocationDto[]` (full). The
+   * `GET /storage-locations/web/all`, page by page: the unpaged
+   * `GET /storage-locations/web` stops at 500 rows. The
    * endpoint may also return a paginated `{ content: [...] }` wrapper,
    * which {@link extractArray} normalises transparently.
    *
@@ -110,7 +112,12 @@ export const storageLocationsService = {
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<StorageLocation[]> {
-    const data = await api.get<Raw>('/storage-locations/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/storage-locations/web/all', {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw;
     return safeParseAll(data);
   },
 
