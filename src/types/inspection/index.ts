@@ -32,3 +32,4 @@ export * from './inspection-event';
 export * from './trade';
 export * from './observation';
 export * from './review-batch';
+export * from './stats';

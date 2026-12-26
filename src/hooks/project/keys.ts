@@ -61,4 +61,11 @@ export const projectKeys = {
   /** One page of project summaries, keyed by its paging and search params. */
   summary: (params: { pageNo: number; pageSize: number; search?: string }) =>
     [...projectKeys.summaries(), params] as const,
+
+  /**
+   * The project figures for one search. Under `summaries()`, which every
+   * project write invalidates, so the figures refresh with the grid.
+   */
+  stats: (params: { search?: string }) =>
+    [...projectKeys.summaries(), 'figures', params] as const,
 };

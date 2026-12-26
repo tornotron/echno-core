@@ -614,6 +614,7 @@ Entry points: 200
 - InspectionPhotosRequest
 - InspectionResult
 - inspectionService
+- InspectionStats
 - InspectionStatus
 - InspectionSummary
 - InspectionSummaryListParams
@@ -680,6 +681,7 @@ Entry points: 200
 - issuePriorityFromString
 - issueService
 - IssueStats
+- IssueStatsParams
 - IssueStatus
 - issueStatusFromString
 - issueToJson
@@ -791,6 +793,8 @@ Entry points: 200
 - NcrRemarksRequest
 - ncrRemarksToJson
 - ncrService
+- NcrStats
+- NcrStatsParams
 - NcrStatus
 - ncrStatusLabels
 - NcrType
@@ -983,6 +987,7 @@ Entry points: 200
 - parseInspectionEventSubjectType
 - parseInspectionOrigin
 - parseInspectionResult
+- parseInspectionStats
 - parseInspectionStatus
 - parseInspectionSummary
 - parseInspectionTrade
@@ -1027,6 +1032,7 @@ Entry points: 200
 - parseModuleDescriptor
 - parseMovementRecord
 - parseNcr
+- parseNcrStats
 - parseNcrStatus
 - parseNcrType
 - parseObligationEntry
@@ -1057,6 +1063,7 @@ Entry points: 200
 - parseProjectCostControl
 - parseProjectCostControlLine
 - parseProjectPaymentAuthorizer
+- parseProjectStats
 - parseProjectSummary
 - parseProjectType
 - parseProvenance
@@ -1162,6 +1169,7 @@ Entry points: 200
 - projectKeys
 - ProjectPaymentAuthorizer
 - projectService
+- ProjectStats
 - ProjectStatus
 - ProjectSummary
 - ProjectSummaryPage
@@ -1743,6 +1751,7 @@ Entry points: 200
 - useIngestSettings
 - useInspectionEventQuery
 - useInspectionEvents
+- useInspectionStats
 - useInstalledModules
 - useInventoryTransaction
 - useInventoryTransactions
@@ -1803,6 +1812,7 @@ Entry points: 200
 - useMoveSpatialNode
 - useMyEmailChangeRequests
 - useNcrEvents
+- useNcrStats
 - useObligations
 - useObservation
 - useObservationEvidence
@@ -1849,6 +1859,7 @@ Entry points: 200
 - useProjectsByEmployee
 - useProjectsByOrganization
 - useProjectSettings
+- useProjectStats
 - useProjectSummaries
 - useProvenance
 - usePublicPlans
@@ -3430,7 +3441,9 @@ Entry points: 200
 - useElementTypeCatalogue
 - useInspectionEventQuery
 - useInspectionEvents
+- useInspectionStats
 - useNcrEvents
+- useNcrStats
 - useObservation
 - useObservationEvidence
 - useObservations
@@ -3539,6 +3552,7 @@ Entry points: 200
 - InspectionOrigin
 - InspectionPhotosRequest
 - InspectionResult
+- InspectionStats
 - InspectionStatus
 - InspectionSummary
 - InspectionTrade
@@ -3563,6 +3577,7 @@ Entry points: 200
 - ncrDaysOverdue
 - NcrRemarksRequest
 - ncrRemarksToJson
+- NcrStats
 - NcrStatus
 - ncrStatusLabels
 - NcrType
@@ -3605,11 +3620,13 @@ Entry points: 200
 - parseInspectionEventSubjectType
 - parseInspectionOrigin
 - parseInspectionResult
+- parseInspectionStats
 - parseInspectionStatus
 - parseInspectionSummary
 - parseInspectionTrade
 - parseInspectionType
 - parseNcr
+- parseNcrStats
 - parseNcrStatus
 - parseNcrType
 - parseObservation
@@ -3757,6 +3774,7 @@ Entry points: 200
 - IssuePageParams
 - issueService
 - IssueStats
+- IssueStatsParams
 - PagedIssue
 
 ## `@tornotron/echno-core/issue/types`
@@ -4090,6 +4108,7 @@ Entry points: 200
 
 - NcrListParams
 - ncrService
+- NcrStatsParams
 - PagedNcrs
 
 ## `@tornotron/echno-core/observation/services`
@@ -4149,6 +4168,7 @@ Entry points: 200
 - useProjects
 - useProjectsByEmployee
 - useProjectsByOrganization
+- useProjectStats
 - useProjectSummaries
 - useRemoveEmployeeFromProject
 - useUpdateProject
@@ -4173,10 +4193,12 @@ Entry points: 200
 - getProjectStatusLabel
 - getProjectStatusName
 - parseProject
+- parseProjectStats
 - parseProjectSummary
 - parseProjectType
 - Project
 - ProjectFiles
+- ProjectStats
 - ProjectStatus
 - ProjectSummary
 - ProjectSummaryPage

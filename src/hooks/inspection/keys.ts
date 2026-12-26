@@ -25,6 +25,8 @@
  */
 import type { InspectionEventPageParams, InspectionEventQueryParams } from '../../services/inspection-event-service';
 import type { ObservationListParams } from '../../services/observation-service';
+import type { InspectionListParams } from '../../services/inspection-service';
+import type { NcrStatsParams } from '../../services/ncr-service';
 
 /**
  * Query keys for observations.
@@ -91,6 +93,13 @@ export const ncrKeys = {
   lists: () => [...ncrKeys.all, 'list'] as const,
   /** One NCR. */
   detail: (id: string) => [...ncrKeys.all, 'detail', id] as const,
+  /**
+   * The figures for one filter (consumed by {@link useNcrStats}). Under
+   * `lists()`, which every NCR write invalidates, so the figures refresh with
+   * the register.
+   */
+  stats: (params: NcrStatsParams) =>
+    [...ncrKeys.lists(), 'figures', params] as const,
 };
 
 /** The inspection namespace, as the console's inspection hooks key it. */
@@ -101,6 +110,13 @@ export const inspectionKeys = {
   lists: () => [...inspectionKeys.all, 'list'] as const,
   /** One inspection. */
   detail: (id: string) => [...inspectionKeys.all, 'detail', id] as const,
+  /**
+   * The figures for one filter (consumed by {@link useInspectionStats}).
+   * Under `lists()`, which every inspection write invalidates, so the figures
+   * refresh with the list.
+   */
+  stats: (params: InspectionListParams) =>
+    [...inspectionKeys.lists(), 'figures', params] as const,
 };
 
 /** Query keys for the organization's trade list and the trade catalogue. */

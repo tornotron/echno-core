@@ -7,6 +7,24 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.4.0] - 2026-12-27
+
+- New figures reads for the headline cards (echno-backend#1130). The backend counts every matching
+  row in the database under the caller's project reach, so a screen no longer counts the rows it
+  happened to load:
+  - `inspectionService.getStats` and `useInspectionStats` (`GET /inspections/web/stats`): total,
+    counts by status, category and result, open, overdue, the pass rate, defects and average
+    compliance, with the previous period when `from` and `to` are both given.
+  - `ncrService.getStats` and `useNcrStats` (`GET /ncrs/web/stats`): total, open, awaiting action,
+    overdue, counts by status and severity, and the average days to close. `NcrStatsParams` adds
+    `category`, `from` and `to` to the register's filters.
+  - `projectService.getStats` and `useProjectStats` (`GET /project/web/stats`): total, counts by
+    status, active, completed, cities, workforce and average progress.
+  - `IssueStats` carries `open` and `blocked`, and `issueService.getStats` / `useIssueStats` take
+    `mine`. Against an older backend the two counts are worked out from `byStatus`.
+- Types and lenient parsers: `InspectionStats`, `NcrStats`, `ProjectStats`, `parseInspectionStats`,
+  `parseNcrStats`, `parseProjectStats`. Keys: `inspectionKeys.stats`, `ncrKeys.stats`,
+  `projectKeys.stats`, each under the list prefix the writes already invalidate.
 ## [v15.3.0] - 2026-12-26
 
 - New `memberInvitationsService.assignableRoles`, `useMemberInvitationAssignableRoles`,

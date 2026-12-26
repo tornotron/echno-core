@@ -15,7 +15,7 @@ import { issueService } from '../../services/issue-service';
 import type {
   PagedIssue,
   IssuePageParams,
-  IssueFilterParams,
+  IssueStatsParams,
   IssueStats,
 } from '../../services/issue-service';
 import { useEmployees } from '../employee/use-employee';
@@ -149,7 +149,7 @@ export function useIssuesPage(params: IssuePageParams) {
  *   excluded by design, so the breakdown always spans every status).
  * @returns A TanStack `UseQueryResult` wrapping {@link IssueStats}.
  */
-export function useIssueStats(params: IssueFilterParams = {}) {
+export function useIssueStats(params: IssueStatsParams = {}) {
   return useQuery<IssueStats>({
     queryKey: issueKeys.stats(params),
     queryFn: () => issueService.getStats(params),
