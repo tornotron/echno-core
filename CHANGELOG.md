@@ -7,6 +7,20 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.3.0] - 2026-12-26
+
+- New `memberInvitationsService.assignableRoles`, `useMemberInvitationAssignableRoles`,
+  `memberInvitationsKeys.assignableRoles`, `MemberInvitationAssignableRole` and
+  `parseMemberInvitationAssignableRole`, for `GET /invitations/web/assignable-roles`: the roles the
+  caller may give in an invitation, by the rule the backend checks the invitation with. It needs only
+  the `invite` permission, so an HR Admin without `access:read` gets the roles to offer. The read
+  follows every page.
+- `useUpdateUserOrganization` resets the queries that belong to one organization when a switch
+  succeeds: the current user's access and the rest of `accessKeys.all`, and `memberInvitationsKeys.all`.
+  Queries on screen refetch for the new organization, and `can` fails closed until they have. Access
+  reads still in flight are cancelled when the switch starts. A client that keeps its cache across a
+  switch no longer answers from the organization it left.
+
 ## [v15.2.0] - 2026-12-26
 
 - `getAll` for materials, tasks, employees, projects, issues, vendors, GRNs, purchase orders, site
