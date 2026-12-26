@@ -60,6 +60,7 @@ import {
 import { MovementType } from '../types/attendance/movement-type';
 import type { MovementRecord } from '../types/attendance/movement';
 import type { ShiftTiming } from '../types/shift-timing';
+import { readPageMeta } from '../lib/utils/page';
 
 // ─── Enum maps (response parsing only) ────────────────────────────────────────
 
@@ -507,15 +508,14 @@ export const attendanceService = {
         totalElements: content.length,
         totalPages: 1,
         number: 0,
+        hasMore: false,
         size: params.size ?? content.length,
       };
     }
+    const content = safeAttendances(data.content ?? []);
     return {
-      content: safeAttendances(data.content ?? []),
-      totalElements: data.totalElements ?? 0,
-      totalPages: data.totalPages ?? 0,
-      number: data.number ?? 0,
-      size: data.size ?? params.size ?? 20,
+      content,
+      ...readPageMeta(data, content.length, { size: params.size ?? 20 }),
     };
   },
 

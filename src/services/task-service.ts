@@ -17,6 +17,7 @@ import {
   createTaskToJson,
 } from '../types/task/task-create';
 import { UpdateTaskRequest, updateTaskToJson } from '../types/task/task-update';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -70,6 +71,11 @@ export interface PagedTask {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -90,12 +96,10 @@ function safeParseTaskPage(
   data: ApiResponse,
   params: TaskPageParams
 ): PagedTask {
+  const content = safeParseTasks(data?.content ?? []);
   return {
-    content: safeParseTasks(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? params.size ?? 20,
+    content,
+    ...readPageMeta(data, content.length, { size: params.size ?? 20 }),
   };
 }
 

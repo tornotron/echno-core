@@ -851,6 +851,9 @@ Entry points: 200
 - PagedReceipt
 - PagedStatusTransition
 - PagedTask
+- PageFallback
+- PageMeta
+- PageOf
 - parseAccessCatalog
 - parseAccessRole
 - parseAccessRoleCreated
@@ -1032,6 +1035,7 @@ Entry points: 200
 - parseOrganizationSummary
 - parseOrgElementType
 - parseOrgTrade
+- parsePage
 - parseParseJob
 - parsePayment
 - parsePlan
@@ -1194,6 +1198,7 @@ Entry points: 200
 - RaiseRiskRequest
 - readChecklistIncomplete
 - readInspectionChanged
+- readPageMeta
 - readRequiredPhotosMissing
 - readTreatment
 - realtimeQueryOptions

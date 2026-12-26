@@ -22,6 +22,7 @@ import {
   InspectionEventSubjectType,
   parseInspectionEvent,
 } from '../types/inspection';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -66,6 +67,11 @@ export interface PagedInspectionEvents {
   totalPages: number;
   /** Zero-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -94,6 +100,7 @@ function safeParseEventPage(
       totalElements: 0,
       totalPages: 0,
       number: 0,
+      hasMore: false,
       size: pageSize,
     };
   }
@@ -113,24 +120,11 @@ function safeParseEventPage(
       totalElements: content.length,
       totalPages: content.length > 0 ? 1 : 0,
       number: 0,
+      hasMore: false,
       size: pageSize,
     };
   }
-  return {
-    content,
-    totalElements:
-      typeof data.totalElements === 'number'
-        ? data.totalElements
-        : content.length,
-    totalPages:
-      typeof data.totalPages === 'number'
-        ? data.totalPages
-        : content.length > 0
-          ? 1
-          : 0,
-    number: typeof data.number === 'number' ? data.number : 0,
-    size: typeof data.size === 'number' ? data.size : pageSize,
-  };
+  return { content, ...readPageMeta(data, content.length, { size: pageSize }) };
 }
 
 const DEFAULT_PAGE_SIZE = 50;

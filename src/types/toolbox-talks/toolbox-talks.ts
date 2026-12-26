@@ -22,6 +22,7 @@ import {
   nullableNumber,
   nullableString,
 } from '../../lib/validation/backend-schema';
+import { readPageMeta } from '../../lib/utils/page';
 
 /** Lifecycle of a talk. A draft becomes recorded exactly once. */
 export enum ToolboxTalkStatus {
@@ -115,6 +116,8 @@ export interface ToolboxTalkPage {
   size: number;
   totalElements: number;
   totalPages: number;
+  /** Whether a page follows this one, from `totalPages`. Optional so a page built by hand still fits. */
+  hasMore?: boolean;
 }
 
 const employeeId = z.union([
@@ -204,11 +207,6 @@ export function parseToolboxTalk(json: unknown): ToolboxTalk {
 export function parseToolboxTalkPage(json: unknown): ToolboxTalkPage {
   const raw = ToolboxTalkPageSchema.parse(json);
   const content = (raw.content ?? []).map((item) => parseToolboxTalk(item));
-  return {
-    content,
-    page: raw.page ?? raw.number ?? 0,
-    size: raw.size ?? content.length,
-    totalElements: raw.totalElements ?? content.length,
-    totalPages: raw.totalPages ?? (content.length > 0 ? 1 : 0),
-  };
+  const { number, ...meta } = readPageMeta(raw, content.length);
+  return { content, page: number, ...meta };
 }

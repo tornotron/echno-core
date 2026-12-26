@@ -27,6 +27,7 @@ import {
   UpdateExpenseRequest,
   updateExpenseToJson,
 } from '../types/finance';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -45,6 +46,11 @@ export interface PagedExpense {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -109,15 +115,14 @@ function safeParseExpensePage(
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size: params.size ?? content.length,
     };
   }
+  const content = safeParseExpenses(data?.content ?? []);
   return {
-    content: safeParseExpenses(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? params.size ?? 10,
+    content,
+    ...readPageMeta(data, content.length, { size: params.size ?? 10 }),
   };
 }
 

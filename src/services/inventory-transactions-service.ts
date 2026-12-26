@@ -28,6 +28,7 @@ import {
   parseMaterialStock,
   parseStorageLocationStock,
 } from '../types/inventory-transactions';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -102,6 +103,11 @@ export interface PagedMaterialMovementHistory {
   totalPages: number;
   /** Zero-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -142,16 +148,15 @@ function safeParseHistoryPage(
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size: pageSize,
     };
   }
 
+  const content = parseAll(data?.content ?? []);
   return {
-    content: parseAll(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? pageSize,
+    content,
+    ...readPageMeta(data, content.length, { size: pageSize }),
   };
 }
 

@@ -33,6 +33,7 @@ import {
   updateEmployeeToJson,
 } from '../types/employee/employee-update';
 import { EmployeeStatus } from '../types/employee/employee-status';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -76,6 +77,11 @@ export interface PagedEmployee {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -110,15 +116,14 @@ function safeParseEmployeePage(
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size: params.size ?? content.length,
     };
   }
+  const content = safeParseEmployees(data?.content ?? []);
   return {
-    content: safeParseEmployees(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? params.size ?? 10,
+    content,
+    ...readPageMeta(data, content.length, { size: params.size ?? 10 }),
   };
 }
 

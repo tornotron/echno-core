@@ -24,6 +24,7 @@ import {
   updateProjectToJson,
   ProjectFiles,
 } from '../types/project';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -103,15 +104,14 @@ function safeParseProjectSummaryPage(
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size,
     };
   }
+  const content = safeParseProjectSummaries(data?.content ?? []);
   return {
-    content: safeParseProjectSummaries(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? size,
+    content,
+    ...readPageMeta(data, content.length, { size }),
   };
 }
 

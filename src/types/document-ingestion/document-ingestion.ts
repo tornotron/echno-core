@@ -33,6 +33,7 @@ import {
   nullableString,
 } from '../../lib/validation/backend-schema';
 import { payloadFlag, payloadInt, payloadText } from './payload-values';
+import { readPageMeta } from '../../lib/utils/page';
 
 // ------------------------------------------------------------------------------------------ enums
 
@@ -526,6 +527,8 @@ export interface IngestPage<T> {
   size: number;
   totalElements: number;
   totalPages: number;
+  /** Whether a page follows this one, from `totalPages`. Optional so a page built by hand still fits. */
+  hasMore?: boolean;
 }
 
 /** A page that was not read, with why: shown as "not read". */
@@ -1222,13 +1225,8 @@ export function parseDocumentIngestionStatus(json: unknown): DocumentIngestionSt
 export function parseIngestPage<T>(json: unknown, parseItem: (raw: unknown) => T): IngestPage<T> {
   const raw = PageSchema.parse(json);
   const content = (raw.content ?? []).map(parseItem);
-  return {
-    content,
-    page: raw.page ?? raw.number ?? 0,
-    size: raw.size ?? content.length,
-    totalElements: raw.totalElements ?? content.length,
-    totalPages: raw.totalPages ?? (content.length > 0 ? 1 : 0),
-  };
+  const { number, ...meta } = readPageMeta(raw, content.length);
+  return { content, page: number, ...meta };
 }
 
 // ------------------------------------------------- classification, extraction, ledger, settings

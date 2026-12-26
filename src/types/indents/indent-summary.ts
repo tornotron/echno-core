@@ -85,6 +85,11 @@ export interface IndentSummaryPage {
   totalPages: number;
   /** Zero-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
