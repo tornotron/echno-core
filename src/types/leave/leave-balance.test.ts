@@ -45,13 +45,13 @@ describe('parseLeaveBalance', () => {
     expect(balance.annualQuota).toBe(7.5);
   });
 
-  test('defaults the annual quota to zero', () => {
+  test('leaves the annual quota unset when the payload has none', () => {
     const balance = parseLeaveBalance({
       id: 1,
       employeeId: 2,
       leavePolicyId: 3,
     });
-    expect(balance.annualQuota).toBe(0);
+    expect(balance.annualQuota).toBeUndefined();
   });
 
   test('throws when the policy id cannot be resolved', () => {
