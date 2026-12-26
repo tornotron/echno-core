@@ -11,7 +11,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   inspectionService,
-  type InspectionListParams,
+  type InspectionStatsParams,
 } from '../../services/inspection-service';
 import { ncrService, type NcrStatsParams } from '../../services/ncr-service';
 import type { InspectionStats, NcrStats } from '../../types/inspection/stats';
@@ -25,7 +25,7 @@ import { inspectionKeys, ncrKeys } from './keys';
  * @param params - The listing's filters; `status` and `result` are ignored.
  * @returns A TanStack `UseQueryResult` wrapping {@link InspectionStats}.
  */
-export function useInspectionStats(params: InspectionListParams = {}) {
+export function useInspectionStats(params: InspectionStatsParams = {}) {
   return useQuery<InspectionStats>({
     queryKey: inspectionKeys.stats(params),
     queryFn: () => inspectionService.getStats(params),

@@ -6,11 +6,12 @@
  * {@link shouldRetry} predicate, and an exponential retry-delay cap at
  * 30 s. Hooks that depend on an ID stay disabled until the ID is truthy.
  */
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { projectService } from '../../services/project-service';
 import { shouldRetry } from '../../lib/query/retry';
 import { projectKeys } from './keys';
 import type { ProjectStats } from '../../types/project/project-stats';
+import type { ProjectActivity } from '../../types/project/project-activity';
 export { projectKeys } from './keys';
 
 /**
@@ -52,6 +53,26 @@ export function useProjectStats(params: { search?: string } = {}) {
 }
 
 /**
+ * Projects started and completed by month of a year, or by week of a month.
+ * `GET /project/web/stats/activity`.
+ *
+ * @param params.year - Defaults to the current year.
+ * @param params.month - 1 to 12, for weekly figures of that month.
+ * @returns A TanStack `UseQueryResult` wrapping {@link ProjectActivity}.
+ */
+export function useProjectActivity(
+  params: { year?: number; month?: number } = {}
+) {
+  return useQuery<ProjectActivity>({
+    queryKey: projectKeys.activity(params),
+    queryFn: () => projectService.getActivity(params),
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+    retry: shouldRetry,
+  });
+}
+
+/**
  * Fetches one page of project summaries: every scalar of the full project
  * plus `memberCount` and `taskCount`, none of the collections.
  *
@@ -67,12 +88,18 @@ export function useProjectStats(params: { search?: string } = {}) {
  * @returns A TanStack `UseQueryResult` wrapping `ProjectSummaryPage`.
  */
 export function useProjectSummaries(
-  params: { pageNo?: number; pageSize?: number; search?: string } = {}
+  params: {
+    pageNo?: number;
+    pageSize?: number;
+    search?: string;
+    status?: string;
+  } = {}
 ) {
   const key = {
     pageNo: params.pageNo ?? 0,
     pageSize: params.pageSize ?? 20,
     ...(params.search ? { search: params.search } : {}),
+    ...(params.status ? { status: params.status } : {}),
   };
   return useQuery({
     queryKey: projectKeys.summary(key),

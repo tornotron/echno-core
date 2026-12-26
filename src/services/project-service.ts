@@ -27,6 +27,10 @@ import {
 import { readPageMeta, readAllPages } from '../lib/utils/page';
 import { ProjectStats, parseProjectStats } from '../types/project/project-stats';
 import { safeParse } from '../lib/utils/safe-parse';
+import {
+  ProjectActivity,
+  parseProjectActivity,
+} from '../types/project/project-activity';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -168,12 +172,19 @@ export const projectService = {
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getSummaries(
-    params: { pageNo?: number; pageSize?: number; search?: string } = {}
+    params: {
+      pageNo?: number;
+      pageSize?: number;
+      search?: string;
+      /** Only projects in this status. */
+      status?: string;
+    } = {}
   ): Promise<ProjectSummaryPage> {
     const pageNo = params.pageNo ?? 0;
     const pageSize = params.pageSize ?? 20;
     const query: Record<string, string | number> = { pageNo, pageSize };
     if (params.search) query.search = params.search;
+    if (params.status) query.status = params.status;
     const data = await api.get<ApiResponse>('/project/web/summary', query);
     return safeParseProjectSummaryPage(data, pageSize);
   },
@@ -194,6 +205,31 @@ export const projectService = {
     if (params.search) query.search = params.search;
     const data = await api.get<ApiResponse>('/project/web/stats', query);
     return safeParse(data, parseProjectStats, 'project figures');
+  },
+
+  /**
+   * Fetches projects started and completed by month of a year, or by week of
+   * a month.
+   *
+   * `GET /project/web/stats/activity`, counted on the server.
+   *
+   * @param params.year - Defaults to the current year.
+   * @param params.month - 1 to 12, for weekly figures of that month.
+   * @returns The {@link ProjectActivity}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getActivity(
+    params: { year?: number; month?: number; search?: string } = {}
+  ): Promise<ProjectActivity> {
+    const query: Record<string, string | number> = {};
+    if (params.year !== undefined) query.year = params.year;
+    if (params.month !== undefined) query.month = params.month;
+    if (params.search) query.search = params.search;
+    const data = await api.get<ApiResponse>(
+      '/project/web/stats/activity',
+      query
+    );
+    return safeParse(data, parseProjectActivity, 'project activity');
   },
 
   /**

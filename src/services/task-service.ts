@@ -8,6 +8,8 @@
  * All exported functions throw {@link ApiError} on non-2xx responses or
  * when the response payload fails parsing.
  */
+import { TaskStats, parseTaskStats } from '../types/task/task-stats';
+import { safeParse } from '../lib/utils/safe-parse';
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
 import { Task, parseTask } from '../types/task';
@@ -103,7 +105,35 @@ function safeParseTaskPage(
   };
 }
 
+/** Filters of the task counts. */
+export interface TaskStatsParams {
+  /** Restrict to a single project. */
+  projectId?: number;
+  /** Case-insensitive match on the title or description. */
+  search?: string;
+  /** Count only the tasks assigned to the caller. */
+  mine?: boolean;
+}
+
 export const taskService = {
+  /**
+   * Fetches the counts of the tasks the caller can see.
+   *
+   * `GET /tasks/web/stats` → `TaskStatsDto`, counted on the server.
+   *
+   * @param params - Optional `projectId` / `search` filters and `mine`.
+   * @returns The {@link TaskStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: TaskStatsParams = {}): Promise<TaskStats> {
+    const query: Record<string, string | number | boolean> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    if (params.search) query.search = params.search;
+    if (params.mine) query.mine = true;
+    const data = await api.get<ApiResponse>('/tasks/web/stats', query);
+    return safeParse(data, parseTaskStats, 'task figures');
+  },
+
   /**
    * Fetches the current tenant's tasks.
    *

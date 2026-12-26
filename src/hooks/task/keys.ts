@@ -35,6 +35,13 @@ export const taskKeys = {
   byProject: (projectId: number) =>
     [...taskKeys.all, 'project', projectId] as const,
 
+  /**
+   * The task counts. Under `pages()`, which every task write invalidates, so
+   * the figures refresh with the list.
+   */
+  stats: (params: object) =>
+    [...taskKeys.all, 'page', 'figures', params] as const,
+
   /** Invalidation prefix for every paginated task cache. */
   pages: () => [...taskKeys.all, 'page'] as const,
 

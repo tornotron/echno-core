@@ -59,7 +59,12 @@ export const projectKeys = {
   summaries: () => [...projectKeys.all, 'summary'] as const,
 
   /** One page of project summaries, keyed by its paging and search params. */
-  summary: (params: { pageNo: number; pageSize: number; search?: string }) =>
+  summary: (params: {
+    pageNo: number;
+    pageSize: number;
+    search?: string;
+    status?: string;
+  }) =>
     [...projectKeys.summaries(), params] as const,
 
   /**
@@ -68,4 +73,8 @@ export const projectKeys = {
    */
   stats: (params: { search?: string }) =>
     [...projectKeys.summaries(), 'figures', params] as const,
+
+  /** Projects started and completed over a year or month. */
+  activity: (params: { year?: number; month?: number }) =>
+    [...projectKeys.summaries(), 'activity', params] as const,
 };

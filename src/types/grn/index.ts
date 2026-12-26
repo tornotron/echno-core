@@ -10,3 +10,4 @@ export * from './grn-item-create';
 export * from './grn';
 export * from './grn-create';
 export * from './grn-update';
+export * from './grn-stats';

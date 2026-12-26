@@ -147,6 +147,11 @@ export interface IssueStats {
   open: number;
   /** Issues in the blocked status. */
   blocked: number;
+  /**
+   * Open issues per priority name; issues with no priority are not counted.
+   * Absent from an older backend.
+   */
+  openByPriority?: Record<string, number>;
 }
 
 /**
@@ -258,6 +263,10 @@ export const issueService = {
       byStatus,
       open: count(data?.open, derivedOpen),
       blocked: count(data?.blocked, count(byStatus.blocked, 0)),
+      openByPriority:
+        data?.openByPriority && typeof data.openByPriority === 'object'
+          ? (data.openByPriority as Record<string, number>)
+          : undefined,
     };
   },
 

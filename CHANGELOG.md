@@ -7,6 +7,22 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.5.0] - 2026-12-27
+
+- More figures counted on the server (echno-backend#1130):
+  - `taskService.getStats` and `useTaskStats` (`GET /tasks/web/stats`): total, counts by status,
+    active and overdue.
+  - `grnService.getStats` and `useGrnStats` (`GET /grns/web/stats`): total, reversed, over-receipts
+    and invoice amount, with the previous period when `from` and `to` are both given.
+  - `projectService.getActivity` and `useProjectActivity` (`GET /project/web/stats/activity`):
+    projects started and completed by month, or by week of a month.
+  - `ProjectStats` adds `teams`, `withEndDate`, `endingLater` and `taskCompletion`; `IssueStats` adds
+    `openByPriority`. All optional, absent against an older backend.
+  - The inspection, NCR and task figures take `mine`.
+  - The project summaries take `status`.
+- Types and parsers: `TaskStats`, `GrnStats`, `ProjectActivity`, `parseTaskStats`, `parseGrnStats`,
+  `parseProjectActivity`.
+
 ## [v15.4.0] - 2026-12-27
 
 - New figures reads for the headline cards (echno-backend#1130). The backend counts every matching

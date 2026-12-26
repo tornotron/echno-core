@@ -8,3 +8,4 @@
 export * from './keys';
 export * from './use-grn';
 export * from './use-grn-mutations';
+export * from './use-grn-stats';

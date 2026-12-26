@@ -12,3 +12,4 @@ export * from './project-create';
 export * from './project-update';
 export * from './project-summary';
 export * from './project-stats';
+export * from './project-activity';
