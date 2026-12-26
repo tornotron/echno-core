@@ -14,10 +14,10 @@ const backendShape = {
       section: 'inspections',
       path: '/users/dashboard/inspections',
       icon: 'ClipboardCheck',
-      requiredPermissions: ['inspections:view'],
+      requiredPermissions: ['inspections:read'],
     },
   ],
-  permissions: ['inspections:view', 'inspections:edit'],
+  permissions: ['inspections:read', 'inspections:read-detections', 'inspections:intake-observations'],
 };
 
 describe('parseModuleDescriptor boundary validation', () => {
@@ -35,9 +35,9 @@ describe('parseModuleDescriptor boundary validation', () => {
       section: 'inspections',
       path: '/users/dashboard/inspections',
       icon: 'ClipboardCheck',
-      requiredPermissions: ['inspections:view'],
+      requiredPermissions: ['inspections:read'],
     });
-    expect(module.permissions).toEqual(['inspections:view', 'inspections:edit']);
+    expect(module.permissions).toEqual(['inspections:read', 'inspections:read-detections', 'inspections:intake-observations']);
   });
 
   test('tolerates extra fields the backend adds later', () => {

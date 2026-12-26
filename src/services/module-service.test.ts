@@ -15,7 +15,7 @@ const inspectionsDto = {
   enabled: true,
   entitled: true,
   nav: [],
-  permissions: ['inspections:view'],
+  permissions: ['inspections:read'],
 };
 
 describe('moduleService.listEnabled', () => {
