@@ -44,4 +44,7 @@ export const indentsKeys = {
   /** Query key for one page of indent summaries. */
   summary: (pageNo: number, pageSize: number) =>
     [...indentsKeys.summaries(), { pageNo, pageSize }] as const,
+
+  /** Query key for every indent summary row; under `summaries()`. */
+  allSummaries: () => [...indentsKeys.summaries(), 'all'] as const,
 };

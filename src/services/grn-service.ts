@@ -25,6 +25,7 @@ import {
   updateGrnToJson,
   parseGoodsReceivedNote,
 } from '../types/grn';
+import { parsePage } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -125,8 +126,11 @@ export const grnService = {
     pageNo = 0,
     pageSize = 10
   ): Promise<GoodsReceivedNote[]> {
-    const data = await api.get<Raw[]>('/grns/web/all', { pageNo, pageSize });
-    return safeParseGRNs(data);
+    const data = await api.get<Raw>('/grns/web/all', { pageNo, pageSize });
+    return parsePage(data, safeParseGRNs, {
+      page: pageNo,
+      size: pageSize,
+    }).content;
   },
 
   /**

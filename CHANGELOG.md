@@ -7,6 +7,17 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.1.0] - 2026-12-26
+
+- `getAll` on construction invoices, construction payments, checklist templates, inspections and
+  NCRs reads every page. These endpoints are paged, and one unsized request returned the first 20
+  rows, so lists, totals and reports built on it stopped there. `inspectionService.getSummaries`
+  and `getAnnotations` do the same when the caller names no page or size.
+- `getAllPaginated` for GRNs, purchase orders, site transfers, indents and material consumptions
+  reads the page envelope. It expected a bare array, so GRNs raised an error and the others
+  returned no rows.
+- New `indentsService.getAllSummaries`, `useAllIndentSummaries` and `indentsKeys.allSummaries`.
+
 ## [v15.0.1] - 2026-12-26
 
 - `useUpdateUserOrganization` cancels only an in-flight read of the profile. It cancelled every

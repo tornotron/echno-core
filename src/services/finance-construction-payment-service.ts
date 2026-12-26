@@ -26,6 +26,7 @@ import {
   UpdateConstructionPaymentRequest,
   updateConstructionPaymentToJson,
 } from '../types/finance';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -152,7 +153,9 @@ export const financeConstructionPaymentService = {
     if (params.employeeId !== undefined) query.employeeId = params.employeeId;
     if (params.verifiedBy !== undefined) query.verifiedBy = params.verifiedBy;
     if (params.raisedBy !== undefined) query.raisedBy = params.raisedBy;
-    const data = await api.get<ApiResponse>(BASE, query);
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...query, page, size })
+    );
     return safeParseConstructionPayments(data);
   },
 

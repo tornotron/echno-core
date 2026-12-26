@@ -59,6 +59,16 @@ export const useIndentSummaries = (pageNo = 0, pageSize = 10) =>
   });
 
 /**
+ * Fetches every indent summary row, for a list that searches, filters and
+ * counts in the browser. {@link useIndentSummaries} reads one page.
+ */
+export const useAllIndentSummaries = () =>
+  useQuery({
+    queryKey: indentsKeys.allSummaries(),
+    queryFn: () => indentsService.getAllSummaries(),
+  });
+
+/**
  * Fetches a single indent by ID. The query is disabled until `id` is
  * truthy. This detail cache carries the embedded `items` array;
  * line-item mutations patch it in place.

@@ -12,6 +12,8 @@
  * service reads the envelope the same way.
  */
 
+import { logger } from '../logger';
+
 /** The paging fields of one page, read from the envelope. */
 export interface PageMeta {
   /** Zero-based index of this page: `page`, or `number` from an older backend. */
@@ -104,4 +106,39 @@ export function parsePage<T>(
   const body = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const content = parseRows(Array.isArray(body.content) ? body.content : []);
   return { content, ...readPageMeta(body, content.length, fallback) };
+}
+
+/** Page size a whole-list read asks for. */
+export const ALL_PAGES_SIZE = 500;
+
+/** Most pages a whole-list read follows before it stops and warns. */
+export const ALL_PAGES_LIMIT = 40;
+
+/**
+ * Reads every page of a paged list and returns the rows as one array.
+ *
+ * A read that promises the whole list cannot stop at the first page. A response
+ * that is not a page envelope (a bare array from an older backend, or an
+ * unexpected shape) is handed back as it came, so the caller's parser treats it
+ * as it always has.
+ *
+ * @param fetchPage - Requests one page by zero-based index and size.
+ */
+export async function readAllPages(
+  fetchPage: (page: number, size: number) => Promise<unknown>
+): Promise<unknown> {
+  const rows: unknown[] = [];
+  for (let page = 0; page < ALL_PAGES_LIMIT; page += 1) {
+    const raw = await fetchPage(page, ALL_PAGES_SIZE);
+    const content =
+      raw && typeof raw === 'object'
+        ? (raw as Record<string, unknown>).content
+        : undefined;
+    if (!Array.isArray(content)) return page === 0 ? raw : rows;
+    rows.push(...content);
+    const { hasMore } = readPageMeta(raw, content.length, { page });
+    if (!hasMore || content.length === 0) return rows;
+  }
+  logger.warn(`A list read stopped after ${ALL_PAGES_LIMIT} pages; later rows are missing.`);
+  return rows;
 }
