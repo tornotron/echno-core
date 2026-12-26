@@ -55,7 +55,7 @@ describe('a caller that names a page', () => {
     await ncrService.getAll({ page: 1, size: 1 });
     await checklistTemplateService.getAll({ page: 1 });
 
-    expect(get.mock.calls.map((call) => call[1])).toEqual([{ page: 1, size: 1 }, { page: 1 }]);
+    expect(get.mock.calls.map((call: unknown[]) => call[1])).toEqual([{ page: 1, size: 1 }, { page: 1 }]);
   });
 });
 
