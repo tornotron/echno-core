@@ -339,19 +339,19 @@ export const useRecalculateBalances = () => {
 /**
  * Applies a manual adjustment to a leave balance.
  *
- * Backend response: `LeaveTransactionDto` per the API spec; the service parses
- * it as the updated {@link LeaveBalance} for the adjusted policy.
+ * Backend response: `LeaveTransactionDto`, the ledger entry the adjustment
+ * posted. It carries no policy id, so the caches are keyed from the request.
  *
  * On success:
- * - `setQueryData(leaveKeys.employeePolicyBalance(employeeId, leavePolicyId),
- *   data)` — patches the policy-specific balance directly.
- * - `invalidateQueries(['leave', 'balances', 'employee', employeeId])` — every
- *   year's balances and summaries are recomputed server-side.
- * - `invalidateQueries(leaveKeys.transactions(employeeId))` — the adjustment
+ * - `invalidateQueries(['leave', 'balances', 'employee', employeeId])`: every
+ *   year's balances, summaries and the adjusted policy's balance are
+ *   recomputed server-side.
+ * - `invalidateQueries(leaveKeys.transactions(employeeId))`: the adjustment
  *   appends a transaction.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts an
- *   {@link AdjustLeaveBalanceRequest}.
+ *   {@link AdjustLeaveBalanceRequest} and resolves to the posted
+ *   `LeaveTransaction`.
  */
 export const useAdjustBalance = () => {
   const queryClient = useQueryClient();
@@ -359,20 +359,12 @@ export const useAdjustBalance = () => {
   return useMutation({
     mutationFn: (dto: AdjustLeaveBalanceRequest) =>
       leaveService.adjustBalance(dto),
-    onSuccess: (data) => {
-      // POST /leave-balances/web/adjust → LeaveTransactionDto per spec; the
-      // service parses as LeaveBalance (returns the updated balance for the
-      // adjusted policy). Patch the policy-specific balance directly; invalidate
-      // the rollups (summary + transactions list) since server recomputes them.
-      queryClient.setQueryData(
-        leaveKeys.employeePolicyBalance(data.employeeId, data.leavePolicyId),
-        data
-      );
+    onSuccess: (_transaction, { employeeId }) => {
       queryClient.invalidateQueries({
-        queryKey: [...leaveKeys.balances(), 'employee', data.employeeId],
+        queryKey: [...leaveKeys.balances(), 'employee', employeeId],
       });
       queryClient.invalidateQueries({
-        queryKey: leaveKeys.transactions(data.employeeId),
+        queryKey: leaveKeys.transactions(employeeId),
       });
     },
     onError: (error) => logger.error('Failed to Adjust Balance:', error),

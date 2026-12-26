@@ -435,17 +435,25 @@ export const leaveService = {
   /**
    * Applies a manual adjustment to a leave balance.
    *
-   * `POST /leave-balances/web/adjust` (body) → `LeaveTransactionDto` per spec;
-   * the response is parsed as the updated {@link LeaveBalance} for the adjusted
-   * policy.
+   * `POST /leave-balances/web/adjust` (body) → `LeaveTransactionDto`: the ledger
+   * entry the adjustment posted. The updated balance is not returned, so callers
+   * refetch it.
    *
    * @param dto - Adjustment details ({@link AdjustLeaveBalanceRequest}).
-   * @returns The updated {@link LeaveBalance}.
+   * @returns The posted {@link LeaveTransaction}.
    * @throws {ApiError} On non-2xx responses or if the response fails to parse.
    */
-  async adjustBalance(dto: AdjustLeaveBalanceRequest): Promise<LeaveBalance> {
+  async adjustBalance(dto: AdjustLeaveBalanceRequest): Promise<LeaveTransaction> {
     const data = await api.post<ApiResponse>('/leave-balances/web/adjust', dto);
-    return safeParseLeaveBalance(data);
+    try {
+      return parseLeaveTransaction(data);
+    } catch (error) {
+      logger.error('Failed to parse leave adjustment transaction:', error);
+      throw new ApiError(
+        'Failed to process leave adjustment data. Please try again.',
+        422
+      );
+    }
   },
 
   /**

@@ -57,7 +57,12 @@ describe('parseReceipt', () => {
     expect(receipt.currency).toBe('INR');
   });
 
-  test.each([[undefined], [null], [''], ['abc']])('refuses an amount of %p', (amount) => {
+  test.each([[undefined], [null]])('reads an amount of %p as absent, not zero', (amount) => {
+    // ReceiptDto.amount is nullable: a row written outside the API can carry none.
+    expect(parseReceipt({ id: 1, amount }).amount).toBeUndefined();
+  });
+
+  test.each([[''], ['abc']])('refuses an amount of %p', (amount) => {
     expect(() => parseReceipt({ id: 1, amount })).toThrow();
   });
 

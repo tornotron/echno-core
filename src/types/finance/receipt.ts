@@ -69,7 +69,9 @@ const ReceiptSchema = z.object({
   receiptNumber: nullableString,
   type: nullableString,
   status: nullableString,
-  amount: requiredMoney,
+  // ReceiptDto.amount is nullable: the column allows null, so a row written
+  // outside the create and update endpoints can carry none.
+  amount: requiredMoney.nullish(),
   currency: nullableString,
   receiptDate: backendDate,
   paymentMethod: nullableString,
@@ -104,8 +106,11 @@ export interface Receipt {
   type: ReceiptType;
   /** Lifecycle status. */
   status: ReceiptStatus;
-  /** Amount received in {@link currency}. */
-  amount: number;
+  /**
+   * Amount received in {@link currency}. Absent on a row written outside the
+   * create and update endpoints, which both require it.
+   */
+  amount?: number;
   /** Currency code for the amount (e.g. `INR`). */
   currency: string;
   /** Date the amount was received. */
@@ -167,7 +172,7 @@ export function parseReceipt(json: unknown): Receipt {
     receiptNumber: raw.receiptNumber ?? '',
     type: parseReceiptType(raw.type),
     status: parseReceiptStatus(raw.status),
-    amount: raw.amount,
+    amount: raw.amount ?? undefined,
     currency: raw.currency ?? 'INR',
     receiptDate: parseUTCDate(raw.receiptDate) ?? undefined,
     paymentMethod: raw.paymentMethod ?? undefined,

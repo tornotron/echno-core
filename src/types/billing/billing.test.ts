@@ -68,9 +68,17 @@ describe('parsePlan', () => {
     });
   });
 
-  test('refuses a plan with no price rather than listing it as free', () => {
-    expect(() => parsePlan({ id: 1, code: 'PRO', annualPrice: 10 })).toThrow();
-    expect(() => parsePlan({ id: 1, code: 'PRO', monthlyPrice: 10 })).toThrow();
+  test('reads a missing price as free, as the backend charges it', () => {
+    // The seeded plans carry no price and annualPrice is optional on save;
+    // MandatePolicy.toPaise charges nothing for a null price.
+    const seeded = parsePlan({ id: 1, code: 'ENTERPRISE', monthlyPrice: null, annualPrice: null });
+    expect(seeded).toMatchObject({ monthlyPrice: 0, annualPrice: 0 });
+    expect(parsePlan({ id: 1, code: 'PRO', monthlyPrice: 10 })).toMatchObject({ monthlyPrice: 10, annualPrice: 0 });
+  });
+
+  test('refuses a price that is not a number', () => {
+    expect(() => parsePlan({ id: 1, code: 'PRO', monthlyPrice: '', annualPrice: 10 })).toThrow();
+    expect(() => parsePlan({ id: 1, code: 'PRO', monthlyPrice: 10, annualPrice: 'abc' })).toThrow();
   });
 
   test('strips unknown keys and defaults absent optionals', () => {

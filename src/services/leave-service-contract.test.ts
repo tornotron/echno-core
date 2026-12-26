@@ -109,6 +109,41 @@ describe('leave balances are read as sent', () => {
     expect(summary).toMatchObject({ totalAvailable: 6.5, totalUsed: 0, totalPending: 0 });
   });
 
+  test('an adjustment is read as the transaction the backend returns', async () => {
+    // LeaveTransactionDto: no leavePolicyId, the reason arrives as description.
+    reply = {
+      id: 5031,
+      leaveBalanceId: 88,
+      employeeId: 4,
+      employeeName: 'Ravi Kumar',
+      leaveTypeName: 'Casual Leave',
+      transactionType: 'ADJUSTMENT',
+      days: -1.5,
+      balanceBefore: 8,
+      balanceAfter: 6.5,
+      leaveRequestId: null,
+      referenceMonth: null,
+      referenceYear: null,
+      requestNumber: null,
+      description: 'Correction',
+      transactionDate: '2026-12-26',
+      createdById: 1,
+      createdByName: null,
+      createdAt: '2026-12-26T09:30:00',
+    };
+    const txn = await leave.adjustBalance({ employeeId: 4, leavePolicyId: 3, days: -1.5, reason: 'Correction', adjustedById: 1 });
+    expect(txn).toMatchObject({
+      id: 5031,
+      leaveBalanceId: 88,
+      transactionType: 'ADJUSTMENT',
+      days: -1.5,
+      balanceBefore: 8,
+      balanceAfter: 6.5,
+      reason: 'Correction',
+      createdById: 1,
+    });
+  });
+
   test('a transaction with no type or date is an adjustment', async () => {
     reply = [{ id: 1, leaveBalanceId: 8, days: -0.5 }];
     const [row] = await leave.getTransactionHistory(4);

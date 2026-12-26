@@ -246,23 +246,44 @@ describe('leave balance mutations', () => {
     expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'policyBalance', 'transactions'));
   });
 
-  test('useAdjustBalance stores the new balance and refreshes the rollups', async () => {
-    const balance = { employeeId: 2, leavePolicyId: 1, available: 4 };
-    stub(s, 'adjustBalance', balance);
+  test('useAdjustBalance refreshes the balances and ledger of the employee it adjusted', async () => {
+    // POST /leave-balances/web/adjust returns a LeaveTransactionDto, which
+    // names no leave policy: the caches are keyed from the request.
+    const transaction = {
+      id: 5031,
+      leaveBalanceId: 88,
+      employeeId: 2,
+      employeeName: 'Ravi Kumar',
+      leaveTypeName: 'Casual Leave',
+      transactionType: 'ADJUSTMENT',
+      days: 1,
+      balanceBefore: 3,
+      balanceAfter: 4,
+      leaveRequestId: null,
+      description: 'Carry-over correction',
+      transactionDate: '2026-12-26',
+      createdById: 1,
+      createdAt: '2026-12-26T09:30:00',
+    };
+    stub(s, 'adjustBalance', transaction);
     const client = newClient();
     seed(client, keys);
 
-    await mutate(m.useAdjustBalance, { days: 1 }, client);
+    await mutate(
+      m.useAdjustBalance,
+      { employeeId: 2, leavePolicyId: 1, days: 1, reason: 'Carry-over correction', adjustedById: 1 },
+      client
+    );
 
-    expect(client.getQueryData<unknown>(keys.policyBalance)).toEqual(balance);
+    expect(client.getQueryData<string>(keys.policyBalance)).toBe('seeded');
     expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'policyBalance', 'transactions'));
   });
 
   test.each([
     ['useRecalculateBalances', m.useRecalculateBalances, 'recalculateBalances', 2],
-    ['useAdjustBalance', m.useAdjustBalance, 'adjustBalance', {}],
+    ['useAdjustBalance', m.useAdjustBalance, 'adjustBalance', { employeeId: 2, leavePolicyId: 1, days: 1, reason: 'r', adjustedById: 1 }],
   ] as const)('%s refreshes balances cached for a year', async (_name, use, method, variables) => {
-    stub(s, method, { employeeId: 2, leavePolicyId: 1 });
+    stub(s, method, { id: 5031, leaveBalanceId: 88, employeeId: 2, transactionType: 'ADJUSTMENT' });
     const yearly = { balances: k.employeeBalances(2, 2026), summary: k.employeeBalanceSummary(2, 2026) };
     const client = newClient();
     seed(client, yearly);
