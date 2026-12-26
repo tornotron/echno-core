@@ -21,6 +21,7 @@ import {
   createPurchaseOrderToJson,
   updatePurchaseOrderToJson,
 } from '../types/purchase-orders';
+import { parsePage } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -130,11 +131,14 @@ export const purchaseOrdersService = {
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getAllPaginated(pageNo = 0, pageSize = 10): Promise<PurchaseOrder[]> {
-    const data = await api.get<Raw[]>('/purchase-orders/web/all', {
+    const data = await api.get<Raw>('/purchase-orders/web/all', {
       pageNo,
       pageSize,
     });
-    return safeParsePurchaseOrders(data);
+    return parsePage(data, safeParsePurchaseOrders, {
+      page: pageNo,
+      size: pageSize,
+    }).content;
   },
 
   /**

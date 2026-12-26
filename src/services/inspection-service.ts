@@ -42,7 +42,7 @@ import {
   PresignedUpload,
   UploadRequest,
 } from '../types/attachment';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -253,8 +253,10 @@ export const inspectionService = {
    * @throws {ApiError} On non-2xx responses or if a row fails to parse.
    */
   async getAll(params: InspectionListParams = {}): Promise<Inspection[]> {
-    const data = await api.get<ApiResponse>(BASE, listQuery(params));
-    return safeParseInspections(data);
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...listQuery(params), page, size })
+    );
+    return safeParseInspections(data as ApiResponse);
   },
 
   /**
@@ -296,8 +298,15 @@ export const inspectionService = {
     const query = listQuery(params);
     if (params.page !== undefined) query.page = params.page;
     if (params.size !== undefined) query.size = params.size;
-    const data = await api.get<ApiResponse>(`${BASE}/summary`, query);
-    const items: unknown[] = Array.isArray(data?.content) ? data.content : [];
+    // A caller that names neither a page nor a size wants every row.
+    const data =
+      params.page === undefined && params.size === undefined
+        ? await readAllPages((page, size) =>
+            api.get<ApiResponse>(`${BASE}/summary`, { ...query, page, size })
+          )
+        : await api.get<ApiResponse>(`${BASE}/summary`, query);
+    const rows = Array.isArray(data) ? data : (data as ApiResponse)?.content;
+    const items: unknown[] = Array.isArray(rows) ? rows : [];
     try {
       return items.map((item) => parseInspectionSummary(item));
     } catch (error) {
@@ -507,8 +516,14 @@ export const inspectionService = {
     const query: Record<string, string | number | boolean> = {};
     if (params.page !== undefined) query.page = params.page;
     if (params.size !== undefined) query.size = params.size;
-    const data = await api.get<ApiResponse>(`${BASE}/${id}/annotations`, query);
-    return safeParseAnnotations(data);
+    const path = `${BASE}/${id}/annotations`;
+    const data =
+      params.page === undefined && params.size === undefined
+        ? await readAllPages((page, size) =>
+            api.get<ApiResponse>(path, { page, size })
+          )
+        : await api.get<ApiResponse>(path, query);
+    return safeParseAnnotations(data as ApiResponse);
   },
 
   /**

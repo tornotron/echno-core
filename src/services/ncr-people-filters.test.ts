@@ -35,7 +35,10 @@ afterEach(() => {
 async function queryFor(params: Parameters<typeof ncrService.getAll>[0]) {
   const get = spyOn(api, 'get').mockResolvedValue({ content: [] });
   await ncrService.getAll(params);
-  return get.mock.calls[0]?.[1] as Record<string, unknown>;
+  // The whole-list read adds the page it is on to every request.
+  const { page, size, ...filters } = get.mock.calls[0]?.[1] as Record<string, unknown>;
+  expect([page, size]).toEqual([0, 500]);
+  return filters;
 }
 
 describe('the register can be narrowed to the people on a report', () => {

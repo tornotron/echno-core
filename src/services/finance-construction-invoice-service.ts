@@ -24,6 +24,7 @@ import {
   UpdateConstructionInvoiceRequest,
   updateConstructionInvoiceToJson,
 } from '../types/finance';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -109,7 +110,9 @@ export const financeConstructionInvoiceService = {
     if (params.vendorId !== undefined) query.vendorId = params.vendorId;
     if (params.status !== undefined) query.status = params.status;
     if (params.type !== undefined) query.type = params.type;
-    const data = await api.get<ApiResponse>(BASE, query);
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...query, page, size })
+    );
     return safeParseConstructionInvoices(data);
   },
 

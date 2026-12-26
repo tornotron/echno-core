@@ -17,6 +17,7 @@ import {
   CreateMaterialConsumptionRequest,
   createMaterialConsumptionToJson,
 } from '../types/materials';
+import { parsePage } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -139,7 +140,10 @@ export const materialConsumptionService = {
       pageNo,
       pageSize,
     });
-    return safeParseMaterialConsumptions(data);
+    return parsePage(data, safeParseMaterialConsumptions, {
+      page: pageNo,
+      size: pageSize,
+    }).content;
   },
 
   /**

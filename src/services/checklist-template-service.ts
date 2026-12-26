@@ -33,6 +33,7 @@ import {
   StarterChecklistTemplate,
 } from '../types/inspection';
 import { ProjectType } from '../types/project/project-type';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -120,7 +121,9 @@ export const checklistTemplateService = {
   async getAll(
     params: ChecklistTemplateListParams = {}
   ): Promise<ChecklistTemplate[]> {
-    const data = await api.get<ApiResponse>(BASE, toQuery(params));
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
+    );
     return safeParseTemplates(data);
   },
 

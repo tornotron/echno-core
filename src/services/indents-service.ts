@@ -25,7 +25,7 @@ import {
   IndentSummaryPage,
   parseIndentSummary,
 } from '../types/indents';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, parsePage, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -151,8 +151,11 @@ export const indentsService = {
    * @throws {ApiError} On a non-2xx response or parse failure.
    */
   async getAllPaginated(pageNo = 0, pageSize = 10): Promise<Indent[]> {
-    const data = await api.get<Raw[]>('/indents/web/all', { pageNo, pageSize });
-    return safeParseIndents(data);
+    const data = await api.get<Raw>('/indents/web/all', { pageNo, pageSize });
+    return parsePage(data, safeParseIndents, {
+      page: pageNo,
+      size: pageSize,
+    }).content;
   },
 
   /**
@@ -176,6 +179,22 @@ export const indentsService = {
       pageSize,
     });
     return safeParseIndentSummaryPage(data, pageSize);
+  },
+
+  /**
+   * Every indent summary row. The indent list searches, filters and counts in
+   * the browser, and the endpoint takes no search or filter parameters, so it
+   * needs all the pages rather than one.
+   *
+   * @returns The parsed rows of every page.
+   * @throws {ApiError} On a non-2xx response or parse failure.
+   */
+  async getAllSummaries(): Promise<IndentSummaryPage['content']> {
+    const data = await readAllPages((pageNo, pageSize) =>
+      api.get<Raw>('/indents/web/summary', { pageNo, pageSize })
+    );
+    const content = Array.isArray(data) ? data : ((data as Raw)?.content ?? []);
+    return safeParseIndentSummaries(content);
   },
 
   /**

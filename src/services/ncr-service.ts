@@ -39,7 +39,7 @@ import {
   VerifyNcrRequest,
   verifyNcrToJson,
 } from '../types/inspection';
-import { readPageMeta } from '../lib/utils/page';
+import { readPageMeta, readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -187,8 +187,10 @@ export const ncrService = {
    * @throws {ApiError} On non-2xx responses or if a row fails to parse.
    */
   async getAll(params: NcrListParams = {}): Promise<Ncr[]> {
-    const data = await api.get<ApiResponse>(BASE, toQuery(params));
-    return safeParseNcrs(data);
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
+    );
+    return safeParseNcrs(data as ApiResponse);
   },
 
   /**

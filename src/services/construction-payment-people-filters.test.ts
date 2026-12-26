@@ -42,7 +42,10 @@ async function queryFor(
 ) {
   const get = spyOn(api, 'get').mockResolvedValue({ content: [] });
   await financeConstructionPaymentService.getAll(params);
-  return get.mock.calls[0]?.[1] as Record<string, unknown>;
+  // The whole-list read adds the page it is on to every request.
+  const { page, size, ...filters } = get.mock.calls[0]?.[1] as Record<string, unknown>;
+  expect([page, size]).toEqual([0, 500]);
+  return filters;
 }
 
 describe('the voucher listing can be narrowed to the people on a voucher', () => {
