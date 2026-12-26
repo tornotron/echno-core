@@ -121,9 +121,12 @@ export const checklistTemplateService = {
   async getAll(
     params: ChecklistTemplateListParams = {}
   ): Promise<ChecklistTemplate[]> {
-    const data = await readAllPages((page, size) =>
-      api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
-    );
+    const data =
+      params.page === undefined && params.size === undefined
+        ? await readAllPages((page, size) =>
+            api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
+          )
+        : await api.get<ApiResponse>(BASE, toQuery(params));
     return safeParseTemplates(data);
   },
 

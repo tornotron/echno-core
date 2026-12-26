@@ -187,9 +187,12 @@ export const ncrService = {
    * @throws {ApiError} On non-2xx responses or if a row fails to parse.
    */
   async getAll(params: NcrListParams = {}): Promise<Ncr[]> {
-    const data = await readAllPages((page, size) =>
-      api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
-    );
+    const data =
+      params.page === undefined && params.size === undefined
+        ? await readAllPages((page, size) =>
+            api.get<ApiResponse>(BASE, { ...toQuery(params), page, size })
+          )
+        : await api.get<ApiResponse>(BASE, toQuery(params));
     return safeParseNcrs(data as ApiResponse);
   },
 

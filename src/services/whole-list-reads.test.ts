@@ -27,14 +27,35 @@ describe('readAllPages', () => {
     expect(await readAllPages(async () => null)).toBeNull();
   });
 
-  test('stops at the page limit', async () => {
+  test('fails rather than pass part of a list off as all of it', async () => {
     let calls = 0;
-    const rows = await readAllPages(async (page) => {
+    const tooLong = readAllPages(async (page) => {
       calls += 1;
       return envelope(page, ALL_PAGES_LIMIT + 5, [page]);
     });
+    await expect(tooLong).rejects.toThrow('too long');
     expect(calls).toBe(ALL_PAGES_LIMIT);
-    expect(rows).toHaveLength(ALL_PAGES_LIMIT);
+
+    const broken = readAllPages(async (page) =>
+      page === 0 ? envelope(0, 2, [1]) : null
+    );
+    await expect(broken).rejects.toThrow('could not be read');
+  });
+});
+
+describe('a caller that names a page', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  test('still gets that page alone', async () => {
+    const { ncrService } = await import('./ncr-service');
+    const { checklistTemplateService } = await import('./checklist-template-service');
+    get = spyOn(api, 'get').mockResolvedValue(envelope(1, 3, []) as never);
+
+    await ncrService.getAll({ page: 1, size: 1 });
+    await checklistTemplateService.getAll({ page: 1 });
+
+    expect(get.mock.calls.map((call) => call[1])).toEqual([{ page: 1, size: 1 }, { page: 1 }]);
   });
 });
 
