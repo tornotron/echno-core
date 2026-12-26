@@ -91,7 +91,7 @@ describe('parseReceipt', () => {
   });
 
   test('rejects a non-positive id', () => {
-    expect(() => parseReceipt({ id: 0 })).toThrow();
+    expect(() => parseReceipt({ id: 0, amount: 1 })).toThrow();
   });
 });
 

@@ -36,7 +36,7 @@ describe('parseBudgetAllocation', () => {
 
   test('throws when costCategoryId is missing', () => {
     expect(() =>
-      parseBudgetAllocation({ id: UUID, projectId: 1 })
+      parseBudgetAllocation({ id: UUID, projectId: 1, allocatedAmount: 1 })
     ).toThrow();
   });
 });

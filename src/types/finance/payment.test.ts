@@ -22,7 +22,7 @@ describe('parsePayment money coercion', () => {
 
   test('refuses an allocation with no amount', () => {
     expect(() =>
-      parsePayment({ id: UUID, amount: 1, allocations: [{ invoiceId: UUID }] })
+      parsePayment({ id: UUID, amount: 1, allocations: [{ id: UUID, invoiceId: UUID }] })
     ).toThrow();
   });
 
