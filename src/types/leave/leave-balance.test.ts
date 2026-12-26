@@ -26,6 +26,34 @@ describe('parseLeaveBalance', () => {
     expect(balance.leavePolicyId).toBe(9);
   });
 
+  test('reads the annual quota off the embedded policy', () => {
+    const balance = parseLeaveBalance({
+      id: 1,
+      employeeId: 2,
+      leavePolicy: { id: 9, leaveTypeName: 'Casual Leave', annualQuota: 12 },
+    });
+    expect(balance.annualQuota).toBe(12);
+  });
+
+  test('prefers a quota carried on the balance itself', () => {
+    const balance = parseLeaveBalance({
+      id: 1,
+      employeeId: 2,
+      annualQuota: 7.5,
+      leavePolicy: { id: 9, annualQuota: 12 },
+    });
+    expect(balance.annualQuota).toBe(7.5);
+  });
+
+  test('defaults the annual quota to zero', () => {
+    const balance = parseLeaveBalance({
+      id: 1,
+      employeeId: 2,
+      leavePolicyId: 3,
+    });
+    expect(balance.annualQuota).toBe(0);
+  });
+
   test('throws when the policy id cannot be resolved', () => {
     expect(() => parseLeaveBalance({ id: 1, employeeId: 2 })).toThrow();
   });
