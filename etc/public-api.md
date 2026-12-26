@@ -753,6 +753,7 @@ Entry points: 200
 - MeasurementLineRequest
 - MeasurementRequest
 - MemberInvitation
+- MemberInvitationAssignableRole
 - MemberInvitationEmployee
 - MemberInvitationEmployeeRequest
 - MemberInvitationListParams
@@ -1021,6 +1022,7 @@ Entry points: 200
 - parseMaterialStockSummary
 - parseMaterialWithStock
 - parseMemberInvitation
+- parseMemberInvitationAssignableRole
 - parseMilestoneRequirement
 - parseModuleDescriptor
 - parseMovementRecord
@@ -1793,6 +1795,7 @@ Entry points: 200
 - useMaterialStockSummary
 - useMaterialWithStock
 - useMemberInvitation
+- useMemberInvitationAssignableRoles
 - useMemberInvitations
 - useMergeBimElement
 - useMovementById
@@ -4018,6 +4021,7 @@ Entry points: 200
 - memberInvitationsKeys
 - useCreateMemberInvitation
 - useMemberInvitation
+- useMemberInvitationAssignableRoles
 - useMemberInvitations
 - useResendMemberInvitation
 - useRevokeMemberInvitation
@@ -4036,12 +4040,14 @@ Entry points: 200
 - createMemberInvitationToJson
 - isMemberInvitationOpen
 - MemberInvitation
+- MemberInvitationAssignableRole
 - MemberInvitationEmployee
 - MemberInvitationEmployeeRequest
 - MemberInvitationListParams
 - MemberInvitationRole
 - MemberInvitationStage
 - parseMemberInvitation
+- parseMemberInvitationAssignableRole
 
 ## `@tornotron/echno-core/module/hooks`
 

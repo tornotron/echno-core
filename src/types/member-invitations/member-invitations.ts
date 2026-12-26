@@ -133,6 +133,62 @@ export interface MemberInvitationListParams {
   pageSize?: number;
 }
 
+/**
+ * A role the caller may give in an invitation (backend
+ * `InvitationAssignableRoleDto`, `GET /invitations/web/assignable-roles`).
+ * The backend lists exactly the roles an invitation from the caller is
+ * accepted with, by the same rule, and leaves out the role every employee
+ * holds.
+ */
+export interface MemberInvitationAssignableRole {
+  /** Role id, as {@link MemberInvitationRole.roleId} takes it. */
+  id: string;
+  /** Stable machine name; it never changes on rename. */
+  slug: string;
+  /** Display name. */
+  name: string;
+  /** Short qualifier under the name. */
+  subtitle?: string;
+  /** What the role is for. */
+  description?: string;
+  /**
+   * The role holds across the organization only: an invitation that names a
+   * project for it is refused with 400.
+   */
+  organizationWideOnly: boolean;
+}
+
+const AssignableRoleSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  subtitle: nullableString,
+  description: nullableString,
+  organizationWideOnly: z.boolean().nullish(),
+});
+
+/**
+ * Parses one row of `GET /invitations/web/assignable-roles` into a typed
+ * {@link MemberInvitationAssignableRole}. Non-strict: unknown keys are
+ * dropped. A missing `organizationWideOnly` reads as `true`, the reading that
+ * never sends a project the backend would refuse.
+ *
+ * @throws {Error} If `id`, `slug` or `name` is missing.
+ */
+export function parseMemberInvitationAssignableRole(
+  json: unknown
+): MemberInvitationAssignableRole {
+  const raw = AssignableRoleSchema.parse(json);
+  return {
+    id: raw.id,
+    slug: raw.slug,
+    name: raw.name,
+    subtitle: raw.subtitle ?? undefined,
+    description: raw.description ?? undefined,
+    organizationWideOnly: raw.organizationWideOnly ?? true,
+  };
+}
+
 const RoleSchema = z.object({
   roleId: z.string(),
   projectId: nullableNumber,

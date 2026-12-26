@@ -37,6 +37,51 @@ describe('memberInvitationsService reads', () => {
     await expect(memberInvitationsService.list()).rejects.toThrow(ApiError);
   });
 
+  test('assignableRoles follows every page and parses each role', async () => {
+    const role = (n: number) => ({
+      id: `r-${n}`,
+      slug: `role-${n}`,
+      name: `Role ${n}`,
+      subtitle: null,
+      description: null,
+      organizationWideOnly: n === 1,
+    });
+    const get = spyOn(api, 'get')
+      .mockResolvedValueOnce({ content: [role(1)], page: 0, size: 500, totalElements: 2, totalPages: 2 })
+      .mockResolvedValueOnce({ content: [role(2)], page: 1, size: 500, totalElements: 2, totalPages: 2 });
+
+    const roles = await memberInvitationsService.assignableRoles();
+
+    expect(get.mock.calls).toEqual([
+      ['/invitations/web/assignable-roles', { page: 0, size: 500 }],
+      ['/invitations/web/assignable-roles', { page: 1, size: 500 }],
+    ]);
+    expect(roles).toEqual([
+      { id: 'r-1', slug: 'role-1', name: 'Role 1', subtitle: undefined, description: undefined, organizationWideOnly: true },
+      { id: 'r-2', slug: 'role-2', name: 'Role 2', subtitle: undefined, description: undefined, organizationWideOnly: false },
+    ]);
+  });
+
+  test('assignableRoles reads a role with no organizationWideOnly as organization wide', async () => {
+    spyOn(api, 'get').mockResolvedValue({
+      content: [{ id: 'r-1', slug: 'hr-admin', name: 'HR Admin' }],
+      page: 0,
+      size: 500,
+      totalElements: 1,
+      totalPages: 1,
+    });
+    const [role] = await memberInvitationsService.assignableRoles();
+    expect(role.organizationWideOnly).toBe(true);
+  });
+
+  test('assignableRoles throws on a malformed role or a body that is not a page', async () => {
+    spyOn(api, 'get').mockResolvedValueOnce({ content: [{ slug: 'no id' }], totalPages: 1 });
+    await expect(memberInvitationsService.assignableRoles()).rejects.toThrow(ApiError);
+    (api.get as unknown as { mockRestore: () => void }).mockRestore();
+    spyOn(api, 'get').mockResolvedValueOnce({ unexpected: true });
+    await expect(memberInvitationsService.assignableRoles()).rejects.toThrow(ApiError);
+  });
+
   test('get reads one invitation by id', async () => {
     spyOn(api, 'get').mockResolvedValue(dto);
     const invitation = await memberInvitationsService.get(id);

@@ -8,11 +8,14 @@
  * | --- | --- | --- |
  * | POST | `/invitations/web` | `InvitationDto` (201) |
  * | GET | `/invitations/web?pageNo&pageSize` | `InvitationDto[]`, newest first |
+ * | GET | `/invitations/web/assignable-roles?page&size` | `PageResponse<InvitationAssignableRoleDto>`, by name |
  * | GET | `/invitations/web/{id}` | `InvitationDto` |
  * | POST | `/invitations/web/{id}/resend` | `InvitationDto` |
  * | POST | `/invitations/web/{id}/revoke` | `InvitationDto` |
  *
- * Every endpoint needs the `system-admin` or `hr-admin` organization role.
+ * Every endpoint needs the team area's `invite` permission across the
+ * organization (System Admin and HR Admin hold it). Listing the assignable
+ * roles needs nothing more: in particular not `access:read`.
  * Creating answers 403 when the caller may not give one of the roles or
  * invites their own address, 404 when a role or project is not in this
  * organization, and 409 when the address is already an employee here or has
@@ -24,12 +27,15 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
+import { readAllPages } from '../lib/utils/page';
 import {
   CreateMemberInvitationRequest,
   MemberInvitation,
+  MemberInvitationAssignableRole,
   MemberInvitationListParams,
   createMemberInvitationToJson,
   parseMemberInvitation,
+  parseMemberInvitationAssignableRole,
 } from '../types/member-invitations/member-invitations';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,6 +72,32 @@ export const memberInvitationsService = {
       throw new ApiError('Failed to process invitation data. Please try again.', 422);
     }
     return data.map(safeParse);
+  },
+
+  /**
+   * Fetches every role the caller may give in an invitation, following the
+   * pages. The backend decides by the rule it checks the invitation with, so
+   * every role returned is accepted and no other is.
+   *
+   * `GET /invitations/web/assignable-roles` → `PageResponse<InvitationAssignableRoleDto>`
+   *
+   * @throws {ApiError} 403 if the caller may not invite; 422 if a page or a
+   *   role cannot be read.
+   */
+  async assignableRoles(): Promise<MemberInvitationAssignableRole[]> {
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(`${BASE}/assignable-roles`, { page, size })
+    );
+    if (!Array.isArray(data)) {
+      logger.error('Expected a page of assignable roles, got:', data);
+      throw new ApiError('Failed to process the roles. Please try again.', 422);
+    }
+    try {
+      return data.map(parseMemberInvitationAssignableRole);
+    } catch (error) {
+      logger.error('Failed to parse an assignable role:', error);
+      throw new ApiError('Failed to process the roles. Please try again.', 422);
+    }
   },
 
   /**
