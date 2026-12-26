@@ -16,7 +16,11 @@
  * carries no UI feedback.
  */
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { financeKeys } from './keys';
 import { logger } from '../../lib/logger';
 import { financeAccountService } from '../../services/finance-account-service';
@@ -331,6 +335,16 @@ export const useDeactivateCustomer = () => {
 // ==================== Invoices ====================
 
 /**
+ * Marks every invoice list stale, leaving the detail entries alone. The lists
+ * are keyed by filters that include status, so they cannot be spliced.
+ */
+function invalidateInvoiceLists(queryClient: QueryClient): void {
+  queryClient.invalidateQueries({
+    queryKey: [...financeKeys.invoices(), 'list'],
+  });
+}
+
+/**
  * Creates a draft invoice.
  *
  * Backend response: `InvoiceDto` (full).
@@ -338,9 +352,8 @@ export const useDeactivateCustomer = () => {
  * On success:
  * - `setQueryData(financeKeys.invoice(id), invoice)` — seeds the detail cache
  *   from the returned DTO.
- *
- * No invalidations: a draft posts no journal entry, so ledger reports are
- * unaffected, and the module has no invoice list cache to reconcile.
+ * - invalidates the invoice lists, which now hold one row fewer than the
+ *   server. A draft posts no journal entry, so ledger reports are unaffected.
  *
  * @returns A TanStack `UseMutationResult` whose mutate function accepts a
  *   {@link CreateInvoiceRequest}.
@@ -353,6 +366,7 @@ export const useCreateDraftInvoice = () => {
     // POST /finance/invoices/web → InvoiceDto (full)
     onSuccess: (invoice) => {
       queryClient.setQueryData(financeKeys.invoice(invoice.id), invoice);
+      invalidateInvoiceLists(queryClient);
     },
     onError: (error) => logger.error('Failed to create draft invoice:', error),
   });
@@ -380,6 +394,7 @@ export const useIssueInvoice = () => {
     // POST /finance/invoices/web/{id}/issue → InvoiceDto (full)
     onSuccess: (invoice) => {
       queryClient.setQueryData(financeKeys.invoice(invoice.id), invoice);
+      invalidateInvoiceLists(queryClient);
       // Issuing posts a journal entry → ledger reports are now stale.
       queryClient.invalidateQueries({ queryKey: financeKeys.reports() });
     },
@@ -409,6 +424,7 @@ export const useCancelInvoice = () => {
     // POST /finance/invoices/web/{id}/cancel?reason → InvoiceDto (full)
     onSuccess: (invoice) => {
       queryClient.setQueryData(financeKeys.invoice(invoice.id), invoice);
+      invalidateInvoiceLists(queryClient);
       // Cancellation may post a reversal journal entry → reports are stale.
       queryClient.invalidateQueries({ queryKey: financeKeys.reports() });
     },
@@ -459,6 +475,8 @@ export const useRecordPayment = () => {
           });
         }
       }
+      // The lists show each invoice's status and balance.
+      invalidateInvoiceLists(queryClient);
       // Recording a receipt posts a journal entry → reports are stale.
       queryClient.invalidateQueries({ queryKey: financeKeys.reports() });
     },

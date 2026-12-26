@@ -7,6 +7,16 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.2.2] - 2026-12-26
+
+- A new leave request refetches the request lists. It was appended to every cached list, including
+  other employees' and status filtered ones.
+- Recalculating or adjusting a balance refreshes balances and summaries cached for a year.
+- Creating, issuing, cancelling and paying an invoice refresh the invoice lists.
+- Creating or duplicating a leave policy refetches the policy lists, so an unloaded list is no
+  longer filled with one item and a copy made for another organization is not shown in this one.
+- Approving or rejecting a leave request refreshes the employee, organization and approver lists.
+
 ## [v14.2.1] - 2026-12-26
 
 - Money the backend always sends is no longer read as `0` when it is missing, blank or not a

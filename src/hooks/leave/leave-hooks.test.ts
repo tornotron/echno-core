@@ -167,16 +167,32 @@ describe('leave policy mutations', () => {
   test.each([
     ['useCreateLeavePolicy', m.useCreateLeavePolicy, 'createPolicy', { name: 'x' }, [{ name: 'x' }]],
     ['useDuplicateLeavePolicy', m.useDuplicateLeavePolicy, 'duplicatePolicy', { policyId: 1, targetOrganizationId: 4 }, [1, 4]],
-  ] as const)('%s appends the new policy to the list', async (_name, use, method, variables, args) => {
+  ] as const)('%s refetches the policy lists instead of appending', async (_name, use, method, variables, args) => {
     const call = stub(s, method, policy(8));
     const client = newClient();
     client.setQueryData(k.policies(), [policy(1)]);
+    client.setQueryData(k.policiesByEmployee(2), [policy(1)]);
 
     await mutate(use as never, variables, client);
 
     expect(call.mock.calls).toEqual([[...args]]);
-    expect(client.getQueryData<unknown>(k.policies())).toEqual([policy(1), policy(8)]);
+    expect(client.getQueryData<unknown>(k.policies())).toEqual([policy(1)]);
+    expect(client.getQueryState(k.policies())?.isInvalidated).toBe(true);
+    expect(client.getQueryState(k.policiesByEmployee(2))?.isInvalidated).toBe(true);
     expect(client.getQueryData<unknown>(k.policy(8))).toEqual(policy(8));
+    expect(client.getQueryState(k.policy(8))?.isInvalidated).toBe(false);
+  });
+
+  test.each([
+    ['useCreateLeavePolicy', m.useCreateLeavePolicy, 'createPolicy', { name: 'x' }],
+    ['useDuplicateLeavePolicy', m.useDuplicateLeavePolicy, 'duplicatePolicy', { policyId: 1, targetOrganizationId: 4 }],
+  ] as const)('%s does not fill a list that was never loaded', async (_name, use, method, variables) => {
+    stub(s, method, policy(8));
+    const client = newClient();
+
+    await mutate(use as never, variables, client);
+
+    expect(client.getQueryData(k.policies())).toBeUndefined();
   });
 
   test.each([
@@ -227,7 +243,7 @@ describe('leave balance mutations', () => {
     await mutate(m.useRecalculateBalances, 2, client);
 
     expect(call.mock.calls).toEqual([[2]]);
-    expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'transactions'));
+    expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'policyBalance', 'transactions'));
   });
 
   test('useAdjustBalance stores the new balance and refreshes the rollups', async () => {
@@ -239,12 +255,10 @@ describe('leave balance mutations', () => {
     await mutate(m.useAdjustBalance, { days: 1 }, client);
 
     expect(client.getQueryData<unknown>(keys.policyBalance)).toEqual(balance);
-    expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'transactions'));
+    expect(invalidated(client, keys)).toEqual(all('balances', 'summary', 'policyBalance', 'transactions'));
   });
 
-  // Known bug: the filter keys end in `year: undefined`, which does not match
-  // an entry cached for a particular year.
-  test.failing.each([
+  test.each([
     ['useRecalculateBalances', m.useRecalculateBalances, 'recalculateBalances', 2],
     ['useAdjustBalance', m.useAdjustBalance, 'adjustBalance', {}],
   ] as const)('%s refreshes balances cached for a year', async (_name, use, method, variables) => {
@@ -260,7 +274,7 @@ describe('leave balance mutations', () => {
 });
 
 describe('leave request mutations', () => {
-  test('useCreateLeaveRequest appends to cached lists and leaves approver queues alone', async () => {
+  test('useCreateLeaveRequest refetches the request lists and leaves approver queues alone', async () => {
     stub(s, 'createRequest', leave(6));
     const client = newClient();
     client.setQueryData(k.employeeRequests(2), [leave(5)]);
@@ -270,16 +284,15 @@ describe('leave request mutations', () => {
 
     await mutate(m.useCreateLeaveRequest, {}, client);
 
-    expect(client.getQueryData<unknown>(k.employeeRequests(2))).toEqual([leave(5), leave(6)]);
+    expect(client.getQueryState(k.employeeRequests(2))?.isInvalidated).toBe(true);
     expect(client.getQueryData<unknown>(k.pendingApprovals(9))).toEqual([leave(5)]);
     expect(client.getQueryData<number>(k.pendingApprovalsCount(9))).toBe(1);
+    expect(client.getQueryState(k.pendingApprovals(9))?.isInvalidated).toBe(false);
     expect(client.getQueryData<unknown>(k.request(6))).toEqual(leave(6));
     expect(client.getQueryState(k.employeeBalances(2))?.isInvalidated).toBe(true);
   });
 
-  // Known bug: the new request is appended to every cached list, including
-  // another employee's and lists filtered to another status.
-  test.failing('useCreateLeaveRequest keeps the request out of lists it does not belong to', async () => {
+  test('useCreateLeaveRequest keeps the request out of lists it does not belong to', async () => {
     stub(s, 'createRequest', leave(6));
     const client = newClient();
     client.setQueryData(k.employeeRequests(3), []);
@@ -367,8 +380,12 @@ describe('leave approval mutations', () => {
     expect(call.mock.calls).toEqual([[5, {}]]);
     expect(client.getQueryData<unknown>(k.pendingApprovals(9))).toEqual([leave(6)]);
     expect(client.getQueryData<number>(k.pendingApprovalsCount(9))).toBe(1);
-    const balanceViews = extra ? ['balances', 'otherBalances', 'summary', 'policyBalance', 'transactions', ...extra] : [];
-    expect(invalidated(client, keys)).toEqual(all('request', 'history', 'chain', ...balanceViews));
+    // A decision also changes the employee and organization lists; a
+    // delegation is left as it was.
+    const decided = extra
+      ? ['mine', 'organization', 'balances', 'otherBalances', 'summary', 'policyBalance', 'transactions', ...extra]
+      : [];
+    expect(invalidated(client, keys)).toEqual(all('request', 'history', 'chain', ...decided));
   });
 
   test('useDelegateApproval refreshes the delegate queue', async () => {
