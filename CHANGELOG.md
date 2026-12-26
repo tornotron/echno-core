@@ -7,6 +7,18 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.0.0] - 2026-12-26
+
+### Breaking
+
+- `LeavePolicy.carryForwardLimit` is now optional. The parser used to turn a null limit, which means
+  no cap, into `0`, which means nothing carries forward. An absent value now means no cap.
+
+### Changed
+
+- `UpdateLeavePolicyRequest.carryForwardLimit` and `carryForwardExpiryMonths` accept `null`, which
+  clears the value on the server.
+
 ## [v13.7.0] - 2026-12-26
 
 - `inspectorId` on `InspectionListParams`: the inspection list and summary reads can be narrowed to

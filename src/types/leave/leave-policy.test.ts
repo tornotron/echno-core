@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseLeavePolicy } from './leave-policy';
+import { parseLeavePolicy, updateLeavePolicyToJson } from './leave-policy';
 import {
   AccrualMethod,
   LeaveApproverRole,
@@ -13,6 +13,26 @@ describe('parseLeavePolicy', () => {
     expect(policy.minDaysPerRequest).toBe(0.5);
     expect(policy.applicableGenders).toBe('ALL');
     expect(policy.isActive).toBe(true);
+  });
+
+  test('keeps a null carry-forward limit as no cap, apart from zero', () => {
+    const base = { id: 1, organizationId: 2 };
+    expect(
+      parseLeavePolicy({ ...base, carryForwardLimit: null }).carryForwardLimit
+    ).toBeUndefined();
+    expect(parseLeavePolicy(base).carryForwardLimit).toBeUndefined();
+    expect(
+      parseLeavePolicy({ ...base, carryForwardLimit: 0 }).carryForwardLimit
+    ).toBe(0);
+  });
+
+  test('sends null to clear the carry-forward fields on update', () => {
+    expect(
+      updateLeavePolicyToJson({
+        carryForwardLimit: null,
+        carryForwardExpiryMonths: null,
+      })
+    ).toEqual({ carryForwardLimit: null, carryForwardExpiryMonths: null });
   });
 
   test('defaults multiLevelApprovalEnabled to true when absent', () => {
