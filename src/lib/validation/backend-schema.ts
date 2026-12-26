@@ -59,6 +59,16 @@ export const nullableNumber = z.number().nullish();
 export const money = z.coerce.number().nullish();
 
 /**
+ * A monetary amount the record cannot be shown without. A missing, blank or
+ * non-numeric value fails the parse, where {@link money} would let the caller
+ * default it to `0`.
+ */
+export const requiredMoney = z
+  .union([z.number(), z.string().trim().min(1)])
+  .transform(Number)
+  .pipe(z.number());
+
+/**
  * A scalar the client holds as a string but the backend may serialize as a JSON
  * number. The invite code is the case that prompted it: the column and the DTO
  * field are `int`, so Jackson writes a number, while both clients type the code

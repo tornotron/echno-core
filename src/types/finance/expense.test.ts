@@ -47,21 +47,28 @@ describe('parseExpense', () => {
     expect(parseExpense({ id: 1, amount: '1500.50' }).amount).toBe(1500.5);
   });
 
-  test('defaults a missing amount to 0 and currency to INR', () => {
-    const expense = parseExpense({ id: 1 });
+  test('defaults a missing currency to INR and keeps a real zero', () => {
+    const expense = parseExpense({ id: 1, amount: '0' });
     expect(expense.amount).toBe(0);
     expect(expense.currency).toBe('INR');
   });
 
+  test.each([[undefined], [null], [''], [' '], ['abc'], [true], [Infinity]])(
+    'refuses an amount of %p',
+    (amount) => {
+      expect(() => parseExpense({ id: 1, amount })).toThrow();
+    }
+  );
+
   test('falls back to default enums on an unknown or absent value', () => {
-    const expense = parseExpense({ id: 1, type: 'BOGUS' });
+    const expense = parseExpense({ id: 1, amount: 1, type: 'BOGUS' });
     expect(expense.type).toBe(ExpenseType.direct);
     expect(expense.category).toBe(ExpenseCategory.other);
     expect(expense.status).toBe(ExpenseStatus.draft);
   });
 
   test('leaves optional links and dates undefined when absent', () => {
-    const expense = parseExpense({ id: 1 });
+    const expense = parseExpense({ id: 1, amount: 1 });
     expect(expense.projectId).toBeUndefined();
     expect(expense.vendorId).toBeUndefined();
     expect(expense.expenseDate).toBeUndefined();
@@ -73,7 +80,7 @@ describe('parseExpense', () => {
   });
 
   test('rejects a non-positive id', () => {
-    expect(() => parseExpense({ id: 0 })).toThrow();
+    expect(() => parseExpense({ id: 0, amount: 1 })).toThrow();
   });
 });
 
