@@ -12,7 +12,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 - `getAll` on construction invoices, construction payments, checklist templates, inspections and
   NCRs reads every page. These endpoints are paged, and one unsized request returned the first 20
   rows, so lists, totals and reports built on it stopped there. `inspectionService.getSummaries`
-  and `getAnnotations` do the same when the caller names no page or size.
+  and `getAnnotations` do the same when the caller names no page or size. A caller that names
+  one still gets that page alone.
 - `getAllPaginated` for GRNs, purchase orders, site transfers, indents and material consumptions
   reads the page envelope. It expected a bare array, so GRNs raised an error and the others
   returned no rows.
