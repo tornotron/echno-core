@@ -35,6 +35,20 @@ describe('parseLeavePolicy', () => {
     ).toEqual({ carryForwardLimit: null, carryForwardExpiryMonths: null });
   });
 
+  test('sends null to clear the optional rules on update', () => {
+    const cleared = {
+      description: null,
+      accrualRatePerMonth: null,
+      minDaysPerRequest: null,
+      maxDaysPerRequest: null,
+      advanceNoticeDays: null,
+      attachmentRequiredAfterDays: null,
+      supportingDocumentNote: null,
+      minServiceMonths: null,
+    };
+    expect(updateLeavePolicyToJson(cleared)).toEqual(cleared);
+  });
+
   test('defaults multiLevelApprovalEnabled to true when absent', () => {
     const policy = parseLeavePolicy({ id: 1, organizationId: 2 });
     expect(policy.multiLevelApprovalEnabled).toBe(true);

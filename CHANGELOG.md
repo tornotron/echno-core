@@ -7,6 +7,12 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.2.0] - 2026-12-26
+
+- `UpdateLeavePolicyRequest` accepts `null` for `description`, `accrualRatePerMonth`,
+  `minDaysPerRequest`, `maxDaysPerRequest`, `advanceNoticeDays`, `attachmentRequiredAfterDays`,
+  `supportingDocumentNote` and `minServiceMonths`, which clears the value on the server.
+
 ## [v14.1.1] - 2026-12-26
 
 - `parseExpense` refuses a missing, blank or non-numeric `amount` instead of reading it as `0`.
