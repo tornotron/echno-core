@@ -97,7 +97,7 @@ describe('finance queries', () => {
   test('useExpensesPage keeps the last page on screen while the next loads', async () => {
     stub(expenses, 'getPage', 'page one');
     let pageNo = 0;
-    const { result, rerender } = render(() => q.useExpensesPage({ pageNo } as never));
+    const { result, rerender } = render(() => q.useExpensesPage({ page: pageNo }));
     await waitFor(() => expect(result.current.data as unknown).toBe('page one'));
 
     pageNo = 1;

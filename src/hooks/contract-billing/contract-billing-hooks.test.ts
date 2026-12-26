@@ -19,11 +19,11 @@ describe('contract billing queries', () => {
     },
     {
       name: 'useBillingProjects',
-      use: () => q.useBillingProjects({ page: 2 } as never),
+      use: () => q.useBillingProjects({ pageNo: 2 }),
       service: s,
       method: 'listProjects',
-      key: k.projects({ page: 2 } as never),
-      args: [{ page: 2 }],
+      key: k.projects({ pageNo: 2 }),
+      args: [{ pageNo: 2 }],
       off: [() => q.useBillingProjects({}, { enabled: false })],
     },
     {
