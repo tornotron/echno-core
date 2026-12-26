@@ -125,8 +125,8 @@ function patchPendingApprovalCountDelta(
  *
  * On success:
  * - `setQueryData(leaveKeys.policy(id), newPolicy)` — seeds the detail cache.
- * - `setQueryData(leaveKeys.policies(), append)` — appends to the policy list.
- *   No follow-up invalidation is needed.
+ * - `invalidateQueries({ predicate: isLeavePolicyListCache })` — refetches the
+ *   policy lists. A list that was never loaded is left unloaded.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts a
  *   {@link CreateLeavePolicyRequest}.
@@ -139,11 +139,10 @@ export const useCreateLeavePolicy = () => {
       leaveService.createPolicy(dto),
     onSuccess: (newPolicy) => {
       // POST /leave-policies/web → LeavePolicyDto (full).
-      // Seed detail + append to lists; no follow-up refetch needed.
+      // Seed detail; the lists are refetched, not spliced, so that a list
+      // that has not loaded yet is never filled with this one item.
       queryClient.setQueryData(leaveKeys.policy(newPolicy.id), newPolicy);
-      queryClient.setQueryData<LeavePolicy[]>(leaveKeys.policies(), (old) =>
-        old ? [...old, newPolicy] : [newPolicy]
-      );
+      queryClient.invalidateQueries({ predicate: isLeavePolicyListCache });
     },
     onError: (error) => logger.error('Failed to Create Leave Policy:', error),
   });
@@ -267,8 +266,9 @@ export const useActivateLeavePolicy = () => {
  *
  * On success:
  * - `setQueryData(leaveKeys.policy(id), newPolicy)` — seeds the detail cache.
- * - `setQueryData(leaveKeys.policies(), append)` — appends to the policy list
- *   (same pattern as create).
+ * - `invalidateQueries({ predicate: isLeavePolicyListCache })` — refetches the
+ *   policy lists. The keys carry no organization, so the copy, which may belong
+ *   to another one, is never appended to a cached list.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts
  *   `{ policyId: number; targetOrganizationId: number }`.
@@ -286,11 +286,10 @@ export const useDuplicateLeavePolicy = () => {
     }) => leaveService.duplicatePolicy(policyId, targetOrganizationId),
     onSuccess: (newPolicy) => {
       // POST /leave-policies/web/duplicate → LeavePolicyDto (full).
-      // Seed detail + append to lists; same pattern as create.
+      // The copy belongs to the target organization, which need not be the
+      // one these lists were read for. Refetch and let the server decide.
       queryClient.setQueryData(leaveKeys.policy(newPolicy.id), newPolicy);
-      queryClient.setQueryData<LeavePolicy[]>(leaveKeys.policies(), (old) =>
-        old ? [...old, newPolicy] : [newPolicy]
-      );
+      queryClient.invalidateQueries({ predicate: isLeavePolicyListCache });
     },
     onError: (error) => logger.error('Failed to Duplicate Leave Policy:', error),
   });
@@ -305,13 +304,10 @@ export const useDuplicateLeavePolicy = () => {
  * discards it (returns `void`) — balances are recomputed server-side.
  *
  * On success:
- * - `invalidateQueries(leaveKeys.employeeBalances(employeeId))` — kept
- *   (server-side computation); scoped to this employee so other caches stay
- *   warm.
- * - `invalidateQueries(leaveKeys.employeeBalanceSummary(employeeId))` — kept
- *   (server-recomputed rollup).
- * - `invalidateQueries(leaveKeys.transactions(employeeId))` — kept
- *   (recalculation may append transactions).
+ * - `invalidateQueries(['leave', 'balances', 'employee', employeeId])` — every
+ *   year's balances and summaries, and the per-policy balances.
+ * - `invalidateQueries(leaveKeys.transactions(employeeId))` — recalculation may
+ *   append transactions.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts the
  *   employee `id` (`number`).
@@ -327,11 +323,10 @@ export const useRecalculateBalances = () => {
       // leaveService.recalculateBalances returns Promise<void> (discarded).
       // Balances are server-recomputed; targeted invalidation is the right tool.
       // Scoped to this employee — other employees' caches stay warm.
+      // `employeeBalances(id)` ends in `year: undefined` and would miss every
+      // entry cached for a year, so invalidate the employee's whole prefix.
       queryClient.invalidateQueries({
-        queryKey: leaveKeys.employeeBalances(employeeId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: leaveKeys.employeeBalanceSummary(employeeId),
+        queryKey: [...leaveKeys.balances(), 'employee', employeeId],
       });
       queryClient.invalidateQueries({
         queryKey: leaveKeys.transactions(employeeId),
@@ -350,12 +345,10 @@ export const useRecalculateBalances = () => {
  * On success:
  * - `setQueryData(leaveKeys.employeePolicyBalance(employeeId, leavePolicyId),
  *   data)` — patches the policy-specific balance directly.
- * - `invalidateQueries(leaveKeys.employeeBalances(employeeId))` — kept: the
- *   per-employee list rollup is recomputed server-side.
- * - `invalidateQueries(leaveKeys.employeeBalanceSummary(employeeId))` — kept
- *   (server-recomputed rollup).
- * - `invalidateQueries(leaveKeys.transactions(employeeId))` — kept: the
- *   adjustment appends a transaction.
+ * - `invalidateQueries(['leave', 'balances', 'employee', employeeId])` — every
+ *   year's balances and summaries are recomputed server-side.
+ * - `invalidateQueries(leaveKeys.transactions(employeeId))` — the adjustment
+ *   appends a transaction.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts an
  *   {@link AdjustLeaveBalanceRequest}.
@@ -376,10 +369,7 @@ export const useAdjustBalance = () => {
         data
       );
       queryClient.invalidateQueries({
-        queryKey: leaveKeys.employeeBalances(data.employeeId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: leaveKeys.employeeBalanceSummary(data.employeeId),
+        queryKey: [...leaveKeys.balances(), 'employee', data.employeeId],
       });
       queryClient.invalidateQueries({
         queryKey: leaveKeys.transactions(data.employeeId),
@@ -398,8 +388,9 @@ export const useAdjustBalance = () => {
  *
  * On success:
  * - `setQueryData(leaveKeys.request(id), data)` — seeds the detail cache.
- * - `setQueriesData({ predicate: isLeaveRequestListCache }, append)` — appends
- *   to every request-list cache.
+ * - `invalidateQueries({ predicate: isLeaveRequestListCache })` — refetches the
+ *   request lists. Which of them the new request belongs in (employee, status,
+ *   page) is for the server to say.
  * - `invalidateQueries(['leave', 'balances', 'employee', employeeId])` — kept:
  *   pending balances are recomputed server-side; scoped to this employee.
  *
@@ -414,13 +405,11 @@ export const useCreateLeaveRequest = () => {
       leaveService.createRequest(dto),
     onSuccess: (data) => {
       // POST /leave-requests/web → LeaveRequestDto (full).
-      // Seed detail + append to every request list cache via predicate. Balance
-      // recompute happens server-side; scope invalidation to this employee.
+      // Seed detail; refetch the lists, since appending would put the request
+      // in other employees' and status-filtered lists. Balance recompute
+      // happens server-side; scope that invalidation to this employee.
       queryClient.setQueryData(leaveKeys.request(data.id), data);
-      queryClient.setQueriesData<LeaveRequest[]>(
-        { predicate: isLeaveRequestListCache },
-        (old) => (old ? [...old, data] : undefined)
-      );
+      queryClient.invalidateQueries({ predicate: isLeaveRequestListCache });
       queryClient.invalidateQueries({
         queryKey: [...leaveKeys.balances(), 'employee', data.employeeId],
       });
@@ -703,6 +692,8 @@ export const useApproveLeaveRequest = () => {
       // remove from this approver's pending list and decrement the count.
       patchPendingApprovalRemoval(queryClient, approverId, requestId);
       queryClient.invalidateQueries({ queryKey: leaveKeys.request(requestId) });
+      // The employee, organization and approver lists still show it as pending.
+      queryClient.invalidateQueries({ predicate: isLeaveRequestListCache });
       queryClient.invalidateQueries({
         queryKey: leaveKeys.approvalHistory(requestId),
       });
@@ -761,6 +752,8 @@ export const useRejectLeaveRequest = () => {
       // Same shape as approve: decrement pending count, remove from pending list.
       patchPendingApprovalRemoval(queryClient, approverId, requestId);
       queryClient.invalidateQueries({ queryKey: leaveKeys.request(requestId) });
+      // The employee, organization and approver lists still show it as pending.
+      queryClient.invalidateQueries({ predicate: isLeaveRequestListCache });
       queryClient.invalidateQueries({
         queryKey: leaveKeys.approvalHistory(requestId),
       });

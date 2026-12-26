@@ -163,8 +163,8 @@ const writes: Write[] = [
   ['useCreateCustomer', m.useCreateCustomer, customers, 'create', dto, [dto], CUSTOMERS],
   ['useUpdateCustomer', m.useUpdateCustomer, customers, 'update', { id: '1', dto }, ['1', dto], CUSTOMERS],
   ['useDeactivateCustomer', m.useDeactivateCustomer, customers, 'deactivate', '1', ['1'], CUSTOMERS],
-  ['useIssueInvoice', m.useIssueInvoice, invoices, 'issue', '1', ['1'], ['report'], { id: '9' }],
-  ['useCancelInvoice', m.useCancelInvoice, invoices, 'cancel', { id: '1', reason: 'dup' }, ['1', 'dup'], ['report'], { id: '9' }],
+  ['useIssueInvoice', m.useIssueInvoice, invoices, 'issue', '1', ['1'], ['invoices', 'report'], { id: '9' }],
+  ['useCancelInvoice', m.useCancelInvoice, invoices, 'cancel', { id: '1', reason: 'dup' }, ['1', 'dup'], ['invoices', 'report'], { id: '9' }],
   [
     'useRecordPayment',
     m.useRecordPayment,
@@ -172,7 +172,7 @@ const writes: Write[] = [
     'record',
     { dto, idempotencyKey: 'once' },
     [dto, 'once'],
-    ['invoice', 'report'],
+    ['invoice', 'invoices', 'report'],
     { id: '9', allocations: [{ invoiceId: '1' }, { invoiceId: null }] },
   ],
   ['useSubmitConstructionInvoice', m.useSubmitConstructionInvoice, construction, 'submit', '1', ['1'], CONSTRUCTION],
@@ -278,10 +278,7 @@ describe('finance mutations', () => {
     expect(client.getQueryData<unknown>(k.invoice('9'))).toEqual({ id: '9' });
   });
 
-  // Known bug: no invoice write invalidates the invoice lists, so a list on
-  // screen or in cache keeps the old rows and statuses. `test.failing` turns
-  // red once the hooks are fixed; make these ordinary tests then.
-  test.failing.each([
+  test.each([
     ['useCreateDraftInvoice', m.useCreateDraftInvoice, invoices, 'createDraft', dto],
     ['useIssueInvoice', m.useIssueInvoice, invoices, 'issue', '1'],
     ['useCancelInvoice', m.useCancelInvoice, invoices, 'cancel', { id: '1', reason: 'dup' }],
