@@ -93,7 +93,7 @@ export function parseCurrentUserAccess(json: unknown): CurrentUserAccess {
  * @param access - The caller's access, or `undefined` while it loads.
  * @param area - An area id from the access catalog, e.g. `'assets'`.
  * @param action - `'read'`, `'create'`, `'edit'`, `'approve'`, `'delete'` or a named action.
- * @param scope - Optional scope the grant must cover.
+ * @param scope - Optional scope the grant must cover; a grant at `ALL` covers it.
  */
 export function holdsPermission(
   access: CurrentUserAccess | undefined,
@@ -102,8 +102,13 @@ export function holdsPermission(
   scope?: AccessScope
 ): boolean {
   const scopes = access?.grants[`${area}:${action}`];
+  return covers(scopes, scope);
+}
+
+/** A grant at `ALL` covers every record, so it covers any narrower scope. */
+function covers(scopes: AccessScope[] | undefined, scope: AccessScope | undefined): boolean {
   if (!scopes || scopes.length === 0) return false;
-  return scope === undefined || scopes.includes(scope);
+  return scope === undefined || scopes.includes('ALL') || scopes.includes(scope);
 }
 
 /**
@@ -114,7 +119,7 @@ export function holdsPermission(
  * @param projectId - The project the record belongs to.
  * @param area - An area id from the access catalog, e.g. `'assets'`.
  * @param action - `'read'`, `'create'`, `'edit'`, `'approve'`, `'delete'` or a named action.
- * @param scope - Optional scope the grant must cover.
+ * @param scope - Optional scope the grant must cover; a grant at `ALL` covers it.
  */
 export function holdsPermissionOnProject(
   access: CurrentUserAccess | undefined,
@@ -125,6 +130,5 @@ export function holdsPermissionOnProject(
 ): boolean {
   if (holdsPermission(access, area, action, scope)) return true;
   const scopes = access?.projectGrants[projectId]?.[`${area}:${action}`];
-  if (!scopes || scopes.length === 0) return false;
-  return scope === undefined || scopes.includes(scope);
+  return covers(scopes, scope);
 }
