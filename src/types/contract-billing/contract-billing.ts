@@ -27,6 +27,7 @@ import {
   nullableNumber,
   nullableString,
 } from '../../lib/validation/backend-schema';
+import { readPageMeta } from '../../lib/utils/page';
 
 /** How a contract is billed. The first bill on a contract fixes it. */
 export enum BillingModel {
@@ -627,6 +628,8 @@ export interface BillingPage<T> {
   size: number;
   totalElements: number;
   totalPages: number;
+  /** Whether a page follows this one, from `totalPages`. Optional so a page built by hand still fits. */
+  hasMore?: boolean;
 }
 
 // ---------------------------------------------------------------- requests
@@ -1555,11 +1558,6 @@ const PageSchema = z.object({
 export function parseBillingPage<T>(json: unknown, parseRow: (raw: unknown) => T): BillingPage<T> {
   const raw = PageSchema.parse(json);
   const content = (raw.content ?? []).map(parseRow);
-  return {
-    content,
-    page: raw.page ?? raw.number ?? 0,
-    size: raw.size ?? content.length,
-    totalElements: raw.totalElements ?? content.length,
-    totalPages: raw.totalPages ?? (content.length > 0 ? 1 : 0),
-  };
+  const { number, ...meta } = readPageMeta(raw, content.length);
+  return { content, page: number, ...meta };
 }

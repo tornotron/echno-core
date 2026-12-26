@@ -21,6 +21,7 @@ import {
   parseDocumentReversalEligibility,
   rejectDocumentReversalToJson,
 } from '../types/document-reversals';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -35,6 +36,11 @@ export interface PagedDocumentReversals {
   totalPages: number;
   /** Zero-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -71,24 +77,11 @@ function safeParsePage(data: Raw, pageSize: number): PagedDocumentReversals {
       totalElements: content.length,
       totalPages: content.length > 0 ? 1 : 0,
       number: 0,
+      hasMore: false,
       size: pageSize,
     };
   }
-  return {
-    content,
-    totalElements:
-      typeof data?.totalElements === 'number'
-        ? data.totalElements
-        : content.length,
-    totalPages:
-      typeof data?.totalPages === 'number'
-        ? data.totalPages
-        : content.length > 0
-          ? 1
-          : 0,
-    number: typeof data?.number === 'number' ? data.number : 0,
-    size: typeof data?.size === 'number' ? data.size : pageSize,
-  };
+  return { content, ...readPageMeta(data, content.length, { size: pageSize }) };
 }
 
 export const documentReversalsService = {

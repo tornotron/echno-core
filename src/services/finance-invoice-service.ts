@@ -29,6 +29,7 @@ import {
   CreateInvoiceRequest,
   createInvoiceToJson,
 } from '../types/finance';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -48,6 +49,11 @@ export interface PagedInvoice {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -127,6 +133,7 @@ function safeParseInvoicePage(
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size: params.pageSize ?? content.length,
     };
   }
@@ -140,15 +147,17 @@ function safeParseInvoicePage(
       totalElements: 0,
       totalPages: 0,
       number: params.pageNo ?? 0,
+      hasMore: false,
       size: params.pageSize ?? INVOICE_PAGE_SIZE,
     };
   }
+  const content = safeParseInvoices(data.content);
   return {
-    content: safeParseInvoices(data.content),
-    totalElements: data.totalElements ?? 0,
-    totalPages: data.totalPages ?? 0,
-    number: data.number ?? params.pageNo ?? 0,
-    size: data.size ?? params.pageSize ?? 10,
+    content,
+    ...readPageMeta(data, content.length, {
+      page: params.pageNo,
+      size: params.pageSize ?? 10,
+    }),
   };
 }
 

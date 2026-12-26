@@ -42,6 +42,7 @@ import {
   PresignedUpload,
   UploadRequest,
 } from '../types/attachment';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -208,6 +209,11 @@ export interface PagedInspections {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -224,6 +230,11 @@ export interface PagedInspectionSummaries {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -268,10 +279,10 @@ export const inspectionService = {
     const content = safeParseInspections(data);
     return {
       content,
-      totalElements: data?.totalElements ?? content.length,
-      totalPages: data?.totalPages ?? (content.length > 0 ? 1 : 0),
-      number: data?.page ?? data?.number ?? params.page ?? 0,
-      size: data?.size ?? params.size ?? content.length,
+      ...readPageMeta(data, content.length, {
+        page: params.page,
+        size: params.size,
+      }),
     };
   },
 
@@ -330,10 +341,10 @@ export const inspectionService = {
     }
     return {
       content,
-      totalElements: data?.totalElements ?? content.length,
-      totalPages: data?.totalPages ?? (content.length > 0 ? 1 : 0),
-      number: data?.page ?? data?.number ?? params.page ?? 0,
-      size: data?.size ?? params.size ?? content.length,
+      ...readPageMeta(data, content.length, {
+        page: params.page,
+        size: params.size,
+      }),
     };
   },
 

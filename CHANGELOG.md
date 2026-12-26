@@ -7,6 +7,22 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v14.1.0] - 2026-12-26
+
+- One page reader for every paged list (tornotron/echno-core#162, tornotron/echno-backend#918):
+  `readPageMeta` reads the paging fields of a page envelope and `parsePage` parses the rows as
+  well, with the types `PageMeta`, `PageOf` and `PageFallback`. The index is read from `page`,
+  then from the deprecated `number`, so the same code reads the backend's new shared envelope and
+  an older backend's Spring `Page`. `hasMore` comes from `totalPages`.
+- The paged reads of employees, issues, tasks, projects, indents, receipts, expenses, invoices,
+  attendance, materials and low-stock materials, material movement history, site transfer status
+  history, document reversals, observations, inspections, NCRs, inspection events, ingestion
+  packages, toolbox talks, contract billing and progress inspections now go through it. Each page
+  they return also carries `hasMore` (optional on the types, so a page built by hand still
+  compiles). A page that arrives without totals now reports the rows in hand as its total
+  instead of 0. No other field changes.
+  - `etc/public-api.md` and `etc/request-contract.md` updated.
+
 ## [v14.0.0] - 2026-12-26
 
 ### Breaking

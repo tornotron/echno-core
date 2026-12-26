@@ -28,6 +28,7 @@ import {
   MaterialStockSummary,
   parseMaterialStockSummary,
 } from '../types/materials';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -186,6 +187,11 @@ export interface PagedLowStockMaterials {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -212,6 +218,11 @@ export interface PagedMaterials {
   totalPages: number;
   /** 0-based page index. */
   number: number;
+  /**
+   * Whether a page follows this one, from `totalPages`. Set by every
+   * parser in this library; optional so a page built by hand still fits.
+   */
+  hasMore?: boolean;
   /** Page size. */
   size: number;
 }
@@ -306,13 +317,10 @@ function safeParseMaterialsPage(data: Raw): PagedMaterials {
     );
   }
   try {
-    return {
-      content: data.content.map((item: Raw) => parseMaterial(item)),
-      totalElements: data.totalElements,
-      totalPages: data.totalPages ?? 0,
-      number: data.number ?? 0,
-      size: data.size ?? data.content.length,
-    };
+    const content: Material[] = data.content.map((item: Raw) =>
+      parseMaterial(item)
+    );
+    return { content, ...readPageMeta(data, content.length) };
   } catch (error) {
     logger.error('Failed to parse materials page:', error);
     throw new ApiError('Failed to process materials data.', 422);
@@ -350,13 +358,10 @@ function safeParseLowStockPage(data: Raw): PagedLowStockMaterials {
     );
   }
   try {
-    return {
-      content: data.content.map((item: Raw) => parseLowStockMaterial(item)),
-      totalElements: data.totalElements,
-      totalPages: data.totalPages ?? 0,
-      number: data.number ?? 0,
-      size: data.size ?? data.content.length,
-    };
+    const content: LowStockMaterial[] = data.content.map((item: Raw) =>
+      parseLowStockMaterial(item)
+    );
+    return { content, ...readPageMeta(data, content.length) };
   } catch (error) {
     logger.error('Failed to parse low-stock materials:', error);
     throw new ApiError('Failed to process low-stock data.', 422);

@@ -25,6 +25,7 @@ import {
   IndentSummaryPage,
   parseIndentSummary,
 } from '../types/indents';
+import { readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -101,15 +102,14 @@ function safeParseIndentSummaryPage(data: Raw, size: number): IndentSummaryPage 
       totalElements: content.length,
       totalPages: 1,
       number: 0,
+      hasMore: false,
       size,
     };
   }
+  const content = safeParseIndentSummaries(data?.content ?? []);
   return {
-    content: safeParseIndentSummaries(data?.content ?? []),
-    totalElements: data?.totalElements ?? 0,
-    totalPages: data?.totalPages ?? 0,
-    number: data?.number ?? 0,
-    size: data?.size ?? size,
+    content,
+    ...readPageMeta(data, content.length, { size }),
   };
 }
 
