@@ -35,7 +35,7 @@ go unnoticed.
 - src/services/attendance-service.ts:443  POST /api/v1/attendance/web/clock-event  (the payload travels in the query string, not the body)
 - src/services/contract-billing-service.ts:447  POST /api/v1/contract-billing/web/bills/{}/documents/presign  (body is an array, which has no top-level field names)
 - src/services/contract-billing-service.ts:457  POST /api/v1/contract-billing/web/bills/{}/documents/register  (body is an array, which has no top-level field names)
-- src/services/finance-account-service.ts:216  POST /api/v1/finance/accounts/web/import  (body is a FormData assembled by the caller)
+- src/services/finance-account-service.ts:223  POST /api/v1/finance/accounts/web/import  (body is a FormData assembled by the caller)
 - src/services/inspection-service.ts:418  POST /api/v1/inspections/web/{}/photos/presign  (body is an array, which has no top-level field names)
 - src/services/observation-service.ts:357  POST /api/v1/inspections/web/observations/{}/evidence/presign  (body is an array, which has no top-level field names)
 - src/services/observation-service.ts:380  POST /api/v1/inspections/web/observations/{}/evidence/register  (body is an array, which has no top-level field names)

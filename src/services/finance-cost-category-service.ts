@@ -17,6 +17,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   CostCategory,
@@ -72,7 +73,9 @@ export const financeCostCategoryService = {
   /**
    * Lists cost categories.
    *
-   * `GET /finance/cost-categories/web[?activeOnly]`
+   * `GET /finance/cost-categories/web[?activeOnly]`, every page
+   * (echno-backend#918; a bare array from an older backend reads as the whole
+   * list).
    *
    * @param activeOnly - When true, restrict to active categories.
    * @returns The {@link CostCategory} records.
@@ -80,7 +83,9 @@ export const financeCostCategoryService = {
    */
   async list(activeOnly?: boolean): Promise<CostCategory[]> {
     const params = activeOnly === undefined ? undefined : { activeOnly };
-    const data = await api.get<ApiResponse[]>(BASE, params);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...params, pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseCostCategories(data);
   },
 

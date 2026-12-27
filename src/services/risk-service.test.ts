@@ -26,7 +26,7 @@ describe('riskService paths', () => {
   test('list reads the web twin of the project register', async () => {
     spyOn(api, 'get').mockResolvedValue([{ id: ID, riskNumber: 1 }]);
     const risks = await riskService.list(42);
-    expect(api.get).toHaveBeenCalledWith('/project/42/risks/web');
+    expect(api.get).toHaveBeenCalledWith('/project/42/risks/web', { pageNo: 0, pageSize: 500 });
     expect(risks[0].riskId).toBe('R-001');
   });
 

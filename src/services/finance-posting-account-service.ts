@@ -15,6 +15,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   PostingRole,
@@ -63,13 +64,15 @@ export const financePostingAccountService = {
   /**
    * Lists the posting-account mappings for every role.
    *
-   * `GET /finance/posting-accounts/web`
+   * `GET /finance/posting-accounts/web`, every page (echno-backend#918).
    *
    * @returns The {@link PostingAccountMapping} records (one per resolved role).
    * @throws {ApiError} On non-2xx responses or if a record fails to parse.
    */
   async list(): Promise<PostingAccountMapping[]> {
-    const data = await api.get<ApiResponse[]>(BASE);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseMappings(data);
   },
 

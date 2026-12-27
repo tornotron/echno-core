@@ -355,30 +355,34 @@ export const issueService = {
   /**
    * Fetches every issue belonging to a given project.
    *
-   * `GET /issues/web/project/{projectId}` → `IssueDto[]` (full).
+   * `GET /issues/web/project/{projectId}` → page of `IssueDto` (full), every
+   * page followed (echno-backend#918).
    *
    * @param projectId - Surrogate ID of the project.
    * @returns A resolved array of {@link Issue} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getByProjectId(projectId: number): Promise<Issue[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/issues/web/project/${projectId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/issues/web/project/${projectId}`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseIssues(data);
   },
 
   /**
    * Fetches every issue belonging to a given task.
    *
-   * `GET /issues/web/task-id/{taskId}` → `IssueDto[]` (full).
+   * `GET /issues/web/task-id/{taskId}` → page of `IssueDto` (full), every page
+   * followed (echno-backend#918).
    *
    * @param taskId - Surrogate ID of the parent task.
    * @returns A resolved array of {@link Issue} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getByTaskId(taskId: number): Promise<Issue[]> {
-    const data = await api.get<ApiResponse[]>(`/issues/web/task-id/${taskId}`);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/issues/web/task-id/${taskId}`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseIssues(data);
   },
 

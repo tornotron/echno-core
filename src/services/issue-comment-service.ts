@@ -14,6 +14,7 @@
  * should be editable is echno-backend#676.
  */
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import { IssueComment, parseIssueComment } from '../types/issue/issue-comment';
 import {
@@ -92,13 +93,16 @@ export const issueCommentService = {
   /**
    * Fetches every issue comment.
    *
-   * `GET /issues/comments/web` → `IssueCommentDto[]` (full).
+   * `GET /issues/comments/web` → page of `IssueCommentDto` (full), every page
+   * followed (echno-backend#918). It used to return only the first ten.
    *
    * @returns A resolved array of {@link IssueComment} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getAll(): Promise<IssueComment[]> {
-    const data = await api.get<ApiResponse[]>('/issues/comments/web');
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>('/issues/comments/web', { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseIssueComments(data);
   },
 
@@ -137,16 +141,17 @@ export const issueCommentService = {
   /**
    * Fetches every comment for a given issue.
    *
-   * `GET /issues/comments/web/issue-id/{issueId}` → `IssueCommentDto[]` (full).
+   * `GET /issues/comments/web/issue-id/{issueId}` → page of `IssueCommentDto`
+   * (full), every page followed (echno-backend#918).
    *
    * @param issueId - Surrogate ID of the parent issue.
    * @returns A resolved array of {@link IssueComment} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getByIssueId(issueId: number): Promise<IssueComment[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/issues/comments/web/issue-id/${issueId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/issues/comments/web/issue-id/${issueId}`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseIssueComments(data);
   },
 

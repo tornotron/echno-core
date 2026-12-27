@@ -40,10 +40,10 @@ describe('spatial service calls the routes the backend publishes', () => {
     spies.push(get);
     await spatialService.getTree(12);
     expect(get.mock.calls[0]?.[0]).toBe('/project/12/spatial');
-    expect(get.mock.calls[0]?.[1]).toEqual({});
+    expect(get.mock.calls[0]?.[1]).toEqual({ pageNo: 0, pageSize: 500 });
 
     await spatialService.getTree(12, true);
-    expect(get.mock.calls[1]?.[1]).toEqual({ includeArchived: true });
+    expect(get.mock.calls[1]?.[1]).toEqual({ includeArchived: true, pageNo: 0, pageSize: 500 });
 
     get.mockResolvedValue(node as Raw);
     await spatialService.getNode(12, NODE);

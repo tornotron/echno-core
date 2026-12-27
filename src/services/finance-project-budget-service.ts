@@ -18,6 +18,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   BudgetAllocation,
@@ -72,14 +73,17 @@ export const financeProjectBudgetService = {
   /**
    * Lists the budget allocations for a project.
    *
-   * `GET /finance/projects/{projectId}/budget/web`
+   * `GET /finance/projects/{projectId}/budget/web`, every page
+   * (echno-backend#918).
    *
    * @param projectId - Numeric id of the project.
    * @returns The {@link BudgetAllocation} records (one per allocated category).
    * @throws {ApiError} On non-2xx responses or if a record fails to parse.
    */
   async getBudget(projectId: number): Promise<BudgetAllocation[]> {
-    const data = await api.get<ApiResponse[]>(budgetBase(projectId));
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(budgetBase(projectId), { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseAllocations(data);
   },
 

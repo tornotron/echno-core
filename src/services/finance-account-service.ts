@@ -22,6 +22,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   Account,
@@ -86,7 +87,8 @@ export const financeAccountService = {
   /**
    * Lists ledger accounts.
    *
-   * `GET /finance/accounts/web[?activeOnly]`
+   * `GET /finance/accounts/web[?activeOnly]`, every page (echno-backend#918;
+   * a bare array from an older backend reads as the whole list).
    *
    * @param activeOnly - When true, restrict to active accounts.
    * @returns The {@link Account} records.
@@ -95,20 +97,25 @@ export const financeAccountService = {
   async list(activeOnly?: boolean): Promise<Account[]> {
     const params =
       activeOnly === undefined ? undefined : { activeOnly };
-    const data = await api.get<ApiResponse[]>(BASE, params);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...params, pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseAccounts(data);
   },
 
   /**
    * Fetches the full chart-of-accounts hierarchy.
    *
-   * `GET /finance/accounts/web/tree`
+   * `GET /finance/accounts/web/tree`, every page of root nodes
+   * (echno-backend#918).
    *
    * @returns The root {@link AccountTreeNode} records with nested children.
    * @throws {ApiError} On non-2xx responses or if a node fails to parse.
    */
   async getTree(): Promise<AccountTreeNode[]> {
-    const data = await api.get<ApiResponse[]>(`${BASE}/tree`);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`${BASE}/tree`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseAccountTree(data);
   },
 

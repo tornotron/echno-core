@@ -10,6 +10,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   CreateSpatialNodeRequest,
@@ -66,7 +67,9 @@ export const spatialService = {
   /**
    * Fetches the whole site structure of a project, nested.
    *
-   * `GET /project/{projectId}/spatial`
+   * `GET /project/{projectId}/spatial`, every page of top-level nodes
+   * (echno-backend#918; a bare array from an older backend reads as the whole
+   * tree).
    *
    * @param projectId - The project.
    * @param includeArchived - Also return archived nodes (default false).
@@ -77,7 +80,9 @@ export const spatialService = {
   ): Promise<SpatialTreeNode[]> {
     const query: Record<string, string | number | boolean> = {};
     if (includeArchived) query.includeArchived = true;
-    const data = await api.get<ApiResponse>(base(projectId), query);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(base(projectId), { ...query, pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseTree(data);
   },
 
