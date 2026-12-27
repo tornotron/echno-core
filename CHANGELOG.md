@@ -7,6 +7,17 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.7.0] - 2026-12-27
+
+- The inspection, leave calendar and billing lists read the shared page envelope (echno-backend#918),
+  and follow every page so a caller still gets the whole list. A bare array from an older backend
+  still reads as the whole list:
+  - `tradeService.list` and `catalogue`, `elementTypeService.list` and `catalogue`.
+  - `observationService.getEvidence`.
+  - `leaveService.getOrganizationCalendar`, `getDepartmentCalendar`, `getEmployeeCalendar` and
+    `getTeamCalendar`.
+  - `billingService.listPublicPlans`, `getSubscriptionHistory` and `listBillingEvents`.
+
 ## [v15.6.0] - 2026-12-27
 
 - The contract billing and stock ledger lists read the shared page envelope (echno-backend#918),

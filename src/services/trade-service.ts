@@ -15,6 +15,7 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
+import { readAllPages } from '../lib/utils/page';
 import {
   CreateElementTypeRequest,
   CreateTradeRequest,
@@ -37,6 +38,20 @@ type ApiResponse = any;
 
 const TRADES = '/inspections/web/trades';
 const ELEMENT_TYPES = '/inspections/web/element-types';
+
+/**
+ * Reads every page of a trade or element type list. The lists answer with the
+ * shared page envelope since echno-backend#918; a bare array from an older
+ * backend reads as the whole list.
+ */
+function readWhole(
+  path: string,
+  query: Record<string, string | number | boolean> = {}
+): Promise<unknown> {
+  return readAllPages((page, size) =>
+    api.get<ApiResponse>(path, { ...query, pageNo: page, pageSize: size })
+  );
+}
 
 function failed(what: string, error: unknown): ApiError {
   logger.error(`Failed to parse ${what}:`, error);
@@ -84,7 +99,7 @@ export const tradeService = {
    * `GET /inspections/web/trades?includeInactive=` → `OrgTradeDto[]`.
    */
   async list(includeInactive = false): Promise<OrgTrade[]> {
-    const data = await api.get<ApiResponse>(TRADES, listQuery(includeInactive));
+    const data = await readWhole(TRADES, listQuery(includeInactive));
     return parseList(data, 'trade', parseOrgTrade);
   },
 
@@ -94,7 +109,7 @@ export const tradeService = {
    * `GET /inspections/web/trades/catalogue` → `TradeCatalogueDto[]`.
    */
   async catalogue(): Promise<TradeCatalogueEntry[]> {
-    const data = await api.get<ApiResponse>(`${TRADES}/catalogue`);
+    const data = await readWhole(`${TRADES}/catalogue`);
     return parseList(data, 'trade catalogue', parseTradeCatalogueEntry);
   },
 
@@ -130,10 +145,7 @@ export const elementTypeService = {
    * `GET /inspections/web/element-types?includeInactive=` → `OrgElementTypeDto[]`.
    */
   async list(includeInactive = false): Promise<OrgElementType[]> {
-    const data = await api.get<ApiResponse>(
-      ELEMENT_TYPES,
-      listQuery(includeInactive)
-    );
+    const data = await readWhole(ELEMENT_TYPES, listQuery(includeInactive));
     return parseList(data, 'element type', parseOrgElementType);
   },
 
@@ -143,7 +155,7 @@ export const elementTypeService = {
    * `GET /inspections/web/element-types/catalogue` → `ElementTypeCatalogueDto[]`.
    */
   async catalogue(): Promise<ElementTypeCatalogueEntry[]> {
-    const data = await api.get<ApiResponse>(`${ELEMENT_TYPES}/catalogue`);
+    const data = await readWhole(`${ELEMENT_TYPES}/catalogue`);
     return parseList(
       data,
       'element type catalogue',

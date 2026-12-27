@@ -19,7 +19,7 @@ describe('billingService plan catalog', () => {
       { id: 3, code: 'PRO', ...PRICES },
     ]);
     const plans = await billingService.listPublicPlans();
-    expect(api.get).toHaveBeenCalledWith('/billing/plans/web/public');
+    expect(api.get).toHaveBeenCalledWith('/billing/plans/web/public', { pageNo: 0, pageSize: 500 });
     expect(plans.map((p) => p.code)).toEqual(['FREE', 'PRO']);
   });
 
@@ -134,7 +134,7 @@ describe('billingService checkout', () => {
   test('billing events list parses', async () => {
     spyOn(api, 'get').mockResolvedValue([{ id: 1, eventType: 'subscription.charged', amountPaise: 100 }]);
     const events = await billingService.listBillingEvents();
-    expect(api.get).toHaveBeenCalledWith('/billing/events/web');
+    expect(api.get).toHaveBeenCalledWith('/billing/events/web', { pageNo: 0, pageSize: 500 });
     expect(events[0].amountPaise).toBe(100);
   });
 });
