@@ -140,7 +140,7 @@ describe('project billing and payment paths', () => {
     expect(get).toHaveBeenLastCalledWith('/contract-billing/web/projects/7');
     get.mockResolvedValue([] as never);
     await contractBillingService.listActivity({ projectId: 7, limit: 8 });
-    expect(get).toHaveBeenCalledWith('/contract-billing/web/activity', { projectId: 7, limit: 8 });
+    expect(get).toHaveBeenCalledWith('/contract-billing/web/activity', { projectId: 7, limit: 8, pageNo: 0, pageSize: 500 });
   });
 
   test('a bill drafted from inspections says so, and an ordinary bill does not', async () => {

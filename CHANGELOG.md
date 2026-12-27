@@ -7,6 +7,18 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.6.0] - 2026-12-27
+
+- The contract billing and stock ledger lists read the shared page envelope (echno-backend#918),
+  and follow every page so a caller still gets the whole list. A bare array from an older backend
+  still reads as the whole list:
+  - `contractBillingService.listBoqItems`, `listDeductionRules`, `listRequirements`, `getEvents`,
+    `getDocuments` and `listActivity`.
+  - `inventoryTransactionsService.getByMaterial`, `getByType`, `getByDateRange`,
+    `getByStorageLocation` and `getByStorageLocationAndMaterial`.
+- `inventoryTransactionsService.getAllPaginated` returns the rows of the page it asked for. It read
+  the envelope as an array and returned nothing.
+
 ## [v15.5.0] - 2026-12-27
 
 - More figures counted on the server (echno-backend#1130):
