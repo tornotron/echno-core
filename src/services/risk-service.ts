@@ -18,6 +18,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import { Risk, RiskRequest, parseRisk, riskRequestToJson } from '../types/risk/risk';
 
@@ -42,9 +43,15 @@ function parseMany(data: unknown): Risk[] {
 }
 
 export const riskService = {
-  /** The project's whole register, in R-number order. */
+  /**
+   * The project's whole register, in R-number order. Every page is followed
+   * (echno-backend#918); a bare array from an older backend reads as the whole
+   * register.
+   */
   async list(projectId: number): Promise<Risk[]> {
-    const data = await api.get<ApiResponse>(`/project/${projectId}/risks/web`);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/project/${projectId}/risks/web`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return parseMany(data);
   },
 

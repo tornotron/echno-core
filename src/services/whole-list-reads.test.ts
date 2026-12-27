@@ -352,3 +352,88 @@ describe('the inspection, leave calendar and billing lists moved onto the envelo
     expect(get.mock.calls).toHaveLength(1);
   });
 });
+
+describe('the project, finance and issue lists moved onto the envelope', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  const uuid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const byUuid = (row: { id: unknown }) => row.id;
+  const byId = (row: { id: unknown }) => row.id;
+  const uuids = [uuid(1), uuid(2)];
+  const issueRow = (n: number) => ({ id: n, type: 'quality', status: 'open' });
+
+  type Case = readonly [
+    label: string,
+    load: () => Promise<unknown[]>,
+    url: string,
+    query: Record<string, unknown>,
+    row: (n: number) => unknown,
+    key: (row: never) => unknown,
+    keys: unknown[],
+  ];
+
+  const cases = async (): Promise<Case[]> => {
+    const { financeAccountService } = await import('./finance-account-service');
+    const { financeBankAccountService } = await import('./finance-bank-account-service');
+    const { financeCostCategoryService } = await import('./finance-cost-category-service');
+    const { financePostingAccountService } = await import('./finance-posting-account-service');
+    const { financeProjectBudgetService } = await import('./finance-project-budget-service');
+    const { spatialService } = await import('./spatial-service');
+    const { riskService } = await import('./risk-service');
+    const { projectService } = await import('./project-service');
+    const { issueService } = await import('./issue-service');
+    const { issueCommentService } = await import('./issue-comment-service');
+    const idRow = (n: number) => ({ id: uuid(n) });
+    return [
+      ['ledger accounts', () => financeAccountService.list(), '/finance/accounts/web', {}, idRow, byUuid, uuids],
+      ['ledger accounts, inactive too', () => financeAccountService.list(false), '/finance/accounts/web', { activeOnly: false }, idRow, byUuid, uuids],
+      ['account tree roots', () => financeAccountService.getTree(), '/finance/accounts/web/tree', {}, idRow, byUuid, uuids],
+      ['company bank accounts', () => financeBankAccountService.list(true), '/finance/company-bank-accounts/web', { activeOnly: true }, idRow, byUuid, uuids],
+      ['cost categories', () => financeCostCategoryService.list(), '/finance/cost-categories/web', {}, idRow, byUuid, uuids],
+      ['posting accounts', () => financePostingAccountService.list(), '/finance/posting-accounts/web', {}, (n) => ({ accountId: uuid(n) }), (row: { accountId: string }) => row.accountId, uuids],
+      ['project budget', () => financeProjectBudgetService.getBudget(7), '/finance/projects/7/budget/web', {}, (n) => ({ id: uuid(n), projectId: 7, costCategoryId: uuid(n), allocatedAmount: 0 }), byUuid, uuids],
+      ['site structure roots', () => spatialService.getTree(7), '/project/7/spatial', {}, idRow, byUuid, uuids],
+      ['archived site structure too', () => spatialService.getTree(7, true), '/project/7/spatial', { includeArchived: true }, idRow, byUuid, uuids],
+      ['risk register', () => riskService.list(7), '/project/7/risks/web', {}, (n) => ({ id: n }), byId, ['1', '2']],
+      ['an employee\'s projects', () => projectService.getProjectsByEmployee(4), '/project/web/employees/4', {}, (n) => ({ id: n }), byId, [1, 2]],
+      ['a project\'s employees', () => projectService.getEmployeesByProject(7), '/project/web/7/employees', {}, (n) => ({ id: n, organizationId: 1 }), byId, [1, 2]],
+      ['a project\'s issues', () => issueService.getByProjectId(7), '/issues/web/project/7', {}, issueRow, byId, [1, 2]],
+      ['a task\'s issues', () => issueService.getByTaskId(9), '/issues/web/task-id/9', {}, issueRow, byId, [1, 2]],
+      ['issue comments', () => issueCommentService.getAll(), '/issues/comments/web', {}, (n) => ({ id: n }), byId, [1, 2]],
+      ['an issue\'s comments', () => issueCommentService.getByIssueId(3), '/issues/comments/web/issue-id/3', {}, (n) => ({ id: n }), byId, [1, 2]],
+    ];
+  };
+
+  test('each read follows every page and returns the rows in page order', async () => {
+    for (const [label, load, url, query, row, key, keys] of await cases()) {
+      get = spyOn(api, 'get').mockImplementation((async (
+        _url: string,
+        q: { pageNo: number }
+      ) => envelope(q.pageNo, 2, [row(q.pageNo + 1)])) as never);
+
+      const rows = await load();
+
+      expect({ label, keys: rows.map((r) => key(r as never)) }).toEqual({ label, keys });
+      expect({ label, calls: get.mock.calls }).toEqual({
+        label,
+        calls: [
+          [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+          [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+        ],
+      });
+      get.mockRestore();
+      get = undefined;
+    }
+  });
+
+  test('a bare array from an older backend is still the whole list', async () => {
+    const { issueService } = await import('./issue-service');
+    get = spyOn(api, 'get').mockResolvedValue([issueRow(1), issueRow(2)] as never);
+
+    const rows = await issueService.getByProjectId(7);
+
+    expect(rows.map((row) => row.id)).toEqual([1, 2]);
+    expect(get.mock.calls).toHaveLength(1);
+  });
+});

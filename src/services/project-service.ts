@@ -414,32 +414,34 @@ export const projectService = {
   /**
    * Fetches every project the given employee is a member of.
    *
-   * `GET /project/web/employees/{employeeId}` → `ProjectDto[]` (full).
+   * `GET /project/web/employees/{employeeId}` → page of `ProjectDto` (full),
+   * every page followed (echno-backend#918).
    *
    * @param employeeId - Surrogate ID of the employee.
    * @returns A resolved array of {@link Project} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getProjectsByEmployee(employeeId: number): Promise<Project[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/project/web/employees/${employeeId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/project/web/employees/${employeeId}`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseProjects(data);
   },
 
   /**
    * Fetches every employee assigned as a member of the given project.
    *
-   * `GET /project/web/{projectId}/employees` → `EmployeeDto[]`.
+   * `GET /project/web/{projectId}/employees` → page of `EmployeeDto`, every
+   * page followed (echno-backend#918).
    *
    * @param projectId - Surrogate ID of the project.
    * @returns A resolved array of {@link Employee} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async getEmployeesByProject(projectId: number): Promise<Employee[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/project/web/${projectId}/employees`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(`/project/web/${projectId}/employees`, { pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseEmployees(data);
   },
 };

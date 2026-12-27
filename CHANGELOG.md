@@ -7,6 +7,19 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.9.0] - 2026-12-27
+
+- The project, finance and issue lists read the shared page envelope (echno-backend#918), and
+  follow every page so a caller still gets the whole list. A bare array from an older backend
+  still reads as the whole list:
+  - `financeAccountService.list` and `getTree`, `financeBankAccountService.list`,
+    `financeCostCategoryService.list`, `financePostingAccountService.list` and
+    `financeProjectBudgetService.getBudget`.
+  - `spatialService.getTree` and `riskService.list`.
+  - `projectService.getProjectsByEmployee` and `getEmployeesByProject`.
+  - `issueService.getByProjectId` and `getByTaskId`, `issueCommentService.getAll` and
+    `getByIssueId`. `issueCommentService.getAll` used to return only the first ten comments.
+
 ## [v15.8.0] - 2026-12-27
 
 - `leaveService.checkConflicts` reads the date array the backend returns

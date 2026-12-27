@@ -16,6 +16,7 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { readAllPages } from '../lib/utils/page';
 import { logger } from '../lib/logger';
 import {
   CompanyBankAccount,
@@ -64,7 +65,9 @@ export const financeBankAccountService = {
   /**
    * Lists company bank accounts.
    *
-   * `GET /finance/company-bank-accounts/web[?activeOnly]`
+   * `GET /finance/company-bank-accounts/web[?activeOnly]`, every page
+   * (echno-backend#918; a bare array from an older backend reads as the whole
+   * list).
    *
    * @param activeOnly - When true, restrict to active accounts.
    * @returns The {@link CompanyBankAccount} records.
@@ -72,7 +75,9 @@ export const financeBankAccountService = {
    */
   async list(activeOnly?: boolean): Promise<CompanyBankAccount[]> {
     const params = activeOnly === undefined ? undefined : { activeOnly };
-    const data = await api.get<ApiResponse[]>(BASE, params);
+    const data = (await readAllPages((page, size) =>
+      api.get<ApiResponse>(BASE, { ...params, pageNo: page, pageSize: size })
+    )) as ApiResponse[];
     return safeParseBankAccounts(data);
   },
 
