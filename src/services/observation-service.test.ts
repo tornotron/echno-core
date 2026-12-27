@@ -106,7 +106,10 @@ describe('observationService', () => {
     ]);
     const get = spyOn(api, 'get').mockResolvedValue([]);
     expect(await observationService.getEvidence(OBS)).toEqual([]);
-    expect(get).toHaveBeenCalledWith(`/inspections/web/observations/${OBS}/evidence`);
+    expect(get).toHaveBeenCalledWith(`/inspections/web/observations/${OBS}/evidence`, {
+      pageNo: 0,
+      pageSize: 500,
+    });
   });
 
   test('offers no intake: machine producers use a service account, not the console', () => {

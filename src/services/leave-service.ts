@@ -15,6 +15,7 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
+import { readAllPages } from '../lib/utils/page';
 import { parseLocalDate } from '../lib/utils/date-helpers';
 import {
   LeavePolicy,
@@ -182,6 +183,21 @@ function safeParseLeaveApprovals(data: ApiResponse[]): LeaveApproval[] {
       422
     );
   }
+}
+
+/**
+ * Reads every page of a leave calendar listing. The organization, department,
+ * employee and team calendars answer with the shared page envelope since
+ * echno-backend#918; a bare array from an older backend reads as the whole
+ * list.
+ */
+function readCalendar(
+  path: string,
+  query: Record<string, string | number>
+): Promise<unknown> {
+  return readAllPages((page, size) =>
+    api.get<ApiResponse>(path, { ...query, pageNo: page, pageSize: size })
+  );
 }
 
 /**
@@ -980,10 +996,11 @@ export const leaveService = {
     startDate: string,
     endDate: string
   ): Promise<LeaveCalendarEntry[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/leave-calendar/web/organization`,
-      { organizationId, startDate, endDate }
-    );
+    const data = await readCalendar(`/leave-calendar/web/organization`, {
+      organizationId,
+      startDate,
+      endDate,
+    });
     if (!Array.isArray(data)) return [];
     try {
       return data.map((item) => parseLeaveCalendarEntry(item));
@@ -1014,10 +1031,12 @@ export const leaveService = {
     startDate: string,
     endDate: string
   ): Promise<LeaveCalendarEntry[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/leave-calendar/web/department`,
-      { organizationId, department, startDate, endDate }
-    );
+    const data = await readCalendar(`/leave-calendar/web/department`, {
+      organizationId,
+      department,
+      startDate,
+      endDate,
+    });
     if (!Array.isArray(data)) return [];
     try {
       return data.map((item) => parseLeaveCalendarEntry(item));
@@ -1046,7 +1065,7 @@ export const leaveService = {
     startDate: string,
     endDate: string
   ): Promise<LeaveCalendarEntry[]> {
-    const data = await api.get<ApiResponse[]>(`/leave-calendar/web/employee`, {
+    const data = await readCalendar(`/leave-calendar/web/employee`, {
       employeeId,
       startDate,
       endDate,
@@ -1079,7 +1098,7 @@ export const leaveService = {
     startDate: string,
     endDate: string
   ): Promise<LeaveCalendarEntry[]> {
-    const data = await api.get<ApiResponse[]>(`/leave-calendar/web/team`, {
+    const data = await readCalendar(`/leave-calendar/web/team`, {
       managerId,
       startDate,
       endDate,

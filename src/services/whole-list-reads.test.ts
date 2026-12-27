@@ -272,3 +272,115 @@ describe('the lists the backend moved onto the envelope in echno-backend#918', (
     expect(get.mock.calls).toHaveLength(1);
   });
 });
+
+describe('the inspection, leave calendar and billing lists moved onto the envelope', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  const range = { startDate: '2026-12-01', endDate: '2026-12-31' };
+
+  test.each([
+    ['tradeService', 'list', [], '/inspections/web/trades', {}],
+    ['tradeService', 'list', [true], '/inspections/web/trades', { includeInactive: true }],
+    ['tradeService', 'catalogue', [], '/inspections/web/trades/catalogue', {}],
+    ['elementTypeService', 'list', [], '/inspections/web/element-types', {}],
+    ['elementTypeService', 'catalogue', [], '/inspections/web/element-types/catalogue', {}],
+  ] as const)('%s.%s follows every page', async (service, method, args, url, query) => {
+    const services = await import('./trade-service');
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) => envelope(q.pageNo, 2, [{}])) as never);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (services as any)[service][method](...args).catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test('an observation\'s evidence follows every page', async () => {
+    const { observationService } = await import('./observation-service');
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) => envelope(q.pageNo, 2, [{}])) as never);
+
+    await observationService.getEvidence('o-1').catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      ['/inspections/web/observations/o-1/evidence', { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      ['/inspections/web/observations/o-1/evidence', { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test.each([
+    [
+      'getOrganizationCalendar',
+      [3, range.startDate, range.endDate],
+      '/leave-calendar/web/organization',
+      { organizationId: 3, ...range },
+    ],
+    [
+      'getDepartmentCalendar',
+      [3, 'Civil', range.startDate, range.endDate],
+      '/leave-calendar/web/department',
+      { organizationId: 3, department: 'Civil', ...range },
+    ],
+    [
+      'getEmployeeCalendar',
+      [5, range.startDate, range.endDate],
+      '/leave-calendar/web/employee',
+      { employeeId: 5, ...range },
+    ],
+    [
+      'getTeamCalendar',
+      [5, range.startDate, range.endDate],
+      '/leave-calendar/web/team',
+      { managerId: 5, ...range },
+    ],
+  ] as const)('leave %s follows every page', async (method, args, url, query) => {
+    const { leaveService } = await import('./leave-service');
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) => envelope(q.pageNo, 2, [{}])) as never);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (leaveService as any)[method](...args).catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test.each([
+    ['listPublicPlans', '/billing/plans/web/public'],
+    ['getSubscriptionHistory', '/billing/subscriptions/web/history'],
+    ['listBillingEvents', '/billing/events/web'],
+  ] as const)('billing %s follows every page', async (method, url) => {
+    const { billingService } = await import('./billing-service');
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) => envelope(q.pageNo, 2, [{}])) as never);
+
+    await billingService[method]().catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test('a bare array from an older backend is still the whole calendar', async () => {
+    const { leaveService } = await import('./leave-service');
+    get = spyOn(api, 'get').mockResolvedValue([] as never);
+
+    expect(await leaveService.getTeamCalendar(5, range.startDate, range.endDate)).toEqual([]);
+    expect(get.mock.calls).toHaveLength(1);
+  });
+});

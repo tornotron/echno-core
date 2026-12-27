@@ -48,7 +48,7 @@ import {
   ReviewObservationRequest,
   reviewObservationToJson,
 } from '../types/inspection';
-import { readPageMeta } from '../lib/utils/page';
+import { readAllPages, readPageMeta } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -326,13 +326,17 @@ export const observationService = {
    * The attachments an observation cites as evidence, plus every image one
    * of its regions is drawn on, deduplicated.
    *
-   * `GET /inspections/web/observations/{id}/evidence` → `AttachmentDto[]`.
+   * `GET /inspections/web/observations/{id}/evidence` → page of `AttachmentDto`.
+   * Every page is followed (echno-backend#918); a bare array from an older
+   * backend reads as the whole list.
    *
    * @param id - UUID of the observation.
    * @returns The parsed attachments; `[]` for a non-array body.
    */
   async getEvidence(id: string): Promise<Attachment[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/${id}/evidence`);
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(`${BASE}/${id}/evidence`, { pageNo: page, pageSize: size })
+    );
     return safeParseAttachments(data);
   },
 

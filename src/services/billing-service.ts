@@ -17,6 +17,7 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
+import { readAllPages } from '../lib/utils/page';
 import {
   BillingEventSummary,
   BillingProviderInfo,
@@ -59,6 +60,18 @@ function parseList<T>(what: string, data: ApiResponse, parse: (item: unknown) =>
   return parseOrThrow(what, () => data.map((item) => parse(item)));
 }
 
+/**
+ * Reads every page of a billing list. The public plans, subscription history
+ * and billing events answer with the shared page envelope since
+ * echno-backend#918; a bare array from an older backend reads as the whole
+ * list.
+ */
+function readWhole(path: string): Promise<unknown> {
+  return readAllPages((page, size) =>
+    api.get<ApiResponse>(path, { pageNo: page, pageSize: size })
+  );
+}
+
 /** A 204 reaches the caller as a body-parse failure, never as an `ApiError`. */
 async function nullOnNoContent<T>(read: () => Promise<T>): Promise<T | null> {
   try {
@@ -75,7 +88,7 @@ export const billingService = {
 
   /** `GET /billing/plans/web/public`: the plans a buyer may pick from. */
   async listPublicPlans(): Promise<Plan[]> {
-    const data = await api.get<ApiResponse[]>('/billing/plans/web/public');
+    const data = await readWhole('/billing/plans/web/public');
     return parseList('plans', data, parsePlan);
   },
 
@@ -97,7 +110,7 @@ export const billingService = {
 
   /** `GET /billing/subscriptions/web/history`. */
   async getSubscriptionHistory(): Promise<Subscription[]> {
-    const data = await api.get<ApiResponse[]>('/billing/subscriptions/web/history');
+    const data = await readWhole('/billing/subscriptions/web/history');
     return parseList('subscription history', data, parseSubscription);
   },
 
@@ -188,7 +201,7 @@ export const billingService = {
 
   /** `GET /billing/events/web`: charges, invoices and failures, newest first. */
   async listBillingEvents(): Promise<BillingEventSummary[]> {
-    const data = await api.get<ApiResponse[]>('/billing/events/web');
+    const data = await readWhole('/billing/events/web');
     return parseList('billing events', data, parseBillingEventSummary);
   },
 };
