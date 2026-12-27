@@ -185,6 +185,11 @@ export interface ConflictCheckResponse {
   hasConflict: boolean;
   /** The days of the range already covered by other leave, `YYYY-MM-DD`, ascending. */
   conflictingDates: string[];
+  /**
+   * @deprecated Always empty: the endpoint reports dates only. Read
+   * {@link ConflictCheckResponse.conflictingDates}. Goes in the next major.
+   */
+  conflictingRequests: LeaveRequest[];
 }
 
 /**

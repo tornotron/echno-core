@@ -835,6 +835,7 @@ export const leaveService = {
     return {
       hasConflict: conflictingDates.length > 0,
       conflictingDates,
+      conflictingRequests: [],
     };
   },
 
