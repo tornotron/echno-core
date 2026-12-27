@@ -188,14 +188,24 @@ describe('leave requests', () => {
     expect(await leave.getUnreadCount(4)).toBe(3);
   });
 
-  test('conflicts are parsed, and none means none', async () => {
+  test('conflicting dates are read from the bare array, and none means none', async () => {
+    reply = [];
     expect(await leave.checkConflicts(4, range.startDate, range.endDate)).toEqual({
       hasConflict: false,
-      conflictingRequests: [],
+      conflictingDates: [],
     });
-    reply = { hasConflict: true, conflictingRequests: [request] };
-    const result = await leave.checkConflicts(4, range.startDate, range.endDate);
-    expect(result.conflictingRequests[0]!.id).toBe(5);
+    reply = ['2026-12-02', '2026-12-03'];
+    expect(await leave.checkConflicts(4, range.startDate, range.endDate)).toEqual({
+      hasConflict: true,
+      conflictingDates: ['2026-12-02', '2026-12-03'],
+    });
+  });
+
+  test('a conflict reply that is not a date array is refused, not read as clear', async () => {
+    reply = { hasConflict: false };
+    await expect(
+      leave.checkConflicts(4, range.startDate, range.endDate)
+    ).rejects.toMatchObject({ status: 422 });
   });
 
   test('day calculation omits unset options and fills the gaps in the reply', async () => {

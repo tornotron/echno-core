@@ -13,6 +13,8 @@
  * methods also throw {@link ApiError} on non-2xx HTTP responses.
  */
 
+import { z } from 'zod';
+
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
 import { readAllPages } from '../lib/utils/page';
@@ -90,6 +92,24 @@ function safeParseLeavePolicies(data: ApiResponse[]): LeavePolicy[] {
       422
     );
   }
+}
+
+const conflictingDatesSchema = z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
+
+/**
+ * Safely parse the conflict-check date array. An unreadable reply must not read
+ * as "no conflict".
+ */
+function safeParseConflictingDates(data: ApiResponse): string[] {
+  const parsed = conflictingDatesSchema.safeParse(data);
+  if (!parsed.success) {
+    logger.error('Failed to parse leave conflict data:', parsed.error);
+    throw new ApiError(
+      'Failed to process leave conflict data. Please try again.',
+      422
+    );
+  }
+  return parsed.data;
 }
 
 /**
@@ -797,9 +817,9 @@ export const leaveService = {
    * @param employeeId - Surrogate id of the employee.
    * @param startDate - Proposed inclusive start (ISO date string).
    * @param endDate - Proposed inclusive end (ISO date string).
-   * @returns A {@link ConflictCheckResponse} with any conflicting requests
-   *   parsed into {@link LeaveRequest} objects.
-   * @throws {ApiError} On non-2xx responses or if a conflict fails to parse.
+   * @returns A {@link ConflictCheckResponse} listing the dates of the range that
+   *   other leave already covers. The backend answers with a bare date array.
+   * @throws {ApiError} On non-2xx responses or if the reply is not a date array.
    */
   async checkConflicts(
     employeeId: number,
@@ -811,11 +831,10 @@ export const leaveService = {
       startDate,
       endDate,
     });
+    const conflictingDates = safeParseConflictingDates(data);
     return {
-      hasConflict: data.hasConflict ?? false,
-      conflictingRequests: data.conflictingRequests
-        ? safeParseLeaveRequests(data.conflictingRequests)
-        : [],
+      hasConflict: conflictingDates.length > 0,
+      conflictingDates,
     };
   },
 
