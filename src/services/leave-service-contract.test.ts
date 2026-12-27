@@ -193,11 +193,13 @@ describe('leave requests', () => {
     expect(await leave.checkConflicts(4, range.startDate, range.endDate)).toEqual({
       hasConflict: false,
       conflictingDates: [],
+      conflictingRequests: [],
     });
     reply = ['2026-12-02', '2026-12-03'];
     expect(await leave.checkConflicts(4, range.startDate, range.endDate)).toEqual({
       hasConflict: true,
       conflictingDates: ['2026-12-02', '2026-12-03'],
+      conflictingRequests: [],
     });
   });
 

@@ -11,8 +11,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 - `leaveService.checkConflicts` reads the date array the backend returns
   (tornotron/echno-web#657). It read an object the endpoint never sent, so it always reported no
-  conflict. `ConflictCheckResponse` now carries `conflictingDates` (`YYYY-MM-DD` strings) in place
-  of `conflictingRequests`.
+  conflict. `ConflictCheckResponse` gains `conflictingDates` (`YYYY-MM-DD` strings).
+  `conflictingRequests` is deprecated and always empty.
 
 ## [v15.7.0] - 2026-12-27
 
