@@ -278,109 +278,77 @@ describe('the inspection, leave calendar and billing lists moved onto the envelo
   afterEach(() => get?.mockRestore());
 
   const range = { startDate: '2026-12-01', endDate: '2026-12-31' };
+  const uuid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const orgRow = (n: number) => ({ id: uuid(n), code: `code-${n}`, name: `Row ${n}` });
+  const catalogueRow = (n: number) => ({ code: `code-${n}`, name: `Row ${n}` });
+  const calendarRow = (n: number) => ({ id: n, leaveRequestId: 1, employeeId: 1 });
+  const prices = { monthlyPrice: 0, annualPrice: 0 };
 
-  test.each([
-    ['tradeService', 'list', [], '/inspections/web/trades', {}],
-    ['tradeService', 'list', [true], '/inspections/web/trades', { includeInactive: true }],
-    ['tradeService', 'catalogue', [], '/inspections/web/trades/catalogue', {}],
-    ['elementTypeService', 'list', [], '/inspections/web/element-types', {}],
-    ['elementTypeService', 'catalogue', [], '/inspections/web/element-types/catalogue', {}],
-  ] as const)('%s.%s follows every page', async (service, method, args, url, query) => {
-    const services = await import('./trade-service');
-    get = spyOn(api, 'get').mockImplementation((async (
-      _url: string,
-      q: { pageNo: number }
-    ) => envelope(q.pageNo, 2, [{}])) as never);
+  type Case = readonly [
+    label: string,
+    load: () => Promise<unknown[]>,
+    url: string,
+    query: Record<string, unknown>,
+    row: (n: number) => unknown,
+    key: (row: never) => unknown,
+    keys: unknown[],
+  ];
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (services as any)[service][method](...args).catch(() => {});
+  const byCode = (row: { code: string }) => row.code;
+  const byId = (row: { id: unknown }) => row.id;
 
-    expect(get.mock.calls).toEqual([
-      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
-      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
-    ]);
-  });
-
-  test('an observation\'s evidence follows every page', async () => {
+  const cases = async (): Promise<Case[]> => {
+    const { tradeService, elementTypeService } = await import('./trade-service');
     const { observationService } = await import('./observation-service');
-    get = spyOn(api, 'get').mockImplementation((async (
-      _url: string,
-      q: { pageNo: number }
-    ) => envelope(q.pageNo, 2, [{}])) as never);
-
-    await observationService.getEvidence('o-1').catch(() => {});
-
-    expect(get.mock.calls).toEqual([
-      ['/inspections/web/observations/o-1/evidence', { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
-      ['/inspections/web/observations/o-1/evidence', { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
-    ]);
-  });
-
-  test.each([
-    [
-      'getOrganizationCalendar',
-      [3, range.startDate, range.endDate],
-      '/leave-calendar/web/organization',
-      { organizationId: 3, ...range },
-    ],
-    [
-      'getDepartmentCalendar',
-      [3, 'Civil', range.startDate, range.endDate],
-      '/leave-calendar/web/department',
-      { organizationId: 3, department: 'Civil', ...range },
-    ],
-    [
-      'getEmployeeCalendar',
-      [5, range.startDate, range.endDate],
-      '/leave-calendar/web/employee',
-      { employeeId: 5, ...range },
-    ],
-    [
-      'getTeamCalendar',
-      [5, range.startDate, range.endDate],
-      '/leave-calendar/web/team',
-      { managerId: 5, ...range },
-    ],
-  ] as const)('leave %s follows every page', async (method, args, url, query) => {
     const { leaveService } = await import('./leave-service');
-    get = spyOn(api, 'get').mockImplementation((async (
-      _url: string,
-      q: { pageNo: number }
-    ) => envelope(q.pageNo, 2, [{}])) as never);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (leaveService as any)[method](...args).catch(() => {});
-
-    expect(get.mock.calls).toEqual([
-      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
-      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
-    ]);
-  });
-
-  test.each([
-    ['listPublicPlans', '/billing/plans/web/public'],
-    ['getSubscriptionHistory', '/billing/subscriptions/web/history'],
-    ['listBillingEvents', '/billing/events/web'],
-  ] as const)('billing %s follows every page', async (method, url) => {
     const { billingService } = await import('./billing-service');
-    get = spyOn(api, 'get').mockImplementation((async (
-      _url: string,
-      q: { pageNo: number }
-    ) => envelope(q.pageNo, 2, [{}])) as never);
+    const codes = ['code-1', 'code-2'];
+    return [
+      ['trades', () => tradeService.list(), '/inspections/web/trades', {}, orgRow, byCode, codes],
+      ['retired trades too', () => tradeService.list(true), '/inspections/web/trades', { includeInactive: true }, orgRow, byCode, codes],
+      ['trade catalogue', () => tradeService.catalogue(), '/inspections/web/trades/catalogue', {}, catalogueRow, byCode, codes],
+      ['element types', () => elementTypeService.list(), '/inspections/web/element-types', {}, orgRow, byCode, codes],
+      ['element type catalogue', () => elementTypeService.catalogue(), '/inspections/web/element-types/catalogue', {}, catalogueRow, byCode, codes],
+      ['observation evidence', () => observationService.getEvidence('o-1'), '/inspections/web/observations/o-1/evidence', {}, (n) => ({ id: n }), byId, [1, 2]],
+      ['organization calendar', () => leaveService.getOrganizationCalendar(3, range.startDate, range.endDate), '/leave-calendar/web/organization', { organizationId: 3, ...range }, calendarRow, byId, [1, 2]],
+      ['department calendar', () => leaveService.getDepartmentCalendar(3, 'Civil', range.startDate, range.endDate), '/leave-calendar/web/department', { organizationId: 3, department: 'Civil', ...range }, calendarRow, byId, [1, 2]],
+      ['employee calendar', () => leaveService.getEmployeeCalendar(5, range.startDate, range.endDate), '/leave-calendar/web/employee', { employeeId: 5, ...range }, calendarRow, byId, [1, 2]],
+      ['team calendar', () => leaveService.getTeamCalendar(5, range.startDate, range.endDate), '/leave-calendar/web/team', { managerId: 5, ...range }, calendarRow, byId, [1, 2]],
+      ['public plans', () => billingService.listPublicPlans(), '/billing/plans/web/public', {}, (n) => ({ id: n, code: `P${n}`, ...prices }), byId, [1, 2]],
+      ['subscription history', () => billingService.getSubscriptionHistory(), '/billing/subscriptions/web/history', {}, (n) => ({ id: n, status: 'ACTIVE', plan: { id: 3, code: 'PRO', ...prices } }), byId, [1, 2]],
+      ['billing events', () => billingService.listBillingEvents(), '/billing/events/web', {}, (n) => ({ id: n, eventType: 'subscription.charged', amountPaise: 100 }), byId, [1, 2]],
+    ];
+  };
 
-    await billingService[method]().catch(() => {});
+  test('each read follows every page and returns the rows in page order', async () => {
+    for (const [label, load, url, query, row, key, keys] of await cases()) {
+      get = spyOn(api, 'get').mockImplementation((async (
+        _url: string,
+        q: { pageNo: number }
+      ) => envelope(q.pageNo, 2, [row(q.pageNo + 1)])) as never);
 
-    expect(get.mock.calls).toEqual([
-      [url, { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
-      [url, { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
-    ]);
+      const rows = await load();
+
+      expect({ label, keys: rows.map((r) => key(r as never)) }).toEqual({ label, keys });
+      expect({ label, calls: get.mock.calls }).toEqual({
+        label,
+        calls: [
+          [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+          [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+        ],
+      });
+      get.mockRestore();
+      get = undefined;
+    }
   });
 
   test('a bare array from an older backend is still the whole calendar', async () => {
     const { leaveService } = await import('./leave-service');
-    get = spyOn(api, 'get').mockResolvedValue([] as never);
+    get = spyOn(api, 'get').mockResolvedValue([calendarRow(1), calendarRow(2)] as never);
 
-    expect(await leaveService.getTeamCalendar(5, range.startDate, range.endDate)).toEqual([]);
+    const rows = await leaveService.getTeamCalendar(5, range.startDate, range.endDate);
+
+    expect(rows.map((row) => row.id)).toEqual([1, 2]);
     expect(get.mock.calls).toHaveLength(1);
   });
 });
