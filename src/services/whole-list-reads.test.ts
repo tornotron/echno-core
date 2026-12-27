@@ -94,17 +94,7 @@ describe('a named page of the stock ledger', () => {
     const { inventoryTransactionsService } = await import(
       './inventory-transactions-service'
     );
-    const row = {
-      id: 1,
-      transactionDate: '2026-01-01T00:00:00Z',
-      materialId: 2,
-      projectId: 3,
-      storageLocationId: 4,
-      quantityChanged: -5,
-      transactionType: 'GRN',
-      createdBy: { id: 7, employeeName: 'Asha' },
-    };
-    get = spyOn(api, 'get').mockResolvedValue(envelope(1, 3, [row]) as never);
+    get = spyOn(api, 'get').mockResolvedValue(envelope(1, 3, [ledgerRow(1)]) as never);
 
     const rows = await inventoryTransactionsService.getAllPaginated(1, 10);
 
@@ -170,6 +160,17 @@ describe('getAll on a list the unpaged endpoint cuts at 500 rows', () => {
   });
 });
 
+const ledgerRow = (id: number) => ({
+  id,
+  transactionDate: '2026-01-01T00:00:00Z',
+  materialId: 2,
+  projectId: 3,
+  storageLocationId: 4,
+  quantityChanged: -5,
+  transactionType: 'GRN',
+  createdBy: { id: 7, employeeName: 'Asha' },
+});
+
 describe('the lists the backend moved onto the envelope in echno-backend#918', () => {
   let get: ReturnType<typeof spyOn> | undefined;
   afterEach(() => get?.mockRestore());
@@ -205,12 +206,15 @@ describe('the lists the backend moved onto the envelope in echno-backend#918', (
     const { inventoryTransactionsService } = await import(
       './inventory-transactions-service'
     );
-    get = pagedTwice();
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) => envelope(q.pageNo, 2, [ledgerRow(q.pageNo + 1)])) as never);
 
-    // The stand-in rows are not valid records, so only the requests are read.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (inventoryTransactionsService as any)[method](...args).catch(() => {});
+    const rows = await (inventoryTransactionsService as any)[method](...args);
 
+    expect(rows.map((tx: { id: number }) => tx.id)).toEqual([1, 2]);
     expect(get.mock.calls).toEqual([
       [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
       [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
@@ -245,6 +249,19 @@ describe('the lists the backend moved onto the envelope in echno-backend#918', (
       [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
       [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
     ]);
+  });
+
+  test('the rows of every page come back in page order', async () => {
+    const { contractBillingService } = await import('./contract-billing-service');
+    get = spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      q: { pageNo: number }
+    ) =>
+      envelope(q.pageNo, 2, [{ id: q.pageNo + 1, rate: 10, amount: 100 }])) as never);
+
+    const items = await contractBillingService.listBoqItems(3);
+
+    expect(items.map((item) => item.id)).toEqual(['1', '2']);
   });
 
   test('a bare array from an older backend is still the whole list', async () => {
