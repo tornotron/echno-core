@@ -183,8 +183,8 @@ export function readTreatment(
 export interface ConflictCheckResponse {
   /** Whether the proposed range conflicts with existing leave. */
   hasConflict: boolean;
-  /** The conflicting requests, when any. */
-  conflictingRequests: LeaveRequest[];
+  /** The days of the range already covered by other leave, `YYYY-MM-DD`, ascending. */
+  conflictingDates: string[];
 }
 
 /**
