@@ -75,11 +75,44 @@ describe('a paged read of a whole list', () => {
     const { grnService } = await import('./grn-service');
     const { purchaseOrdersService } = await import('./purchase-orders-service');
     const { siteTransfersService } = await import('./site-transfers-service');
+    const { inventoryTransactionsService } = await import(
+      './inventory-transactions-service'
+    );
     get = spyOn(api, 'get').mockResolvedValue(envelope(0, 1, []) as never);
 
     expect(await grnService.getAllPaginated()).toEqual([]);
     expect(await purchaseOrdersService.getAllPaginated()).toEqual([]);
     expect(await siteTransfersService.getAllPaginated()).toEqual([]);
+  });
+});
+
+describe('a named page of the stock ledger', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  test('returns the rows of the envelope it asked for', async () => {
+    const { inventoryTransactionsService } = await import(
+      './inventory-transactions-service'
+    );
+    const row = {
+      id: 1,
+      transactionDate: '2026-01-01T00:00:00Z',
+      materialId: 2,
+      projectId: 3,
+      storageLocationId: 4,
+      quantityChanged: -5,
+      transactionType: 'GRN',
+      createdBy: { id: 7, employeeName: 'Asha' },
+    };
+    get = spyOn(api, 'get').mockResolvedValue(envelope(1, 3, [row]) as never);
+
+    const rows = await inventoryTransactionsService.getAllPaginated(1, 10);
+
+    expect(rows.map((tx) => tx.id)).toEqual([1]);
+    expect(get).toHaveBeenCalledWith('/inventory-transactions/web/all', {
+      pageNo: 1,
+      pageSize: 10,
+    });
   });
 });
 
@@ -134,5 +167,91 @@ describe('getAll on a list the unpaged endpoint cuts at 500 rows', () => {
       [url, { pageNo: 0, pageSize: ALL_PAGES_SIZE }],
       [url, { pageNo: 1, pageSize: ALL_PAGES_SIZE }],
     ]);
+  });
+});
+
+describe('the lists the backend moved onto the envelope in echno-backend#918', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  const pagedTwice = () =>
+    spyOn(api, 'get').mockImplementation((async (
+      _url: string,
+      query: { pageNo: number }
+    ) => envelope(query.pageNo, 2, [{}])) as never);
+
+  test.each([
+    ['getByMaterial', [4], '/inventory-transactions/web/material/4', {}],
+    ['getByType', ['GRN'], '/inventory-transactions/web/type/GRN', {}],
+    [
+      'getByDateRange',
+      ['2026-12-01T00:00:00', '2026-12-31T23:59:59'],
+      '/inventory-transactions/web/date-range',
+      { startDate: '2026-12-01T00:00:00', endDate: '2026-12-31T23:59:59' },
+    ],
+    [
+      'getByStorageLocation',
+      [2],
+      '/inventory-transactions/web/storage-location/2',
+      {},
+    ],
+    [
+      'getByStorageLocationAndMaterial',
+      [2, 4, 6],
+      '/inventory-transactions/web/storage-location/2/material/4/project/6',
+      {},
+    ],
+  ] as const)('inventory %s follows every page', async (method, args, url, query) => {
+    const { inventoryTransactionsService } = await import(
+      './inventory-transactions-service'
+    );
+    get = pagedTwice();
+
+    // The stand-in rows are not valid records, so only the requests are read.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (inventoryTransactionsService as any)[method](...args).catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test.each([
+    ['listBoqItems', [3], '/contract-billing/web/contracts/3/boq-items', {}],
+    ['listDeductionRules', [3], '/contract-billing/web/contracts/3/deduction-rules', {}],
+    [
+      'listRequirements',
+      [3, 4],
+      '/contract-billing/web/contracts/3/milestones/4/requirements',
+      {},
+    ],
+    ['getEvents', ['b'], '/contract-billing/web/bills/b/events', {}],
+    ['getDocuments', ['b'], '/contract-billing/web/bills/b/documents', {}],
+    [
+      'listActivity',
+      [{ projectId: 7, limit: 8 }],
+      '/contract-billing/web/activity',
+      { projectId: 7, limit: 8 },
+    ],
+  ] as const)('contract billing %s follows every page', async (method, args, url, query) => {
+    const { contractBillingService } = await import('./contract-billing-service');
+    get = pagedTwice();
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (contractBillingService as any)[method](...args).catch(() => {});
+
+    expect(get.mock.calls).toEqual([
+      [url, { ...query, pageNo: 0, pageSize: ALL_PAGES_SIZE }],
+      [url, { ...query, pageNo: 1, pageSize: ALL_PAGES_SIZE }],
+    ]);
+  });
+
+  test('a bare array from an older backend is still the whole list', async () => {
+    const { contractBillingService } = await import('./contract-billing-service');
+    get = spyOn(api, 'get').mockResolvedValue([] as never);
+
+    expect(await contractBillingService.listBoqItems(3)).toEqual([]);
+    expect(get.mock.calls).toHaveLength(1);
   });
 });

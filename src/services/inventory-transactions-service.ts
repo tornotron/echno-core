@@ -34,19 +34,19 @@ import { readPageMeta, readAllPages } from '../lib/utils/page';
 type Raw = any;
 
 /**
- * Backend response shape audit:
+ * Backend response shapes (every list is the shared page envelope since
+ * echno-backend#918; the whole-list reads below follow every page):
  *
- *   GET    /inventory-transactions/web                                                                                  → InventoryTransactionDto[]  (full list)
- *   GET    /inventory-transactions/web/all?pageNo&pageSize                                                              → InventoryTransactionDto[]  (paginated; returned as plain array, no envelope)
- *   GET    /inventory-transactions/web/{id}                                                                             → InventoryTransactionDto    (full)
- *   GET    /inventory-transactions/web/material/{materialId}                                                            → InventoryTransactionDto[]  (full; filtered server-side by material, unordered)
- *   GET    /inventory-transactions/web/material/{materialId}/history?pageNo&pageSize                                    → Page<MaterialMovementHistoryDto> (timeline; ordered oldest first, paged)
- *   GET    /inventory-transactions/web/material/{materialId}/stock                                                      → MaterialStockDto           (per-location roll-up for one material)
- *   GET    /inventory-transactions/web/type/{type}                                                                      → InventoryTransactionDto[]  (full; filtered server-side by transaction type)
- *   GET    /inventory-transactions/web/date-range?startDate&endDate                                                     → InventoryTransactionDto[]  (full; filtered server-side by transactionDate range)
- *   GET    /inventory-transactions/web/storage-location/{storageLocationId}                                             → InventoryTransactionDto[]  (full; filtered server-side by storage location)
- *   GET    /inventory-transactions/web/storage-location/{storageLocationId}/stock                                       → StorageLocationStockDto    (per-material roll-up for one location)
- *   GET    /inventory-transactions/web/storage-location/{slId}/material/{matId}/project/{projId}                        → InventoryTransactionDto[]  (full; filtered server-side by location + material + project)
+ *   GET /inventory-transactions/web/all?pageNo&pageSize                                      → page of InventoryTransactionDto
+ *   GET /inventory-transactions/web/{id}                                                     → InventoryTransactionDto
+ *   GET /inventory-transactions/web/material/{materialId}                                    → page of InventoryTransactionDto, latest first
+ *   GET /inventory-transactions/web/material/{materialId}/history?pageNo&pageSize            → page of MaterialMovementHistoryDto, oldest first
+ *   GET /inventory-transactions/web/material/{materialId}/stock                              → MaterialStockDto
+ *   GET /inventory-transactions/web/type/{type}                                              → page of InventoryTransactionDto, latest first
+ *   GET /inventory-transactions/web/date-range?startDate&endDate                             → page of InventoryTransactionDto, latest first
+ *   GET /inventory-transactions/web/storage-location/{storageLocationId}                     → page of InventoryTransactionDto, latest first
+ *   GET /inventory-transactions/web/storage-location/{storageLocationId}/stock               → StorageLocationStockDto
+ *   GET /inventory-transactions/web/storage-location/{slId}/material/{matId}/project/{projId} → page of InventoryTransactionDto
  *
  * No POST / PATCH / PUT / DELETE endpoints exist — transactions are
  * write-only from the server's side. Hooks intentionally omit
@@ -87,6 +87,26 @@ function safeParseAll(data: Raw[]): InventoryTransaction[] {
     logger.error('Failed to parse inventory transactions:', error);
     throw new ApiError('Failed to process inventory transactions data.', 422);
   }
+}
+
+/**
+ * Reads every page of a ledger listing and parses the rows. The listings
+ * answer with the shared page envelope since echno-backend#918; a bare array
+ * from an older backend reads as the whole list.
+ *
+ * @param path - The listing's path.
+ * @param query - Filters to send with every page.
+ * @returns Every matching {@link InventoryTransaction}.
+ * @throws {ApiError} On a non-2xx response or parse failure.
+ */
+async function readWhole(
+  path: string,
+  query: Record<string, string | number> = {}
+): Promise<InventoryTransaction[]> {
+  const data = (await readAllPages((page, size) =>
+    api.get<Raw>(path, { ...query, pageNo: page, pageSize: size })
+  )) as Raw[];
+  return safeParseAll(data);
 }
 
 /**
@@ -180,8 +200,8 @@ export const inventoryTransactionsService = {
 
   /**
    * Fetches a page of inventory transactions
-   * (`GET /inventory-transactions/web/all`). The backend returns a
-   * plain array (no envelope); pagination metadata is not exposed.
+   * (`GET /inventory-transactions/web/all`). The backend answers with
+   * the page envelope; only its rows are returned here.
    *
    * @param pageNo - Zero-based page number. Defaults to `0`.
    * @param pageSize - Number of entries per page. Defaults to `10`.
@@ -192,11 +212,11 @@ export const inventoryTransactionsService = {
     pageNo = 0,
     pageSize = 10
   ): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>('/inventory-transactions/web/all', {
+    const data = await api.get<Raw>('/inventory-transactions/web/all', {
       pageNo,
       pageSize,
     });
-    return safeParseAll(data);
+    return safeParseAll(Array.isArray(data) ? data : data?.content);
   },
 
   /**
@@ -221,10 +241,7 @@ export const inventoryTransactionsService = {
    * @throws {ApiError} On a non-2xx response or parse failure.
    */
   async getByMaterial(materialId: number): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>(
-      `/inventory-transactions/web/material/${materialId}`
-    );
-    return safeParseAll(data);
+    return readWhole(`/inventory-transactions/web/material/${materialId}`);
   },
 
   /**
@@ -270,10 +287,7 @@ export const inventoryTransactionsService = {
   async getByType(
     type: InventoryTransactionType
   ): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>(
-      `/inventory-transactions/web/type/${type}`
-    );
-    return safeParseAll(data);
+    return readWhole(`/inventory-transactions/web/type/${type}`);
   },
 
   /**
@@ -290,11 +304,10 @@ export const inventoryTransactionsService = {
     startDate: string,
     endDate: string
   ): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>(
-      '/inventory-transactions/web/date-range',
-      { startDate, endDate }
-    );
-    return safeParseAll(data);
+    return readWhole('/inventory-transactions/web/date-range', {
+      startDate,
+      endDate,
+    });
   },
 
   /**
@@ -326,10 +339,9 @@ export const inventoryTransactionsService = {
   async getByStorageLocation(
     storageLocationId: number
   ): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>(
+    return readWhole(
       `/inventory-transactions/web/storage-location/${storageLocationId}`
     );
-    return safeParseAll(data);
   },
 
   /**
@@ -367,9 +379,8 @@ export const inventoryTransactionsService = {
     materialId: number,
     projectId: number
   ): Promise<InventoryTransaction[]> {
-    const data = await api.get<Raw[]>(
+    return readWhole(
       `/inventory-transactions/web/storage-location/${storageLocationId}/material/${materialId}/project/${projectId}`
     );
-    return safeParseAll(data);
   },
 };

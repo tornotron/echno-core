@@ -52,6 +52,7 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
+import { readAllPages } from '../lib/utils/page';
 import {
   Attachment,
   PresignedUpload,
@@ -125,6 +126,26 @@ function parseArrayWith<T>(what: string, data: unknown, parse: (raw: unknown) =>
     throw new ApiError(`Failed to process ${what} data. Please try again.`, 422);
   }
   return data.map((item) => parseWith(what, item, parse));
+}
+
+/**
+ * Reads a whole list the backend serves one page at a time and parses its rows.
+ *
+ * The BOQ, deduction rules, milestone requirements, bill timeline, bill
+ * documents and activity answer with the shared page envelope since
+ * echno-backend#918; every page is followed, so a caller still gets the whole
+ * list. A bare array from an older backend reads as the whole list.
+ */
+async function readList<T>(
+  what: string,
+  path: string,
+  query: Record<string, string | number | boolean>,
+  parse: (raw: unknown) => T
+): Promise<T[]> {
+  const data = await readAllPages((page, size) =>
+    api.get<ApiResponse>(path, { ...query, pageNo: page, pageSize: size })
+  );
+  return parseArrayWith(what, data, parse);
 }
 
 function definedOnly(source: object): Record<string, unknown> {
@@ -204,8 +225,7 @@ export const contractBillingService = {
     const query: Record<string, string | number | boolean> = {};
     if (params.projectId !== undefined) query.projectId = params.projectId;
     if (params.limit !== undefined) query.limit = params.limit;
-    const data = await api.get<ApiResponse>(`${BASE}/activity`, query);
-    return parseArrayWith('billing activity', data, parseBillActivity);
+    return readList('billing activity', `${BASE}/activity`, query, parseBillActivity);
   },
 
   /** `GET /contract-billing/web/contracts`: one page, newest contract first. */
@@ -227,8 +247,7 @@ export const contractBillingService = {
   // ---------------------------------------------------------------- BOQ
 
   async listBoqItems(subContractId: number): Promise<BoqItem[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/contracts/${subContractId}/boq-items`);
-    return parseArrayWith('BOQ', data, parseBoqItem);
+    return readList('BOQ', `${BASE}/contracts/${subContractId}/boq-items`, {}, parseBoqItem);
   },
 
   async addBoqItem(subContractId: number, req: BoqItemRequest): Promise<BoqItem> {
@@ -248,8 +267,7 @@ export const contractBillingService = {
   // ---------------------------------------------------------------- deduction rules
 
   async listDeductionRules(subContractId: number): Promise<DeductionRule[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/contracts/${subContractId}/deduction-rules`);
-    return parseArrayWith('deduction rules', data, parseDeductionRule);
+    return readList('deduction rules', `${BASE}/contracts/${subContractId}/deduction-rules`, {}, parseDeductionRule);
   },
 
   async addDeductionRule(subContractId: number, req: DeductionRuleRequest): Promise<DeductionRule> {
@@ -269,8 +287,12 @@ export const contractBillingService = {
   // ---------------------------------------------------------------- milestone requirements
 
   async listRequirements(subContractId: number, milestoneId: number): Promise<MilestoneRequirement[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/contracts/${subContractId}/milestones/${milestoneId}/requirements`);
-    return parseArrayWith('milestone requirements', data, parseMilestoneRequirement);
+    return readList(
+      'milestone requirements',
+      `${BASE}/contracts/${subContractId}/milestones/${milestoneId}/requirements`,
+      {},
+      parseMilestoneRequirement
+    );
   },
 
   async addRequirement(
@@ -401,8 +423,7 @@ export const contractBillingService = {
   },
 
   async getEvents(id: string): Promise<BillEvent[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/bills/${id}/events`);
-    return parseArrayWith('bill timeline', data, parseBillEvent);
+    return readList('bill timeline', `${BASE}/bills/${id}/events`, {}, parseBillEvent);
   },
 
   async addNote(id: string, text: string): Promise<BillEvent> {
@@ -418,8 +439,7 @@ export const contractBillingService = {
   // ---------------------------------------------------------------- supporting documents
 
   async getDocuments(id: string): Promise<Attachment[]> {
-    const data = await api.get<ApiResponse>(`${BASE}/bills/${id}/documents`);
-    return parseArrayWith('bill documents', data, parseAttachment);
+    return readList('bill documents', `${BASE}/bills/${id}/documents`, {}, parseAttachment);
   },
 
   /** Step 1 of the direct-to-storage document flow: one slot per file. */
