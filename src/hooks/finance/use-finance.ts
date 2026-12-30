@@ -19,7 +19,10 @@ import {
   financeInvoiceService,
   type InvoiceListParams,
 } from '../../services/finance-invoice-service';
-import { financePaymentService } from '../../services/finance-payment-service';
+import {
+  financePaymentService,
+  type PaymentListParams,
+} from '../../services/finance-payment-service';
 import {
   financeExpenseService,
   type ExpensePageParams,
@@ -217,6 +220,30 @@ export const useFinanceInvoice = (id: string) =>
   });
 
 // ==================== Payments ====================
+
+/**
+ * Lists customer payments for the current tenant, newest payment date first.
+ *
+ * Uses the **standard** query profile (`staleTime` 60 s, `gcTime` 5 min).
+ * Each filter combination is cached under its own key below
+ * `financeKeys.payments()`, so invalidating that prefix refreshes every list
+ * as well as the details.
+ *
+ * @param params - Paging plus invoice, customer, status and date filters.
+ * @param options - `enabled: false` holds the query, for a section shown
+ *   only once its parent has loaded.
+ * @returns A TanStack `UseQueryResult` wrapping `PagedPayment`.
+ */
+export const useFinancePayments = (
+  params: PaymentListParams = {},
+  options: { enabled?: boolean } = {}
+) =>
+  useQuery({
+    queryKey: financeKeys.paymentsList(params),
+    queryFn: () => financePaymentService.list(params),
+    enabled: options.enabled ?? true,
+    ...standardQueryOptions,
+  });
 
 /**
  * Fetches a single payment by id.

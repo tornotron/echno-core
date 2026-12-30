@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "e3db0a8c5031f27a7d001c9161c397e0307aa16cb2e6f85008b5d0940e35b476"
+    "sha256": "0782c3e0d5d95cd5d60bc5809a7deccfc3ed4eec4fed556a750e29197027525e"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {

@@ -52,6 +52,18 @@ describe('parsePaymentReversal', () => {
     expect(r.reversalJournalEntryId).toBeUndefined();
   });
 
+  test('a contractor bill payment names the bill it pays', () => {
+    const billId = '2c4e6a8b-1d3f-4a5b-8c7d-9e0f1a2b3c4d';
+    const r = parsePaymentReversal({ ...dto, paymentType: 'CONTRACT_BILL_PAYMENT', billId });
+    expect(r.paymentType).toBe(ReversiblePaymentType.contractBillPayment);
+    expect(r.billId).toBe(billId);
+  });
+
+  test('the other kinds, and a backend without the field, name no bill', () => {
+    expect(parsePaymentReversal({ ...dto, billId: null }).billId).toBeUndefined();
+    expect(parsePaymentReversal(dto).billId).toBeUndefined();
+  });
+
   test('a customer receipt sits on no project', () => {
     const r = parsePaymentReversal({ ...dto, paymentType: 'CUSTOMER_RECEIPT', projectId: null });
     expect(r.paymentType).toBe(ReversiblePaymentType.customerReceipt);

@@ -22,6 +22,13 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   unset on a payment from a backend that predates the field.
 - `ConstructionPaymentVoucherStatus` has `REVERSED`, for a voucher undone by an approved
   payment reversal.
+- `PaymentReversal` has an optional `billId`: the contractor bill a `CONTRACT_BILL_PAYMENT`
+  pays, so a screen can link the request to its bill. Unset for the other kinds.
+- Customer payments can be listed (echno-backend `GET /finance/payments/web`):
+  `financePaymentService.list` with `PaymentListParams` (invoice, customer, status and an
+  inclusive date range), `PagedPayment`, `PAYMENT_PAGE_SIZE`, the hook `useFinancePayments`
+  and the key `financeKeys.paymentsList`. Rows come newest payment date first and carry their
+  allocations with invoice numbers. `useRecordPayment` now also invalidates the payment lists.
 
 ## [v15.12.0] - 2026-12-30
 

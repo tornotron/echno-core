@@ -17,6 +17,7 @@ import { financeExpenseService as expenses } from './finance-expense-service';
 import { financeInvoiceService as invoices } from './finance-invoice-service';
 import { financeJournalService as journal } from './finance-journal-service';
 import { financePaymentService as payments } from './finance-payment-service';
+import { CustomerPaymentStatus } from '../types/finance';
 import { financePostingAccountService as postingAccounts } from './finance-posting-account-service';
 import { financeProjectBudgetService as budgets } from './finance-project-budget-service';
 import { financeReceiptService as receipts } from './finance-receipt-service';
@@ -119,6 +120,13 @@ const cases: Case[] = [
   ['journal.export range', () => journal.exportJournalEntries({ from: '2026-04-01', to: '2027-03-31' }), 'getBlob', ['/finance/journal/web/export', { from: '2026-04-01', to: '2027-03-31' }]],
   ['accounts.export', () => accounts.exportChartOfAccounts(), 'getBlob', [`${A}/export`]],
   ['payments.getById', () => payments.getById(ID), 'get', [`/finance/payments/web/${ID}`]],
+  ['payments.list', () => payments.list(), 'get', ['/finance/payments/web', { pageNo: 0, pageSize: 20 }]],
+  [
+    'payments.list filtered',
+    () => payments.list({ pageNo: 2, pageSize: 10, invoiceId: ID, customerId: ID, status: CustomerPaymentStatus.REVERSED, from: '2026-08-01', to: '2026-08-31' }),
+    'get',
+    ['/finance/payments/web', { pageNo: 2, pageSize: 10, invoiceId: ID, customerId: ID, status: 'REVERSED', from: '2026-08-01', to: '2026-08-31' }],
+  ],
   ['postingAccounts.list', () => postingAccounts.list(), 'get', ['/finance/posting-accounts/web', { pageNo: 0, pageSize: 500 }]],
   ['postingAccounts.remove', () => postingAccounts.remove('A/B' as Raw), 'delete', ['/finance/posting-accounts/web/A%2FB']],
   ['budgets.getBudget', () => budgets.getBudget(7), 'get', ['/finance/projects/7/budget/web', { pageNo: 0, pageSize: 500 }]],
