@@ -16,8 +16,10 @@ export interface TaskStats {
   byStatus: Record<string, number>;
   /** Upcoming or ongoing. */
   active: number;
-  /** Not completed, with an end date before today. */
+  /** Not completed and under 100% progress, with an end date before today. */
   overdue: number;
+  /** Status completed, or progress at 100% or more. Absent from older backends. */
+  completed?: number;
 }
 
 const count = z.number();
@@ -32,6 +34,7 @@ const TaskStatsSchema = z.object({
   }),
   active: count,
   overdue: count,
+  completed: count.optional(),
 });
 
 /**
