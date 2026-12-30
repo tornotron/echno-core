@@ -8,6 +8,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { memberInvitationsService } from '../../services/member-invitations-service';
 import type { CreateMemberInvitationRequest } from '../../types/member-invitations/member-invitations';
+import type { BulkMemberInvitationRequest } from '../../types/member-invitations/bulk-member-invitations';
 import { memberInvitationsKeys } from './keys';
 
 function useInvalidateMemberInvitations() {
@@ -41,6 +42,27 @@ export function useRevokeMemberInvitation() {
   const invalidate = useInvalidateMemberInvitations();
   return useMutation({
     mutationFn: (id: string) => memberInvitationsService.revoke(id),
+    onSuccess: invalidate,
+  });
+}
+
+/**
+ * Reads an uploaded list of people and says row by row who can be invited.
+ * Mutate with the file. Writes nothing, so nothing is invalidated.
+ */
+export function usePreviewBulkMemberInvitations() {
+  return useMutation({
+    mutationFn: (file: File | Blob) => memberInvitationsService.previewBulk(file),
+  });
+}
+
+/**
+ * Invites a previewed list. Mutate with a {@link BulkMemberInvitationRequest}.
+ */
+export function useInviteBulkMemberInvitations() {
+  const invalidate = useInvalidateMemberInvitations();
+  return useMutation({
+    mutationFn: (request: BulkMemberInvitationRequest) => memberInvitationsService.inviteBulk(request),
     onSuccess: invalidate,
   });
 }

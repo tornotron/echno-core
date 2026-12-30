@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "863a25b882e116d8283f5a115df2d0c99ba5491957f91288731a25a9017fefc7"
+    "sha256": "65b2f33bee262ec19fd1e4f61d5f144269ad4b9c37567f6ff8732c3ee82ee09b"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -2212,16 +2212,6 @@
       "required": [],
       "acceptsAnyField": false
     },
-    "POST /api/v1/employee/web/{employeeId}/roles": {
-      "schema": "OrgRoleAssignmentDto",
-      "fields": [
-        "role"
-      ],
-      "required": [
-        "role"
-      ],
-      "acceptsAnyField": false
-    },
     "PATCH /api/v1/employee/web/{id}": {
       "schema": "EmployeeUpdateFieldsDto",
       "fields": [
@@ -3680,6 +3670,28 @@
         "email",
         "employee",
         "roles"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/invitations/web/bulk": {
+      "schema": "BulkInvitationRequestDto",
+      "fields": [
+        "managerId",
+        "roleId",
+        "rows"
+      ],
+      "required": [
+        "rows"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/invitations/web/bulk/preview": {
+      "schema": null,
+      "fields": [
+        "file"
+      ],
+      "required": [
+        "file"
       ],
       "acceptsAnyField": false
     },
@@ -5541,6 +5553,25 @@
       "schema": null,
       "fields": [],
       "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/public/enquiries": {
+      "schema": "EnquiryRequest",
+      "fields": [
+        "company",
+        "email",
+        "message",
+        "name",
+        "subject",
+        "teamSize",
+        "type",
+        "website"
+      ],
+      "required": [
+        "email",
+        "name",
+        "type"
+      ],
       "acceptsAnyField": false
     },
     "POST /api/v1/purchase-order-items": {

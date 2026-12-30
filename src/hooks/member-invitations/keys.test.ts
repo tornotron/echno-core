@@ -18,7 +18,7 @@ describe('memberInvitationsKeys', () => {
 
 describe('member invitation mutations', () => {
   test('every mutation invalidates the domain prefix', () => {
-    for (const hook of ['useCreateMemberInvitation', 'useResendMemberInvitation', 'useRevokeMemberInvitation']) {
+    for (const hook of ['useCreateMemberInvitation', 'useResendMemberInvitation', 'useRevokeMemberInvitation', 'useInviteBulkMemberInvitations']) {
       const start = source.indexOf(`export function ${hook}(`);
       expect(start, hook).toBeGreaterThan(-1);
       const body = source.slice(start, source.indexOf('\n}\n', start));
