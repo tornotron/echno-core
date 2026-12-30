@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
 import { readAllPages } from '../lib/utils/page';
+import { Attachment, parseAttachment } from '../types/attachment';
 import { parseLocalDate } from '../lib/utils/date-helpers';
 import {
   LeavePolicy,
@@ -169,6 +170,21 @@ function safeParseLeaveRequests(data: ApiResponse[]): LeaveRequest[] {
     logger.error('Failed to parse leave requests data:', error);
     throw new ApiError(
       'Failed to process leave requests data. Please try again.',
+      422
+    );
+  }
+}
+
+/**
+ * Safely parse a leave request's supporting documents.
+ */
+function safeParseLeaveDocuments(data: ApiResponse): Attachment[] {
+  try {
+    return (Array.isArray(data) ? data : []).map((row) => parseAttachment(row));
+  } catch (error) {
+    logger.error('Failed to parse leave document data:', error);
+    throw new ApiError(
+      'Failed to process leave document data. Please try again.',
       422
     );
   }
@@ -755,6 +771,74 @@ export const leaveService = {
       { requestId }
     );
     return safeParseLeaveRequest(data);
+  },
+
+  /**
+   * Lists the supporting documents (a medical certificate, a birth
+   * certificate) attached to a leave request, every page.
+   *
+   * `GET /leave-requests/web/request-id/{requestId}/attachments`
+   *
+   * @param requestId - Surrogate id of the request.
+   * @returns The attached documents.
+   * @throws {ApiError} On non-2xx responses or if a record fails to parse.
+   */
+  async getRequestDocuments(requestId: number): Promise<Attachment[]> {
+    const data = await readAllPages((page, size) =>
+      api.get<ApiResponse>(
+        `/leave-requests/web/request-id/${requestId}/attachments`,
+        { page, size }
+      )
+    );
+    return safeParseLeaveDocuments(data);
+  },
+
+  /**
+   * Attaches supporting documents to a draft leave request. A request whose
+   * policy needs proof is saved as a draft, has its document attached here,
+   * then is submitted. The backend accepts PDF, JPEG and PNG up to 10 MB each.
+   *
+   * `POST /leave-requests/web/request-id/{requestId}/attachments`
+   * (multipart, one `attachments` part per file)
+   *
+   * @param requestId - Surrogate id of the draft request.
+   * @param files - The files to attach.
+   * @returns The stored documents.
+   * @throws {ApiError} On non-2xx responses (400 when the request is not a
+   *   draft or a file is refused) or if a record fails to parse.
+   */
+  async uploadRequestDocuments(
+    requestId: number,
+    files: File[]
+  ): Promise<Attachment[]> {
+    const formData = new FormData();
+    for (const file of files) {
+      formData.append('attachments', file);
+    }
+    const data = await api.postFormData<ApiResponse>(
+      `/leave-requests/web/request-id/${requestId}/attachments`,
+      formData
+    );
+    return safeParseLeaveDocuments(data);
+  },
+
+  /**
+   * Removes a supporting document from a draft leave request.
+   *
+   * `DELETE /leave-requests/web/request-id/{requestId}/attachments/{attachmentId}`
+   *
+   * @param requestId - Surrogate id of the draft request.
+   * @param attachmentId - Surrogate id of the document.
+   * @returns Resolves once the document is removed.
+   * @throws {ApiError} On non-2xx responses.
+   */
+  async deleteRequestDocument(
+    requestId: number,
+    attachmentId: number
+  ): Promise<void> {
+    await api.delete(
+      `/leave-requests/web/request-id/${requestId}/attachments/${attachmentId}`
+    );
   },
 
   /**

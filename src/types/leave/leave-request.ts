@@ -63,6 +63,8 @@ const LeaveRequestResponseSchema = z.object({
   rejectedAt: backendDate,
   cancelledAt: backendDate,
   withdrawnAt: backendDate,
+  attachmentRequired: z.boolean().nullish(),
+  attachmentCount: nullableNumber,
 });
 
 /** An employee's request for leave over a date range. */
@@ -136,6 +138,17 @@ export interface LeaveRequest {
   cancelledAt?: Date;
   /** When the request was withdrawn. */
   withdrawnAt?: Date;
+  /**
+   * Whether the policy asks for a supporting document over these dates, so the
+   * request cannot be submitted until one is attached to the draft. Absent from
+   * backends that do not report it.
+   */
+  attachmentRequired?: boolean;
+  /**
+   * How many supporting documents are attached. Returned by the single request
+   * read; absent on list reads, which do not count them.
+   */
+  attachmentCount?: number;
 }
 
 /** Input for the day-count calculation endpoint. */
@@ -250,6 +263,8 @@ export function parseLeaveRequest(json: unknown): LeaveRequest {
     rejectedAt: parseUTCDate(raw.rejectedAt) ?? undefined,
     cancelledAt: parseUTCDate(raw.cancelledAt) ?? undefined,
     withdrawnAt: parseUTCDate(raw.withdrawnAt) ?? undefined,
+    attachmentRequired: raw.attachmentRequired ?? undefined,
+    attachmentCount: raw.attachmentCount ?? undefined,
   };
 }
 

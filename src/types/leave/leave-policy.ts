@@ -97,9 +97,16 @@ export interface LeavePolicy {
   maxDaysPerRequest?: number;
   /** Required advance-notice days before the leave start. */
   advanceNoticeDays: number;
-  /** Whether supporting attachments are required. */
+  /**
+   * Whether a request under this policy needs a supporting document (proof)
+   * before it can be submitted. On by default for Maternity and Paternity
+   * Leave; an administrator can turn it on for any other type.
+   */
   requiresAttachment: boolean;
-  /** Days-per-request threshold above which an attachment is required. */
+  /**
+   * When set, only a leave longer than this many calendar days needs the
+   * document; when absent every request under the policy does.
+   */
   attachmentRequiredAfterDays?: number;
   /** What the supporting document should be, shown when one is required. */
   supportingDocumentNote?: string;
@@ -188,6 +195,29 @@ export function parseLeavePolicy(json: unknown): LeavePolicy {
     createdAt: parseUTCDate(raw.createdAt) ?? undefined,
     updatedAt: parseUTCDate(raw.updatedAt) ?? undefined,
   };
+}
+
+/**
+ * Whether a leave under this policy must carry a supporting document before
+ * it is submitted. Mirrors the backend rule: only when the policy sets
+ * `requiresAttachment`; with no `attachmentRequiredAfterDays` every leave
+ * needs one, and with N only a leave longer than N calendar days does.
+ *
+ * @param policy - The policy, or `undefined` while none is chosen.
+ * @param calendarDays - The leave's calendar-day span, weekends and holidays
+ *   included and half days counted as a half. Needed only when the policy sets
+ *   a threshold; without it such a policy reads as not requiring one yet.
+ */
+export function requiresSupportingDocument(
+  policy:
+    | Pick<LeavePolicy, 'requiresAttachment' | 'attachmentRequiredAfterDays'>
+    | undefined,
+  calendarDays?: number
+): boolean {
+  if (!policy?.requiresAttachment) return false;
+  const after = policy.attachmentRequiredAfterDays;
+  if (after === undefined || after === null) return true;
+  return calendarDays !== undefined && calendarDays > after;
 }
 
 export {
