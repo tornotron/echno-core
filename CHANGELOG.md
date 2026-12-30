@@ -7,6 +7,11 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+- `projectService.getByOrganization` and `useProjectsByOrganization` called
+  `GET /project/web/organization/{id}`, which the backend does not serve. They now return the
+  same list as `projectService.getAll` (the caller's tenant; the id is ignored) and are
+  deprecated in favour of `getAll` and `useProjects`.
+
 ## [v15.9.0] - 2026-12-27
 
 - The project, finance and issue lists read the shared page envelope (echno-backend#918), and
