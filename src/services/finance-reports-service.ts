@@ -8,6 +8,7 @@
  * - `GET /finance/reports/web/trial-balance?asOfDate`         → `TrialBalanceReport`  (query)
  * - `GET /finance/reports/web/profit-and-loss?fromDate&toDate` → `ProfitAndLossReport` (query)
  * - `GET /finance/reports/web/balance-sheet?asOfDate`         → `BalanceSheetReport`   (query)
+ * - `GET /finance/reports/web/documents-issued?fromDate&toDate` → `DocumentsIssuedReport` (query)
  */
 
 import { api, ApiError } from '../lib/api/api-client';
@@ -19,6 +20,8 @@ import {
   parseProfitAndLossReport,
   BalanceSheetReport,
   parseBalanceSheetReport,
+  DocumentsIssuedReport,
+  parseDocumentsIssuedReport,
 } from '../types/finance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,7 +30,8 @@ type ApiResponse = any;
 const BASE = '/finance/reports/web';
 
 /**
- * Finance Reports Service — trial balance, profit-and-loss, and balance sheet.
+ * Finance Reports Service — trial balance, profit-and-loss, balance sheet, and
+ * the GST documents-issued summary.
  */
 export const financeReportsService = {
   /**
@@ -102,6 +106,37 @@ export const financeReportsService = {
       logger.error('Failed to parse balance sheet report:', error);
       throw new ApiError(
         'Failed to process balance sheet. Please try again.',
+        422
+      );
+    }
+  },
+
+  /**
+   * Fetches the GST documents-issued summary (GSTR-1 Table 13) for a date
+   * range: per outward invoice series and number shape, the first and last
+   * number, the count, the cancelled count and the net issued.
+   *
+   * `GET /finance/reports/web/documents-issued?fromDate={fromDate}&toDate={toDate}`
+   *
+   * @param fromDate - Range start (`YYYY-MM-DD`), inclusive, on the document date.
+   * @param toDate - Range end (`YYYY-MM-DD`), inclusive.
+   * @returns The {@link DocumentsIssuedReport}.
+   * @throws {ApiError} On non-2xx responses or if the summary fails to parse.
+   */
+  async documentsIssued(
+    fromDate: string,
+    toDate: string
+  ): Promise<DocumentsIssuedReport> {
+    const data = await api.get<ApiResponse>(`${BASE}/documents-issued`, {
+      fromDate,
+      toDate,
+    });
+    try {
+      return parseDocumentsIssuedReport(data);
+    } catch (error) {
+      logger.error('Failed to parse documents-issued summary:', error);
+      throw new ApiError(
+        'Failed to process the documents-issued summary. Please try again.',
         422
       );
     }

@@ -5,6 +5,25 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.15.0] - 2026-12-30
+
+- Document numbering settings (echno-backend#1260): `organizationService.getDocumentNumbering`
+  and `setDocumentNumbering` against `GET/PUT /organization/web/{id}/document-numbering` (org
+  admin only), the hooks `useDocumentNumbering` and `useSetDocumentNumbering`, the key
+  `organizationKeys.documentNumbering`, and the types in `organization-document-numbering`
+  (`DocumentNumbering`, `DocumentNumberingUpdateRequest`, `parseDocumentNumbering`,
+  `documentNumberingUpdateToJson`). The same module carries the backend's rules for a settings
+  screen to preview with: `DOCUMENT_NUMBER_PREFIX_PATTERN` and the 2 to 5 length bounds,
+  `documentNumberPrefixError`, `formatDocumentNumber` (the standard `SCH-PO-0042/03/2027` shape
+  and the 16-character GST `SCH/0123/2027` / `SCH/C0123/2027` shape, two-digit year past that),
+  `DOCUMENT_NUMBER_PREVIEW_FAMILIES` and `GST_INVOICE_NUMBER_MAX_LENGTH`.
+- GST documents-issued summary for GSTR-1 Table 13 (echno-backend#1264):
+  `financeReportsService.documentsIssued(fromDate, toDate)` against
+  `GET /finance/reports/web/documents-issued`, the hook `useDocumentsIssued`, the key
+  `financeKeys.documentsIssued`, and the types `DocumentsIssuedReport`, `DocumentsIssuedRow`,
+  `DocumentsIssuedSeries` with their parsers. One row per series and number shape, with the
+  first and last number, the total, cancelled and draft counts, and the net issued.
+
 ## [v15.14.0] - 2026-12-30
 
 - Client remarks (echno-backend `/client-remarks/web`): a client or owner leaves a remark on a

@@ -35,3 +35,4 @@ export * from './project-cost-control';
 export * from './journal-entry';
 export * from './journal-entry-create';
 export * from './reports';
+export * from './documents-issued';

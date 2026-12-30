@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "d7da4e7072978d7e674b3839c10631423c08c4676bcb79c73864ef2f7e86f147"
+    "sha256": "fc85459ee407654119f302ab2a38dea1d8e3cdb44d77ac32f13e648b30ff1543"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -4959,6 +4959,18 @@
       ],
       "required": [
         "datasetConsent"
+      ],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/organization/web/{id}/document-numbering": {
+      "schema": "DocumentNumberingUpdateDto",
+      "fields": [
+        "includeMonth",
+        "prefix"
+      ],
+      "required": [
+        "includeMonth",
+        "prefix"
       ],
       "acceptsAnyField": false
     },

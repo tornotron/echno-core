@@ -33,6 +33,12 @@ import {
   datasetConsentUpdateToJson,
   parseDatasetConsent,
 } from '../types/organization/organization-dataset-consent';
+import {
+  DocumentNumbering,
+  DocumentNumberingUpdateRequest,
+  documentNumberingUpdateToJson,
+  parseDocumentNumbering,
+} from '../types/organization/organization-document-numbering';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -56,6 +62,18 @@ function safeParseDatasetConsent(data: ApiResponse): DatasetConsent {
     logger.error('Failed to parse dataset consent data:', error);
     throw new ApiError(
       'Failed to process dataset consent data. Please try again.',
+      422
+    );
+  }
+}
+
+function safeParseDocumentNumbering(data: ApiResponse): DocumentNumbering {
+  try {
+    return parseDocumentNumbering(data);
+  } catch (error) {
+    logger.error('Failed to parse document numbering data:', error);
+    throw new ApiError(
+      'Failed to process document numbering data. Please try again.',
       422
     );
   }
@@ -246,5 +264,46 @@ export const organizationService = {
       datasetConsentUpdateToJson(dto)
     );
     return safeParseDatasetConsent(data);
+  },
+
+  /**
+   * Reads the organization's document numbering: its prefix, whether numbers
+   * carry the month, and an example purchase order and GST invoice number
+   * dated today.
+   *
+   * `GET /organization/web/{id}/document-numbering` (`org-admin:read`).
+   *
+   * @param id - Surrogate ID of the organization.
+   * @returns The {@link DocumentNumbering} settings.
+   * @throws {ApiError} On non-2xx HTTP responses or parse failure.
+   */
+  async getDocumentNumbering(id: number): Promise<DocumentNumbering> {
+    const data = await api.get<ApiResponse>(
+      `/organization/web/${id}/document-numbering`
+    );
+    return safeParseDocumentNumbering(data);
+  },
+
+  /**
+   * Sets the organization's prefix and month flag. Only documents numbered
+   * after the change use them; numbers already issued keep their shape.
+   *
+   * `PUT /organization/web/{id}/document-numbering` (`org-admin:edit`).
+   *
+   * @param id - Surrogate ID of the organization.
+   * @param dto - The prefix and month flag to store.
+   * @returns The {@link DocumentNumbering} settings as stored.
+   * @throws {ApiError} On non-2xx HTTP responses (400 for a prefix the backend
+   *   refuses) or parse failure.
+   */
+  async setDocumentNumbering(
+    id: number,
+    dto: DocumentNumberingUpdateRequest
+  ): Promise<DocumentNumbering> {
+    const data = await api.put<ApiResponse>(
+      `/organization/web/${id}/document-numbering`,
+      documentNumberingUpdateToJson(dto)
+    );
+    return safeParseDocumentNumbering(data);
   },
 };

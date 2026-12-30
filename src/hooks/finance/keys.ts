@@ -25,7 +25,8 @@
  * - `['finance', 'project-cost-control', …]` — a project's cost-control report
  *   (`projectCostControl`).
  * - `['finance', 'settings']` — finance settings (`settings`).
- * - `['finance', 'reports', …]` — trial balance, P&L, balance sheet.
+ * - `['finance', 'reports', …]` — trial balance, P&L, balance sheet, GST
+ *   documents issued.
  */
 
 import type { CustomerListParams } from '../../services/finance-customer-service';
@@ -135,4 +136,6 @@ export const financeKeys = {
     [...financeKeys.reports(), 'profit-and-loss', fromDate, toDate] as const,
   balanceSheet: (asOfDate: string) =>
     [...financeKeys.reports(), 'balance-sheet', asOfDate] as const,
+  documentsIssued: (fromDate: string, toDate: string) =>
+    [...financeKeys.reports(), 'documents-issued', fromDate, toDate] as const,
 };
