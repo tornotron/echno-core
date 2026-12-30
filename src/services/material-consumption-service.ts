@@ -29,10 +29,10 @@ type Raw = any;
  *   GET    /material-consumptions/web                                  → MaterialConsumptionDto[]  (full list)
  *   GET    /material-consumptions/web/all?pageNo&pageSize              → PageMaterialConsumptionDto (paginated; flattened to MaterialConsumptionDto[])
  *   GET    /material-consumptions/web/{id}                             → MaterialConsumptionDto    (full)
- *   GET    /material-consumptions/web/material/{materialId}            → MaterialConsumptionDto[]  (full; filtered server-side by material)
- *   GET    /material-consumptions/web/type/{type}                      → MaterialConsumptionDto[]  (full; filtered server-side by ConsumptionType)
- *   GET    /material-consumptions/web/task/{taskId}                    → MaterialConsumptionDto[]  (full; filtered server-side by task)
- *   GET    /material-consumptions/web/date-range?startDate&endDate     → MaterialConsumptionDto[]  (full; filtered server-side by date range)
+ *   GET    /material-consumptions/web/material/{materialId}            → PageMaterialConsumptionDto (every page read; filtered server-side by material)
+ *   GET    /material-consumptions/web/type/{type}                      → PageMaterialConsumptionDto (every page read; filtered server-side by ConsumptionType)
+ *   GET    /material-consumptions/web/task/{taskId}                    → PageMaterialConsumptionDto (every page read; filtered server-side by task)
+ *   GET    /material-consumptions/web/date-range?startDate&endDate     → PageMaterialConsumptionDto (every page read; filtered server-side by date range)
  *
  * Consumption is an append-only ledger — the backend exposes no update or
  * delete endpoint, only create plus the read variants above. The five
@@ -62,9 +62,8 @@ function safeParseMaterialConsumption(data: Raw): MaterialConsumption {
 
 /**
  * Parses an array of consumption payloads. Accepts either a raw array
- * (returned by the unpaginated and filtered list endpoints) or a paged
- * envelope `{ content: MaterialConsumptionDto[], ... }` (returned by
- * `GET /material-consumptions/web/all`). Yields `[]` for an empty input.
+ * (the rows of a whole-list read) or a paged
+ * envelope `{ content: MaterialConsumptionDto[], ... }`. Yields `[]` for an empty input.
  *
  * @param data - The raw JSON array or paged envelope from the backend.
  * @returns An array of parsed {@link MaterialConsumption} objects.
@@ -169,17 +168,19 @@ export const materialConsumptionService = {
   /**
    * Fetches every consumption event recorded against the given material.
    *
-   * `GET /material-consumptions/web/material/{materialId}` →
-   * `MaterialConsumptionDto[]` (full).
+   * `GET /material-consumptions/web/material/{materialId}`, page by page.
    *
    * @param materialId - Surrogate ID of the {@link Material}.
    * @returns The matching {@link MaterialConsumption} array.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getByMaterial(materialId: number): Promise<MaterialConsumption[]> {
-    const data = await api.get<Raw[]>(
-      `/material-consumptions/web/material/${materialId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/material-consumptions/web/material/${materialId}`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseMaterialConsumptions(data);
   },
 
@@ -187,34 +188,38 @@ export const materialConsumptionService = {
    * Fetches every consumption event of the given mechanism
    * (`USED_FROM_STOCK` or `TRANSFERRED`).
    *
-   * `GET /material-consumptions/web/type/{type}` →
-   * `MaterialConsumptionDto[]` (full).
+   * `GET /material-consumptions/web/type/{type}`, page by page.
    *
    * @param type - The {@link ConsumptionType} to filter by.
    * @returns The matching {@link MaterialConsumption} array.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getByType(type: ConsumptionType): Promise<MaterialConsumption[]> {
-    const data = await api.get<Raw[]>(
-      `/material-consumptions/web/type/${type}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/material-consumptions/web/type/${type}`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseMaterialConsumptions(data);
   },
 
   /**
    * Fetches every consumption event allocated to the given task.
    *
-   * `GET /material-consumptions/web/task/{taskId}` →
-   * `MaterialConsumptionDto[]` (full).
+   * `GET /material-consumptions/web/task/{taskId}`, page by page.
    *
    * @param taskId - Surrogate ID of the task.
    * @returns The matching {@link MaterialConsumption} array.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getByTask(taskId: number): Promise<MaterialConsumption[]> {
-    const data = await api.get<Raw[]>(
-      `/material-consumptions/web/task/${taskId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/material-consumptions/web/task/${taskId}`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseMaterialConsumptions(data);
   },
 
@@ -222,8 +227,7 @@ export const materialConsumptionService = {
    * Fetches every consumption event whose `consumptionDate` falls inside
    * the given inclusive date range.
    *
-   * `GET /material-consumptions/web/date-range?startDate&endDate` →
-   * `MaterialConsumptionDto[]` (full).
+   * `GET /material-consumptions/web/date-range?startDate&endDate`, page by page.
    *
    * @param startDate - ISO 8601 start date (inclusive).
    * @param endDate - ISO 8601 end date (inclusive).
@@ -234,10 +238,14 @@ export const materialConsumptionService = {
     startDate: string,
     endDate: string
   ): Promise<MaterialConsumption[]> {
-    const data = await api.get<Raw[]>('/material-consumptions/web/date-range', {
-      startDate,
-      endDate,
-    });
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/material-consumptions/web/date-range', {
+        startDate,
+        endDate,
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseMaterialConsumptions(data);
   },
 };

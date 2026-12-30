@@ -51,20 +51,20 @@ type Raw = any;
  *   POST   /vendors/web                               → VendorDto                   (full)
  *   GET    /vendors/web                               → VendorDto[]                 (full list)
  *   GET    /vendors/web/all?pageNo&pageSize           → PageVendorDto               (paginated; flattened to VendorDto[])
- *   GET    /vendors/web/search?name                   → VendorDto[]                 (full)
+ *   GET    /vendors/web/search?name                   → PageVendorDto               (every page read)
  *   GET    /vendors/web/{id}                          → VendorDto                   (full)
  *   PATCH  /vendors/web/{id}                          → VendorDto                   (full)
  *   DELETE /vendors/web/{id}                          → ApiResponse                 (ack only)
  *   GET    /vendors/web/{id}/summary                  → VendorSummaryDto            (financial rollups)
- *   GET    /vendors/web/{id}/contacts                 → VendorContactDto[]          (full)
+ *   GET    /vendors/web/{id}/contacts                 → PageVendorContactDto (every page read)
  *   POST   /vendors/web/{id}/contacts                 → VendorContactDto            (full)
  *   PATCH  /vendors/web/{id}/contacts/{cid}           → VendorContactDto            (full)
  *   DELETE /vendors/web/{id}/contacts/{cid}           → ApiResponse                 (ack only)
- *   GET    /vendors/web/{id}/tax-identifiers          → VendorTaxIdentifierDto[]    (full)
+ *   GET    /vendors/web/{id}/tax-identifiers          → PageVendorTaxIdentifierDto (every page read)
  *   POST   /vendors/web/{id}/tax-identifiers          → VendorTaxIdentifierDto      (full)
  *   PATCH  /vendors/web/{id}/tax-identifiers/{tid}    → VendorTaxIdentifierDto      (full)
  *   DELETE /vendors/web/{id}/tax-identifiers/{tid}    → ApiResponse                 (ack only)
- *   GET    /vendors/web/{id}/bank-accounts            → VendorBankAccountDto[]      (full)
+ *   GET    /vendors/web/{id}/bank-accounts            → PageVendorBankAccountDto (every page read)
  *   POST   /vendors/web/{id}/bank-accounts            → VendorBankAccountDto        (full)
  *   PATCH  /vendors/web/{id}/bank-accounts/{aid}      → VendorBankAccountDto        (full)
  *   DELETE /vendors/web/{id}/bank-accounts/{aid}      → ApiResponse                 (ack only)
@@ -236,14 +236,20 @@ export const vendorService = {
   /**
    * Searches vendors by name.
    *
-   * `GET /vendors/web/search?name` → `VendorDto[]` (full).
+   * `GET /vendors/web/search?name`, page by page.
    *
    * @param name - Substring to match against vendor names.
    * @returns A resolved array of matching {@link Vendor} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
   async search(name: string): Promise<Vendor[]> {
-    const data = await api.get<Raw[]>('/vendors/web/search', { name });
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>('/vendors/web/search', {
+        name,
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     return safeParseVendors(data);
   },
 
@@ -327,14 +333,19 @@ export const vendorService = {
   /**
    * Fetches every contact for one vendor.
    *
-   * `GET /vendors/web/{vendorId}/contacts` → `VendorContactDto[]` (full).
+   * `GET /vendors/web/{vendorId}/contacts`, page by page.
    *
    * @param vendorId - Surrogate ID of the vendor.
    * @returns A resolved array of {@link VendorContact} objects.
    * @throws {ApiError} On non-2xx response.
    */
   async getContacts(vendorId: number): Promise<VendorContact[]> {
-    const data = await api.get<Raw>(`/vendors/web/${vendorId}/contacts`);
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/vendors/web/${vendorId}/contacts`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     const items = extractArray(data);
     return items.map((c: Raw) => parseVendorContact(c));
   },
@@ -404,15 +415,19 @@ export const vendorService = {
   /**
    * Fetches every tax identifier for one vendor.
    *
-   * `GET /vendors/web/{vendorId}/tax-identifiers` →
-   * `VendorTaxIdentifierDto[]` (full).
+   * `GET /vendors/web/{vendorId}/tax-identifiers`, page by page.
    *
    * @param vendorId - Surrogate ID of the vendor.
    * @returns A resolved array of {@link VendorTaxIdentifier} objects.
    * @throws {ApiError} On non-2xx response.
    */
   async getTaxIdentifiers(vendorId: number): Promise<VendorTaxIdentifier[]> {
-    const data = await api.get<Raw>(`/vendors/web/${vendorId}/tax-identifiers`);
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/vendors/web/${vendorId}/tax-identifiers`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     const items = extractArray(data);
     return items.map((t: Raw) => ({ id: t.id, type: t.type, value: t.value }));
   },
@@ -483,15 +498,19 @@ export const vendorService = {
   /**
    * Fetches every bank account for one vendor.
    *
-   * `GET /vendors/web/{vendorId}/bank-accounts` →
-   * `VendorBankAccountDto[]` (full).
+   * `GET /vendors/web/{vendorId}/bank-accounts`, page by page.
    *
    * @param vendorId - Surrogate ID of the vendor.
    * @returns A resolved array of {@link VendorBankAccount} objects.
    * @throws {ApiError} On non-2xx response.
    */
   async getBankAccounts(vendorId: number): Promise<VendorBankAccount[]> {
-    const data = await api.get<Raw>(`/vendors/web/${vendorId}/bank-accounts`);
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/vendors/web/${vendorId}/bank-accounts`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     const items = extractArray(data);
     return items.map((b: Raw) => parseVendorBankAccount(b));
   },

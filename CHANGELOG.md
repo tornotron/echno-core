@@ -7,6 +7,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+## [v15.10.0] - 2026-12-30
+
 - `parseAttendanceProfile` reads `defaultShiftId` from the backend's `defaultShiftTiming`
   object. It read a field the backend never sends, so the saved default shift was always empty
   (echno-web#673).
@@ -16,6 +18,14 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   `GET /project/web/organization/{id}`, which the backend does not serve. They now return the
   same list as `projectService.getAll` (the caller's tenant; the id is ignored) and are
   deprecated in favour of `getAll` and `useProjects`.
+- The vendor, material consumption and purchase order item lists read the shared page
+  envelope (echno-backend#918), and follow every page so a caller still gets the whole
+  list. A bare array from an older backend still reads as the whole list:
+  - `vendorService.search`, `getContacts`, `getTaxIdentifiers` and `getBankAccounts`.
+  - `materialConsumptionService.getByMaterial`, `getByType`, `getByTask` and
+    `getByDateRange`.
+  - `purchaseOrderItemsService.getByPurchaseOrder` and `getByMaterial`. Earlier versions
+    read these two as empty once the backend answers with the envelope.
 
 ## [v15.9.0] - 2026-12-27
 

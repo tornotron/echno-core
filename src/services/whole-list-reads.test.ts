@@ -437,3 +437,58 @@ describe('the project, finance and issue lists moved onto the envelope', () => {
     expect(get.mock.calls).toHaveLength(1);
   });
 });
+
+describe('procurement reads of a whole list', () => {
+  let get: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => get?.mockRestore());
+
+  const reads = async () => {
+    const { vendorService } = await import('./vendor-service');
+    const { materialConsumptionService } =
+      await import('./material-consumption-service');
+    const { purchaseOrderItemsService } =
+      await import('./purchase-order-items-service');
+    return [
+      () => vendorService.search('cement'),
+      () => vendorService.getContacts(1),
+      () => vendorService.getTaxIdentifiers(1),
+      () => vendorService.getBankAccounts(1),
+      () => materialConsumptionService.getByMaterial(1),
+      () => materialConsumptionService.getByType('TRANSFERRED' as never),
+      () => materialConsumptionService.getByTask(1),
+      () => materialConsumptionService.getByDateRange('a', 'b'),
+      () => purchaseOrderItemsService.getByPurchaseOrder(1),
+      () => purchaseOrderItemsService.getByMaterial(1),
+    ];
+  };
+
+  test('each asks for the second page when the first says there is one', async () => {
+    for (const read of await reads()) {
+      get = spyOn(api, 'get').mockImplementation((async (
+        _path: string,
+        params: { pageNo: number }
+      ) => envelope(params.pageNo, 2, [])) as never);
+      // An empty page ends the walk, so give page 0 a row the parser never sees.
+      get.mockImplementationOnce((async () => ({
+        ...envelope(0, 2, []),
+        content: [null],
+      })) as never);
+
+      await read().catch(() => undefined);
+
+      expect(
+        get.mock.calls.map(
+          (call: unknown[]) => (call[1] as { pageNo: number }).pageNo
+        )
+      ).toEqual([0, 1]);
+      get.mockRestore();
+    }
+  });
+
+  test('a bare array from an older backend still reads', async () => {
+    get = spyOn(api, 'get').mockResolvedValue([] as never);
+    for (const read of await reads()) {
+      expect(await read()).toEqual([]);
+    }
+  });
+});
