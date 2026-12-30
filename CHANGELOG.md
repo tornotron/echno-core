@@ -24,6 +24,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   `useCreateDraftInvoice` and `useSubmitConstructionInvoice`, which number an invoice), and the types `DocumentsIssuedReport`, `DocumentsIssuedRow`,
   `DocumentsIssuedSeries` with their parsers. One row per series and number shape, with the
   first and last number, the total, cancelled and draft counts, and the net issued.
+  `excludedLinkedCount` on a customer invoice row counts the AR invoices raised from an approved
+  construction invoice, which are its receivable record and are left out of the counts.
 
 ## [v15.14.0] - 2026-12-30
 
