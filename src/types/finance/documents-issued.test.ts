@@ -18,6 +18,7 @@ const ROW = {
   cancelledCount: 1,
   draftCount: 0,
   netIssued: 3,
+  excludedLinkedCount: 1,
 };
 
 describe('documents-issued summary', () => {
@@ -31,6 +32,7 @@ describe('documents-issued summary', () => {
     expect(report.rows).toHaveLength(1);
     expect(report.rows[0].series).toBe(DocumentsIssuedSeries.INVOICE);
     expect(report.rows[0].netIssued).toBe(3);
+    expect(report.rows[0].excludedLinkedCount).toBe(1);
   });
 
   test('an empty range parses to no rows', () => {
@@ -48,6 +50,9 @@ describe('documents-issued summary', () => {
   test('a blank, null or missing count is refused, not read as zero', () => {
     for (const bad of ['', null, false, undefined]) {
       expect(() => parseDocumentsIssuedReport({ rows: [{ ...ROW, draftCount: bad }] })).toThrow();
+      expect(() =>
+        parseDocumentsIssuedReport({ rows: [{ ...ROW, excludedLinkedCount: bad }] })
+      ).toThrow();
     }
   });
 

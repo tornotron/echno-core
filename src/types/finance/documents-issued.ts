@@ -31,9 +31,9 @@ export interface DocumentsIssuedRow {
   seriesLabel: string;
   /** The shape every number on the row shares, for example `SCH/NNNN/YYYY`. */
   numberShape: string;
-  /** The lowest number on the row, by sequence. */
+  /** The lowest number on the row, by sequence; empty when every document was excluded. */
   firstNumber: string;
-  /** The highest number on the row, by sequence. */
+  /** The highest number on the row, by sequence; empty when every document was excluded. */
   lastNumber: string;
   /** Documents on the row dated in the range, cancelled and draft ones included. */
   totalIssued: number;
@@ -43,6 +43,14 @@ export interface DocumentsIssuedRow {
   draftCount: number;
   /** Total less cancelled. */
   netIssued: number;
+  /**
+   * Customer invoices of this shape and range raised automatically when a
+   * sales or service construction invoice was approved. They are that
+   * construction invoice's receivable record, not a tax invoice of their own,
+   * so they are left out of every count above. Always 0 on a construction
+   * invoice row.
+   */
+  excludedLinkedCount: number;
 }
 
 /** The documents-issued summary for a date range. */
@@ -68,6 +76,7 @@ const DocumentsIssuedRowSchema = z.object({
   cancelledCount: count,
   draftCount: count,
   netIssued: count,
+  excludedLinkedCount: count,
 });
 
 const DocumentsIssuedReportSchema = z.object({
@@ -95,6 +104,7 @@ export function parseDocumentsIssuedRow(json: unknown): DocumentsIssuedRow {
     cancelledCount: raw.cancelledCount,
     draftCount: raw.draftCount,
     netIssued: raw.netIssued,
+    excludedLinkedCount: raw.excludedLinkedCount,
   };
 }
 
