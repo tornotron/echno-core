@@ -19,8 +19,9 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   `DOCUMENT_NUMBER_PREVIEW_FAMILIES` and `GST_INVOICE_NUMBER_MAX_LENGTH`.
 - GST documents-issued summary for GSTR-1 Table 13 (echno-backend#1264):
   `financeReportsService.documentsIssued(fromDate, toDate)` against
-  `GET /finance/reports/web/documents-issued`, the hook `useDocumentsIssued`, the key
-  `financeKeys.documentsIssued`, and the types `DocumentsIssuedReport`, `DocumentsIssuedRow`,
+  `GET /finance/reports/web/documents-issued`, the hook `useDocumentsIssued`, the keys
+  `financeKeys.documentsIssued` and `financeKeys.documentsIssuedAll` (invalidated by
+  `useCreateDraftInvoice` and `useSubmitConstructionInvoice`, which number an invoice), and the types `DocumentsIssuedReport`, `DocumentsIssuedRow`,
   `DocumentsIssuedSeries` with their parsers. One row per series and number shape, with the
   first and last number, the total, cancelled and draft counts, and the net issued.
 

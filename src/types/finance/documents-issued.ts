@@ -55,7 +55,8 @@ export interface DocumentsIssuedReport {
   rows: DocumentsIssuedRow[];
 }
 
-const count = z.coerce.number().int().nonnegative();
+// Strict numbers: a coerced blank, null or boolean would read as 0.
+const count = z.number().int().nonnegative();
 
 const DocumentsIssuedRowSchema = z.object({
   series: z.enum(DocumentsIssuedSeries),
@@ -65,7 +66,7 @@ const DocumentsIssuedRowSchema = z.object({
   lastNumber: nullableString,
   totalIssued: count,
   cancelledCount: count,
-  draftCount: count.nullish(),
+  draftCount: count,
   netIssued: count,
 });
 
@@ -76,8 +77,9 @@ const DocumentsIssuedReportSchema = z.object({
 });
 
 /**
- * Parses one raw row. The counts are required: a row without them could not
- * be filed, so it is a parse failure rather than a row of zeros.
+ * Parses one raw row. The counts are required numbers: a row without them,
+ * or with a blank or null in their place, could not be filed, so it is a
+ * parse failure rather than a row of zeros.
  *
  * @throws {ZodError} When the series is unknown or a required count is missing.
  */
@@ -91,7 +93,7 @@ export function parseDocumentsIssuedRow(json: unknown): DocumentsIssuedRow {
     lastNumber: raw.lastNumber ?? '',
     totalIssued: raw.totalIssued,
     cancelledCount: raw.cancelledCount,
-    draftCount: raw.draftCount ?? 0,
+    draftCount: raw.draftCount,
     netIssued: raw.netIssued,
   };
 }

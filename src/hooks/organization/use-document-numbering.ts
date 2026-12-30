@@ -36,9 +36,9 @@ export function useDocumentNumbering(id: number, enabled = true) {
 /**
  * Sets the organization's prefix and month flag.
  *
- * On success the stored settings, with the backend's own examples, are
- * written straight into the query cache, so the form shows what was saved
- * without a refetch.
+ * On success any read in flight is cancelled and the stored settings, with
+ * the backend's own examples, are written straight into the query cache, so
+ * the form shows what was saved without a refetch.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts
  *   `{ id: number; data: DocumentNumberingUpdateRequest }`.
@@ -49,11 +49,12 @@ export function useSetDocumentNumbering() {
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: DocumentNumberingUpdateRequest }) =>
       organizationService.setDocumentNumbering(id, data),
-    onSuccess: (stored) => {
-      queryClient.setQueryData(
-        organizationKeys.documentNumbering(stored.organizationId),
-        stored
-      );
+    onSuccess: async (stored) => {
+      const queryKey = organizationKeys.documentNumbering(stored.organizationId);
+      // A read already in flight carries the settings from before the save;
+      // stopped first, so it cannot land on top of what was stored.
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, stored);
     },
   });
 }
