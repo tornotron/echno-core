@@ -45,6 +45,12 @@ describe('documents-issued summary', () => {
       .rejects.toBeInstanceOf(ApiError);
   });
 
+  test('a blank, null or missing count is refused, not read as zero', () => {
+    for (const bad of ['', null, false, undefined]) {
+      expect(() => parseDocumentsIssuedReport({ rows: [{ ...ROW, draftCount: bad }] })).toThrow();
+    }
+  });
+
   test('an unknown series is refused', () => {
     expect(() => parseDocumentsIssuedReport({ rows: [{ ...ROW, series: 'CREDIT_NOTE' }] })).toThrow();
   });

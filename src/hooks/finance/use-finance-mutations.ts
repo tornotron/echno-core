@@ -354,6 +354,8 @@ function invalidateInvoiceLists(queryClient: QueryClient): void {
  *   from the returned DTO.
  * - invalidates the invoice lists, which now hold one row fewer than the
  *   server. A draft posts no journal entry, so ledger reports are unaffected.
+ * - invalidates the GST documents-issued summary: the draft takes the next
+ *   number of the invoice series, and the summary counts it.
  *
  * @returns A TanStack `UseMutationResult` whose mutate function accepts a
  *   {@link CreateInvoiceRequest}.
@@ -367,6 +369,9 @@ export const useCreateDraftInvoice = () => {
     onSuccess: (invoice) => {
       queryClient.setQueryData(financeKeys.invoice(invoice.id), invoice);
       invalidateInvoiceLists(queryClient);
+      queryClient.invalidateQueries({
+        queryKey: financeKeys.documentsIssuedAll(),
+      });
     },
     onError: (error) => logger.error('Failed to create draft invoice:', error),
   });
@@ -503,7 +508,9 @@ export const useRecordPayment = () => {
  * - `invalidateQueries(financeKeys.constructionInvoices())` is kept: list caches
  *   are keyed by filters that include status and cannot be spliced.
  *
- * No reports invalidation: submitting posts no journal entry.
+ * No ledger reports invalidation: submitting posts no journal entry. The GST
+ * documents-issued summary is invalidated, since a submit that approves at
+ * once raises a numbered AR invoice for a sales or service invoice.
  *
  * @returns A TanStack `UseMutationResult` whose mutate function accepts the
  *   invoice UUID.
@@ -520,6 +527,9 @@ export const useSubmitConstructionInvoice = () => {
       );
       queryClient.invalidateQueries({
         queryKey: financeKeys.constructionInvoices(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: financeKeys.documentsIssuedAll(),
       });
     },
     onError: (error) =>

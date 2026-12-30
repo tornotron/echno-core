@@ -136,6 +136,8 @@ export const financeKeys = {
     [...financeKeys.reports(), 'profit-and-loss', fromDate, toDate] as const,
   balanceSheet: (asOfDate: string) =>
     [...financeKeys.reports(), 'balance-sheet', asOfDate] as const,
+  documentsIssuedAll: () =>
+    [...financeKeys.reports(), 'documents-issued'] as const,
   documentsIssued: (fromDate: string, toDate: string) =>
-    [...financeKeys.reports(), 'documents-issued', fromDate, toDate] as const,
+    [...financeKeys.documentsIssuedAll(), fromDate, toDate] as const,
 };
