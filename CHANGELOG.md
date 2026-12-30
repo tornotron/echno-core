@@ -5,6 +5,22 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.14.0] - 2026-12-30
+
+- Client remarks (echno-backend `/client-remarks/web`): a client or owner leaves a remark on a
+  task, inspection or bill they can see, it goes to the person responsible for the item, and
+  while it is open the organization may hold staff changes to the item until it is resolved
+  with a note. `clientRemarksService` (`create`, `resolve`, `getById`, `listForItem`,
+  `listForProject`, `getSetting`, `setSetting`), the hooks `useItemClientRemarks`,
+  `useOpenItemClientRemarks`, `useProjectClientRemarks`, `useClientRemark`,
+  `useClientRemarksSetting`, `useCreateClientRemark`, `useResolveClientRemark` and
+  `useSetClientRemarksSetting`, the key factory `clientRemarkKeys`, and the types in
+  `client-remarks/types` (`ClientRemark`, `ClientRemarkItemType`, `ClientRemarkStatus`, the
+  create and resolve payloads, the list filters, `ClientRemarksSetting` and
+  `CLIENT_REMARK_TEXT_MAX`).
+- `readClientRemarkHold` reads the 409 the server answers a held write with (`code:
+  "CLIENT_REMARK_OPEN"`, title `Client Remark Open`) into the message, remark id and item, so
+  a screen can name the remark.
 ## [v15.13.0] - 2026-12-30
 
 - Payment reversals (echno-backend#1257): `paymentReversalsService` (`request`, `list`,

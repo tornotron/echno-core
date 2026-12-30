@@ -146,6 +146,12 @@ export * from './types/payment-reversals';
 export * from './services/payment-reversals-service';
 export * from './hooks/payment-reversals';
 
+// Client remarks: a client or owner's comment on a task, inspection or bill,
+// routed to the person responsible and resolved with a note
+export * from './types/client-remarks';
+export * from './services/client-remarks-service';
+export * from './hooks/client-remarks';
+
 
 // Shift Timings
 export * from './types/shift-timing';
