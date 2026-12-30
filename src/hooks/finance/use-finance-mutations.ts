@@ -453,6 +453,8 @@ export interface RecordPaymentArgs {
  * - `invalidateQueries(financeKeys.invoice(invoiceId))` — kept, once per
  *   allocation with a non-null `invoiceId`: each allocated invoice's
  *   status/balance changed and must be refetched.
+ * - `invalidateQueries(financeKeys.payments() + 'list')`: every payment list
+ *   may now hold the new payment.
  * - `invalidateQueries(financeKeys.reports())` — kept: recording a receipt
  *   posts a journal entry, so ledger reports are recomputed server-side.
  *
@@ -477,6 +479,10 @@ export const useRecordPayment = () => {
       }
       // The lists show each invoice's status and balance.
       invalidateInvoiceLists(queryClient);
+      // The payment lists gain a row and cannot be spliced: they are keyed by filters.
+      queryClient.invalidateQueries({
+        queryKey: [...financeKeys.payments(), 'list'],
+      });
       // Recording a receipt posts a journal entry → reports are stale.
       queryClient.invalidateQueries({ queryKey: financeKeys.reports() });
     },

@@ -13,7 +13,7 @@
  *   detail (`bankAccount`).
  * - `['finance', 'customers', …]` — list (`customersList`), detail (`customer`).
  * - `['finance', 'invoices', …]` — list (`invoicesList`), detail (`invoice`).
- * - `['finance', 'payments', …]` — detail (`payment`).
+ * - `['finance', 'payments', …]` — list (`paymentsList`), detail (`payment`).
  * - `['finance', 'expenses', …]` — list (`expensesList`), page (`expensesPage`),
  *   detail (`expense`).
  * - `['finance', 'receipts', …]` — list (`receiptsList`), page (`receiptsPage`),
@@ -32,6 +32,7 @@ import type { CustomerListParams } from '../../services/finance-customer-service
 import type { ConstructionInvoiceListParams } from '../../services/finance-construction-invoice-service';
 import type { ExpensePageParams } from '../../services/finance-expense-service';
 import type { InvoiceListParams } from '../../services/finance-invoice-service';
+import type { PaymentListParams } from '../../services/finance-payment-service';
 import type { ReceiptPageParams } from '../../services/finance-receipt-service';
 
 export const financeKeys = {
@@ -67,6 +68,8 @@ export const financeKeys = {
 
   // Payments
   payments: () => [...financeKeys.all, 'payments'] as const,
+  paymentsList: (params?: PaymentListParams) =>
+    [...financeKeys.payments(), 'list', params ?? {}] as const,
   payment: (id: string) => [...financeKeys.payments(), 'detail', id] as const,
 
   // Construction invoices

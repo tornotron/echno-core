@@ -53,6 +53,7 @@ const PaymentReversalResponseSchema = z.object({
   reversalJournalEntryId: nullableString,
   createdAt: nullableString,
   updatedAt: nullableString,
+  billId: nullableString,
 });
 
 /** A request to reverse one posted payment, with the approvals and decision taken on it. */
@@ -128,6 +129,13 @@ export interface PaymentReversal {
 
   /** ISO 8601 timestamp the row was last written. */
   updatedAt?: string;
+
+  /**
+   * The contractor bill a `CONTRACT_BILL_PAYMENT` pays, for a link to the
+   * bill. Absent for the other kinds, which name no single bill, and from a
+   * backend that predates the field.
+   */
+  billId?: string;
 }
 
 function asPaymentType(raw: unknown): ReversiblePaymentType {
@@ -181,5 +189,6 @@ export function parsePaymentReversal(json: unknown): PaymentReversal {
     reversalJournalEntryId: raw.reversalJournalEntryId ?? undefined,
     createdAt: raw.createdAt ?? undefined,
     updatedAt: raw.updatedAt ?? undefined,
+    billId: raw.billId ?? undefined,
   };
 }
