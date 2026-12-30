@@ -13,6 +13,8 @@
  * - `['organizations', 'detail', id]` — single organization detail.
  * - `['organizations', 'detail', id, 'dataset-consent']` — the organization's
  *   dataset-consent flag.
+ * - `['organizations', 'detail', id, 'document-numbering']` — the
+ *   organization's document numbering prefix and month flag.
  *
  * @see {@link useOrganizations}
  * @see {@link useOrganizationSummaries}
@@ -25,4 +27,6 @@ export const organizationKeys = {
   detail: (id: number) => [...organizationKeys.all, 'detail', id] as const,
   datasetConsent: (id: number) =>
     [...organizationKeys.detail(id), 'dataset-consent'] as const,
+  documentNumbering: (id: number) =>
+    [...organizationKeys.detail(id), 'document-numbering'] as const,
 };

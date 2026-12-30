@@ -559,3 +559,21 @@ export const useBalanceSheet = (asOfDate: string) =>
     enabled: !!asOfDate,
     ...standardQueryOptions,
   });
+
+/**
+ * Fetches the GST documents-issued summary (GSTR-1 Table 13) for a date range.
+ *
+ * Uses the **standard** query profile (`staleTime` 60 s, `gcTime` 5 min).
+ * Disabled until both dates are truthy.
+ *
+ * @param fromDate - Range start (`YYYY-MM-DD`).
+ * @param toDate - Range end (`YYYY-MM-DD`).
+ * @returns A TanStack `UseQueryResult` wrapping the documents-issued summary.
+ */
+export const useDocumentsIssued = (fromDate: string, toDate: string) =>
+  useQuery({
+    queryKey: financeKeys.documentsIssued(fromDate, toDate),
+    queryFn: () => financeReportsService.documentsIssued(fromDate, toDate),
+    enabled: !!fromDate && !!toDate,
+    ...standardQueryOptions,
+  });
