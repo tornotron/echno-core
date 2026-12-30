@@ -7,6 +7,8 @@
  * - `['member-invitations', 'detail', id]`: one invitation.
  * - `['member-invitations', 'assignable-roles']`: every role the caller may
  *   give in an invitation.
+ * - `['member-invitations', 'bulk-imports', params]`: one page of the bulk
+ *   import history. Under the prefix, so a bulk send refreshes it.
  *
  * Every mutation invalidates `memberInvitationsKeys.all`, so a create, resend
  * or revoke refreshes every list page and any open detail in one sweep. An
@@ -14,6 +16,7 @@
  * one organization.
  */
 import type { MemberInvitationListParams } from '../../types/member-invitations/member-invitations';
+import type { BulkMemberInvitationImportListParams } from '../../types/member-invitations/bulk-member-invitations';
 
 export const memberInvitationsKeys = {
   all: ['member-invitations'] as const,
@@ -23,4 +26,6 @@ export const memberInvitationsKeys = {
   details: () => [...memberInvitationsKeys.all, 'detail'] as const,
   detail: (id: string) => [...memberInvitationsKeys.details(), id] as const,
   assignableRoles: () => [...memberInvitationsKeys.all, 'assignable-roles'] as const,
+  bulkImports: (params: BulkMemberInvitationImportListParams = {}) =>
+    [...memberInvitationsKeys.all, 'bulk-imports', params] as const,
 };

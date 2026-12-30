@@ -15,6 +15,7 @@
  * | GET | `/invitations/web/bulk/template` | `.xlsx` bytes |
  * | POST | `/invitations/web/bulk/preview` (multipart `file`) | `BulkInvitationPreviewDto` |
  * | POST | `/invitations/web/bulk` | `BulkInvitationResultDto` |
+ * | GET | `/invitations/web/bulk/imports?page&size` | `PageResponse<BulkInvitationImportDto>`, newest first |
  *
  * Every endpoint needs the team area's `invite` permission across the
  * organization (System Admin and HR Admin hold it). Listing the assignable
@@ -30,7 +31,7 @@
 
 import { api, ApiError } from '../lib/api/api-client';
 import { logger } from '../lib/logger';
-import { readAllPages } from '../lib/utils/page';
+import { PageOf, parsePage, readAllPages } from '../lib/utils/page';
 import {
   CreateMemberInvitationRequest,
   MemberInvitation,
@@ -41,10 +42,13 @@ import {
   parseMemberInvitationAssignableRole,
 } from '../types/member-invitations/member-invitations';
 import {
+  BulkMemberInvitationImport,
+  BulkMemberInvitationImportListParams,
   BulkMemberInvitationPreview,
   BulkMemberInvitationRequest,
   BulkMemberInvitationResult,
   bulkMemberInvitationRequestToJson,
+  parseBulkMemberInvitationImport,
   parseBulkMemberInvitationPreview,
   parseBulkMemberInvitationResult,
 } from '../types/member-invitations/bulk-member-invitations';
@@ -199,6 +203,8 @@ export const memberInvitationsService = {
    *
    * `POST /invitations/web/bulk` → `BulkInvitationResultDto`
    *
+   * The request's `fileName`, when given, is kept in the import history.
+   *
    * @throws {ApiError} 400 for no rows, more than 500, or no reporting
    *   manager where one is needed; 403 if the caller may not invite or may
    *   not give the role; 404 if the role is not in this organization.
@@ -210,6 +216,37 @@ export const memberInvitationsService = {
     } catch (error) {
       logger.error('Failed to parse the bulk invitation result:', error);
       throw new ApiError('Failed to process the result. Please try again.', 422);
+    }
+  },
+
+  /**
+   * Fetches one page of the organization's bulk invitation imports, newest
+   * first: when each list was sent, by whom, from which file, and how many
+   * rows were sent, failed and skipped.
+   *
+   * `GET /invitations/web/bulk/imports?page&size` →
+   * `PageResponse<BulkInvitationImportDto>`
+   *
+   * @param params - Optional zero-based `page` and `size`; the backend
+   *   defaults to the first page of ten.
+   * @throws {ApiError} 403 if the caller may not invite; 422 if an entry
+   *   cannot be read.
+   */
+  async listBulkImports(
+    params: BulkMemberInvitationImportListParams = {}
+  ): Promise<PageOf<BulkMemberInvitationImport>> {
+    const query: Record<string, number> = {};
+    if (params.page !== undefined) query.page = params.page;
+    if (params.size !== undefined) query.size = params.size;
+    const data = await api.get<ApiResponse>(`${BASE}/bulk/imports`, query);
+    try {
+      return parsePage(data, (rows) => rows.map(parseBulkMemberInvitationImport), {
+        page: params.page,
+        size: params.size,
+      });
+    } catch (error) {
+      logger.error('Failed to parse the bulk invitation imports:', error);
+      throw new ApiError('Failed to process the import history. Please try again.', 422);
     }
   },
 };
