@@ -140,6 +140,12 @@ export * from './types/document-reversals';
 export * from './services/document-reversals-service';
 export * from './hooks/document-reversals';
 
+// Payment reversals: request / approve (once or twice) / reject / cancel for
+// customer receipts, construction payment vouchers and contractor bill payments
+export * from './types/payment-reversals';
+export * from './services/payment-reversals-service';
+export * from './hooks/payment-reversals';
+
 
 // Shift Timings
 export * from './types/shift-timing';

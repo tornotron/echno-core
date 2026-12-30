@@ -5,6 +5,24 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.13.0] - 2026-12-30
+
+- Payment reversals (echno-backend#1257): `paymentReversalsService` (`request`, `list`,
+  `getById`, `approve`, `secondApprove`, `reject`, `cancel`) against
+  `/finance/payment-reversals/web`, the hooks `usePaymentReversals`, `usePaymentReversal`,
+  `useRequestPaymentReversal`, `useApprovePaymentReversal`, `useSecondApprovePaymentReversal`,
+  `useRejectPaymentReversal` and `useCancelPaymentReversal`, the key factory
+  `paymentReversalKeys`, and the types in `payment-reversals/types` (`PaymentReversal`,
+  `PaymentReversalStatus`, `ReversiblePaymentType`, the request and rejection payloads, the
+  list filters, labels, badge colours and `isPaymentReversible`). A project manager raises a
+  request on a posted payment and a finance manager approves it; a payment touching more than
+  one bill needs a second approval from a different person. An executed reversal invalidates
+  the finance and contract billing caches.
+- `Payment` has an optional `status` (`CustomerPaymentStatus.POSTED` or `REVERSED`). It is
+  unset on a payment from a backend that predates the field.
+- `ConstructionPaymentVoucherStatus` has `REVERSED`, for a voucher undone by an approved
+  payment reversal.
+
 ## [v15.12.0] - 2026-12-30
 
 - Bulk invitation import history (echno-backend#865): `memberInvitationsService.listBulkImports`

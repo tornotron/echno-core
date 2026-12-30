@@ -24,6 +24,7 @@ const AllocationSchema = z.object({
 const PaymentSchema = z.object({
   id: z.string().nullish(),
   paymentNumber: nullableString,
+  status: nullableString,
   customerId: nullableString,
   customerName: nullableString,
   paymentDate: backendDate,
@@ -38,6 +39,33 @@ const PaymentSchema = z.object({
 });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+/**
+ * Where a customer payment stands (backend `PaymentDto.status`).
+ *
+ * A payment is written {@link CustomerPaymentStatus.POSTED}. It becomes
+ * {@link CustomerPaymentStatus.REVERSED} once an approved payment reversal
+ * has countered its journal and taken it off its invoices; the payment and
+ * its allocations stay on record.
+ */
+export enum CustomerPaymentStatus {
+  POSTED = 'POSTED',
+  REVERSED = 'REVERSED',
+}
+
+/**
+ * Narrows an untyped backend string to {@link CustomerPaymentStatus}.
+ * Absent or unrecognized reads as `undefined`, so a payment from a backend
+ * that predates the field is not taken for either state.
+ */
+export function parseCustomerPaymentStatus(
+  raw: unknown
+): CustomerPaymentStatus | undefined {
+  return typeof raw === 'string' &&
+    (Object.values(CustomerPaymentStatus) as string[]).includes(raw)
+    ? (raw as CustomerPaymentStatus)
+    : undefined;
+}
 
 /** How much of a payment was applied to a specific invoice. */
 export interface Allocation {
@@ -57,6 +85,11 @@ export interface Payment {
   id: string;
   /** Human-facing payment number. */
   paymentNumber: string;
+  /**
+   * `POSTED` while the payment stands, `REVERSED` once an approved reversal
+   * has undone it. Absent from a backend that predates the field.
+   */
+  status?: CustomerPaymentStatus;
   /** Paying customer. */
   customerId?: string;
   /** Customer name (denormalized). */
@@ -104,6 +137,7 @@ export function parsePayment(json: unknown): Payment {
   return {
     id: parseUuid(raw.id, 'parsePayment.id'),
     paymentNumber: raw.paymentNumber ?? '',
+    status: parseCustomerPaymentStatus(raw.status),
     customerId: raw.customerId ?? undefined,
     customerName: raw.customerName ?? undefined,
     paymentDate: raw.paymentDate ?? undefined,

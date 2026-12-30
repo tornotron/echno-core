@@ -40,6 +40,8 @@ export enum ConstructionPaymentVoucherStatus {
   FAILED = "FAILED",
   CANCELLED = "CANCELLED",
   REFUNDED = "REFUNDED",
+  /** Undone by an approved payment reversal; the voucher stays on record. */
+  REVERSED = "REVERSED",
 }
 
 /** Instrument used to make the payment. */
