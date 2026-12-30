@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 204
+Entry points: 208
 
 ## `@tornotron/echno-core`
 
@@ -221,6 +221,22 @@ Entry points: 204
 - ClassificationRequest
 - ClassMethod
 - ClassRange
+- CLIENT_REMARK_OPEN_CODE
+- CLIENT_REMARK_OPEN_TITLE
+- CLIENT_REMARK_PAGE_SIZE
+- CLIENT_REMARK_TEXT_MAX
+- ClientRemark
+- ClientRemarkHold
+- ClientRemarkItemType
+- clientRemarkItemTypeLabels
+- clientRemarkKeys
+- ClientRemarkListParams
+- clientRemarksService
+- ClientRemarksSetting
+- ClientRemarksSettingUpdateRequest
+- clientRemarksSettingUpdateToJson
+- ClientRemarkStatus
+- clientRemarkStatusLabels
 - ClockEvent
 - clockEventToJson
 - ClockEventType
@@ -287,6 +303,8 @@ Entry points: 204
 - CreateCatalogueRowRequest
 - createCatalogueRowToJson
 - CreateCheckoutSessionRequest
+- CreateClientRemarkRequest
+- createClientRemarkToJson
 - CreateClockEventRequest
 - createClockEventToJson
 - CreateCompanyBankAccountRequest
@@ -668,6 +686,7 @@ Entry points: 204
 - isBimJobActive
 - isBimVersionInProgress
 - isCheckItemAnswered
+- isClientRemarkOpen
 - isEarlyCheckout
 - isEmailChangeOpen
 - isEmailChangePending
@@ -864,6 +883,7 @@ Entry points: 204
 - PackageStage
 - PackageStatus
 - PagedAttendance
+- PagedClientRemarks
 - PagedDocumentReversals
 - PagedEmployee
 - PagedExpense
@@ -933,6 +953,8 @@ Entry points: 204
 - parseChecklistTemplate
 - parseChecklistTemplateItem
 - parseCheckoutSession
+- parseClientRemark
+- parseClientRemarksSetting
 - parseClockEvent
 - parseCoaImportSummary
 - parseCompanyBankAccount
@@ -1204,6 +1226,7 @@ Entry points: 204
 - ProjectBillingListParams
 - ProjectBillingState
 - ProjectBillingSummary
+- ProjectClientRemarkListParams
 - ProjectCostControl
 - ProjectCostControlLine
 - ProjectFieldKey
@@ -1255,6 +1278,7 @@ Entry points: 204
 - RaiseRiskRequest
 - readAllPages
 - readChecklistIncomplete
+- readClientRemarkHold
 - readInspectionChanged
 - readPageMeta
 - readRequiredPhotosMissing
@@ -1315,6 +1339,8 @@ Entry points: 204
 - RequirementStatusRequest
 - RequirementType
 - resolveAttendanceRole
+- ResolveClientRemarkRequest
+- resolveClientRemarkToJson
 - ReverseJournalArgs
 - ReverseJournalRequest
 - REVERSIBLE_PAYMENT_STATUS
@@ -1626,6 +1652,8 @@ Entry points: 204
 - useCheckIn
 - useClassifyIngestDocument
 - useClearPaymentAuthorizer
+- useClientRemark
+- useClientRemarksSetting
 - useCompanyProfile
 - useComplianceMatrix
 - useConfirmAllClassifications
@@ -1647,6 +1675,7 @@ Entry points: 204
 - useCreateBill
 - useCreateBimModel
 - useCreateCheckoutSession
+- useCreateClientRemark
 - useCreateConsumption
 - useCreateCostCategory
 - useCreateCustomer
@@ -1831,6 +1860,7 @@ Entry points: 204
 - useIssuesByTask
 - useIssuesPage
 - useIssueStats
+- useItemClientRemarks
 - useJournalEntries
 - useJournalEntry
 - useLabour
@@ -1878,6 +1908,7 @@ Entry points: 204
 - useObservation
 - useObservationEvidence
 - useObservations
+- useOpenItemClientRemarks
 - useOrganization
 - useOrganizationCalendar
 - useOrganizationRequests
@@ -1918,6 +1949,7 @@ Entry points: 204
 - useProject
 - useProjectActivity
 - useProjectBudget
+- useProjectClientRemarks
 - useProjectCostControl
 - useProjectQualityRequirements
 - useProjects
@@ -1979,6 +2011,7 @@ Entry points: 204
 - useRequestRegularizationByDate
 - useResendMemberInvitation
 - useResolveChangeConflict
+- useResolveClientRemark
 - useRestoreSpatialNode
 - useRetryExtractJob
 - useReturnBill
@@ -2009,6 +2042,7 @@ Entry points: 204
 - useSetAccessUserRoles
 - useSetAttachmentSharing
 - useSetBoqTarget
+- useSetClientRemarksSetting
 - useSetDatasetConsent
 - useSetIngestRevision
 - useSetLlmReading
@@ -2539,6 +2573,53 @@ Entry points: 204
 
 - ChecklistTemplateListParams
 - checklistTemplateService
+
+## `@tornotron/echno-core/client-remarks/hooks`
+
+- clientRemarkKeys
+- useClientRemark
+- useClientRemarksSetting
+- useCreateClientRemark
+- useItemClientRemarks
+- useOpenItemClientRemarks
+- useProjectClientRemarks
+- useResolveClientRemark
+- useSetClientRemarksSetting
+
+## `@tornotron/echno-core/client-remarks/hooks/keys`
+
+- clientRemarkKeys
+
+## `@tornotron/echno-core/client-remarks/services`
+
+- CLIENT_REMARK_PAGE_SIZE
+- clientRemarksService
+- PagedClientRemarks
+
+## `@tornotron/echno-core/client-remarks/types`
+
+- CLIENT_REMARK_OPEN_CODE
+- CLIENT_REMARK_OPEN_TITLE
+- CLIENT_REMARK_TEXT_MAX
+- ClientRemark
+- ClientRemarkHold
+- ClientRemarkItemType
+- clientRemarkItemTypeLabels
+- ClientRemarkListParams
+- ClientRemarksSetting
+- ClientRemarksSettingUpdateRequest
+- clientRemarksSettingUpdateToJson
+- ClientRemarkStatus
+- clientRemarkStatusLabels
+- CreateClientRemarkRequest
+- createClientRemarkToJson
+- isClientRemarkOpen
+- parseClientRemark
+- parseClientRemarksSetting
+- ProjectClientRemarkListParams
+- readClientRemarkHold
+- ResolveClientRemarkRequest
+- resolveClientRemarkToJson
 
 ## `@tornotron/echno-core/contract-billing/hooks`
 

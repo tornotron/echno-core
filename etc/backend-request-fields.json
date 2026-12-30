@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "2edf4e5fdeabbf0793397c7ae6db8e21dfd4fa9f486d6bc6e6d292d5b3a63ff6"
+    "sha256": "d7da4e7072978d7e674b3839c10631423c08c4676bcb79c73864ef2f7e86f147"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -1224,6 +1224,30 @@
       "required": [
         "items",
         "name"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/client-remarks/web": {
+      "schema": "CreateClientRemarkRequest",
+      "fields": [
+        "body",
+        "itemId",
+        "itemType"
+      ],
+      "required": [
+        "body",
+        "itemId",
+        "itemType"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/client-remarks/web/{id}/resolve": {
+      "schema": "ResolveClientRemarkRequest",
+      "fields": [
+        "note"
+      ],
+      "required": [
+        "note"
       ],
       "acceptsAnyField": false
     },
@@ -4916,6 +4940,16 @@
         "organizationWebsite"
       ],
       "required": [],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/organization/web/{id}/client-remarks-setting": {
+      "schema": "ClientRemarksSettingUpdateDto",
+      "fields": [
+        "blockChanges"
+      ],
+      "required": [
+        "blockChanges"
+      ],
       "acceptsAnyField": false
     },
     "PUT /api/v1/organization/web/{id}/dataset-consent": {
