@@ -5,6 +5,18 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.16.0] - 2026-12-31
+
+- Leave proof documents. `leaveService.getRequestDocuments`, `uploadRequestDocuments` and
+  `deleteRequestDocument` list, attach and remove the supporting documents on a leave request
+  (`/leave-requests/web/request-id/{id}/attachments`, echno-backend#1250). A request whose
+  policy needs proof is saved as a draft, has its document attached, then is submitted.
+- `requiresSupportingDocument(policy, calendarDays)` answers whether a leave under a policy
+  needs that document, with the backend's rule: `requiresAttachment`, and either no
+  `attachmentRequiredAfterDays` or a leave longer than it.
+- `LeaveRequest` has optional `attachmentRequired` and `attachmentCount`, read when the
+  backend sends them.
+
 ## [v15.15.0] - 2026-12-30
 
 - Document numbering settings (echno-backend#1260): `organizationService.getDocumentNumbering`

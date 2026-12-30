@@ -1355,6 +1355,7 @@ Entry points: 208
 - RequirementStatus
 - RequirementStatusRequest
 - RequirementType
+- requiresSupportingDocument
 - resolveAttendanceRole
 - ResolveClientRemarkRequest
 - resolveClientRemarkToJson
@@ -4128,6 +4129,7 @@ Entry points: 208
 - parseLeaveRequest
 - parseLeaveTransaction
 - readTreatment
+- requiresSupportingDocument
 - TransactionType
 - UpdateLeavePolicyRequest
 - updateLeavePolicyToJson

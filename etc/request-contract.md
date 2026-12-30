@@ -6,7 +6,7 @@
 
 Checked against `tornotron/echno-backend` `development`, reduced into `etc/backend-request-fields.json` by `scripts/backend-contract.ts`.
 
-Write calls in `src/services`: 271
+Write calls in `src/services`: 272
 
 ## Coverage
 
@@ -17,13 +17,13 @@ Write calls in `src/services`: 271
 | endpoint accepts any field name | 0 |
 | endpoint documents no request body | 0 |
 | endpoint not in the document | 0 |
-| not readable | 18 |
+| not readable | 19 |
 
 ## Findings (0)
 
 None.
 
-## Call sites this pass cannot read (18)
+## Call sites this pass cannot read (19)
 
 Not checked, and not claimed to be. Each one is a place a wrong field name would
 go unnoticed.
@@ -37,6 +37,7 @@ go unnoticed.
 - src/services/contract-billing-service.ts:457  POST /api/v1/contract-billing/web/bills/{}/documents/register  (body is an array, which has no top-level field names)
 - src/services/finance-account-service.ts:223  POST /api/v1/finance/accounts/web/import  (body is a FormData assembled by the caller)
 - src/services/inspection-service.ts:418  POST /api/v1/inspections/web/{}/photos/presign  (body is an array, which has no top-level field names)
+- src/services/leave-service.ts:818  POST /api/v1/leave-requests/web/request-id/{}/attachments  (body is a FormData assembled by the caller)
 - src/services/member-invitations-service.ts:189  POST /api/v1/invitations/web/bulk/preview  (body is a FormData assembled by the caller)
 - src/services/observation-service.ts:357  POST /api/v1/inspections/web/observations/{}/evidence/presign  (body is an array, which has no top-level field names)
 - src/services/observation-service.ts:380  POST /api/v1/inspections/web/observations/{}/evidence/register  (body is an array, which has no top-level field names)
