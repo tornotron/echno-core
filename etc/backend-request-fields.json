@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "c3ac498e124c55f041e925fcb8dfffdf313782833f4165c86e09fdd8d1081a66"
+    "sha256": "e3db0a8c5031f27a7d001c9161c397e0307aa16cb2e6f85008b5d0940e35b476"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -2730,6 +2730,48 @@
       "required": [
         "reason"
       ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/finance/payment-reversals/web": {
+      "schema": "RequestPaymentReversalRequest",
+      "fields": [
+        "paymentId",
+        "paymentType",
+        "reason"
+      ],
+      "required": [
+        "paymentId",
+        "paymentType",
+        "reason"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/finance/payment-reversals/web/{id}/approve": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/finance/payment-reversals/web/{id}/cancel": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/finance/payment-reversals/web/{id}/reject": {
+      "schema": "PaymentReversalRejectionRequest",
+      "fields": [
+        "reason"
+      ],
+      "required": [
+        "reason"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/finance/payment-reversals/web/{id}/second-approval": {
+      "schema": null,
+      "fields": [],
+      "required": [],
       "acceptsAnyField": false
     },
     "POST /api/v1/finance/payments/web": {

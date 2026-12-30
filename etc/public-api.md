@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 200
+Entry points: 204
 
 ## `@tornotron/echno-core`
 
@@ -382,6 +382,7 @@ Entry points: 200
 - CurrentUserAccess
 - Customer
 - CustomerListParams
+- CustomerPaymentStatus
 - CvModel
 - CvModelClass
 - CvModelFamily
@@ -683,6 +684,7 @@ Entry points: 200
 - isModuleDisabled
 - isNcrOverdue
 - isObservationPending
+- isPaymentReversible
 - isPersonsChange
 - isProjectFieldOnProject
 - isQualificationSetByPerson
@@ -845,6 +847,7 @@ Entry points: 200
 - observationSourceLabels
 - offeredScopes
 - OPEN_EMAIL_CHANGE_REFRESH_MS
+- OPEN_PAYMENT_REVERSAL_STATUSES
 - Organization
 - OrganizationFiles
 - organizationKeys
@@ -874,6 +877,7 @@ Entry points: 200
 - PagedMaterials
 - PagedNcrs
 - PagedObservations
+- PagedPaymentReversals
 - PagedReceipt
 - PagedStatusTransition
 - PagedTask
@@ -955,6 +959,7 @@ Entry points: 200
 - parseCostCategory
 - parseCurrentUserAccess
 - parseCustomer
+- parseCustomerPaymentStatus
 - parseCvModel
 - parseCvModelClass
 - parseCvModelFamily
@@ -1071,6 +1076,7 @@ Entry points: 200
 - parsePage
 - parseParseJob
 - parsePayment
+- parsePaymentReversal
 - parsePlan
 - parsePlanFeature
 - parsePositiveInt
@@ -1150,8 +1156,17 @@ Entry points: 200
 - parseWorkSubcategory
 - passedReinspections
 - Payment
+- PAYMENT_REVERSAL_REASON_MAX
+- PAYMENT_REVERSAL_REJECTION_REASON_MAX
 - PAYMENT_TERMS_LABELS
 - PaymentAuthorizerChange
+- PaymentReversal
+- paymentReversalKeys
+- PaymentReversalListParams
+- paymentReversalsService
+- PaymentReversalStatus
+- paymentReversalStatusBadgeColors
+- paymentReversalStatusLabels
 - PaymentTerms
 - PersonnelEntry
 - Plan
@@ -1282,11 +1297,15 @@ Entry points: 200
 - reinspectionService
 - RejectDocumentReversalRequest
 - rejectDocumentReversalToJson
+- RejectPaymentReversalRequest
+- rejectPaymentReversalToJson
 - RejectReason
 - rejectReasonLabels
 - removeMember
 - ReplaceAnnotationsRequest
 - replaceAnnotationsToJson
+- RequestPaymentReversalRequest
+- requestPaymentReversalToJson
 - REQUIRED_PHOTOS_MISSING_TITLE
 - RequiredPhotosMissing
 - RequirementStatus
@@ -1295,8 +1314,11 @@ Entry points: 200
 - resolveAttendanceRole
 - ReverseJournalArgs
 - ReverseJournalRequest
+- REVERSIBLE_PAYMENT_STATUS
 - ReversibleDocumentType
 - reversibleDocumentTypeLabels
+- ReversiblePaymentType
+- reversiblePaymentTypeLabels
 - REVIEW_BATCH_ITEM_STATUSES
 - REVIEW_BATCH_MAX_IDS
 - ReviewBatchItemResult
@@ -1544,6 +1566,7 @@ Entry points: 200
 - useApproveDocumentReversal
 - useApproveEmailChange
 - useApproveLeaveRequest
+- useApprovePaymentReversal
 - useApproverRequests
 - useArchiveIngestPackage
 - useArchiveSpatialNode
@@ -1592,6 +1615,7 @@ Entry points: 200
 - useCancelEmailChange
 - useCancelInvoice
 - useCancelLeaveRequest
+- useCancelPaymentReversal
 - useCancelSiteTransfer
 - useCancelSubscription
 - useChangePlan
@@ -1861,6 +1885,8 @@ Entry points: 200
 - usePackageLlmCalls
 - usePageImage
 - usePaymentAuthorizer
+- usePaymentReversal
+- usePaymentReversals
 - usePendingApprovals
 - usePendingApprovalsCount
 - usePendingRegularizations
@@ -1935,6 +1961,7 @@ Entry points: 200
 - useRejectDocumentReversal
 - useRejectEmailChange
 - useRejectLeaveRequest
+- useRejectPaymentReversal
 - useRemoveEmployeeFromProject
 - useRemoveManager
 - useRemoveToolboxTalkAttendee
@@ -1943,6 +1970,7 @@ Entry points: 200
 - useReplaceBillAdjustments
 - useRequestDocumentReversal
 - useRequestEmailChange
+- useRequestPaymentReversal
 - useRequestRegularization
 - useRequestRegularizationByDate
 - useResendMemberInvitation
@@ -1969,6 +1997,7 @@ Entry points: 200
 - useScheduleReinspectionForDefect
 - useScheduleReinspectionForNcr
 - useSearch
+- useSecondApprovePaymentReversal
 - useSeedDefaultCostCategories
 - useSendableAssets
 - useSetAccessRoleGrantableRoles
@@ -3216,6 +3245,7 @@ Entry points: 200
 - CreateReceiptRequest
 - createReceiptToJson
 - Customer
+- CustomerPaymentStatus
 - Expense
 - ExpenseCategory
 - ExpenseStatus
@@ -3251,6 +3281,7 @@ Entry points: 200
 - parseConstructionPaymentVoucherStatus
 - parseCostCategory
 - parseCustomer
+- parseCustomerPaymentStatus
 - parseExpense
 - parseExpenseCategory
 - parseExpenseStatus
@@ -4218,6 +4249,46 @@ Entry points: 200
 - parseOrganizationSummary
 - UpdateOrganizationRequest
 - updateOrganizationToJson
+
+## `@tornotron/echno-core/payment-reversals/hooks`
+
+- paymentReversalKeys
+- useApprovePaymentReversal
+- useCancelPaymentReversal
+- usePaymentReversal
+- usePaymentReversals
+- useRejectPaymentReversal
+- useRequestPaymentReversal
+- useSecondApprovePaymentReversal
+
+## `@tornotron/echno-core/payment-reversals/hooks/keys`
+
+- paymentReversalKeys
+
+## `@tornotron/echno-core/payment-reversals/services`
+
+- PagedPaymentReversals
+- paymentReversalsService
+
+## `@tornotron/echno-core/payment-reversals/types`
+
+- isPaymentReversible
+- OPEN_PAYMENT_REVERSAL_STATUSES
+- parsePaymentReversal
+- PAYMENT_REVERSAL_REASON_MAX
+- PAYMENT_REVERSAL_REJECTION_REASON_MAX
+- PaymentReversal
+- PaymentReversalListParams
+- PaymentReversalStatus
+- paymentReversalStatusBadgeColors
+- paymentReversalStatusLabels
+- RejectPaymentReversalRequest
+- rejectPaymentReversalToJson
+- RequestPaymentReversalRequest
+- requestPaymentReversalToJson
+- REVERSIBLE_PAYMENT_STATUS
+- ReversiblePaymentType
+- reversiblePaymentTypeLabels
 
 ## `@tornotron/echno-core/project/hooks`
 
