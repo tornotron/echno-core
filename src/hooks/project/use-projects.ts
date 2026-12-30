@@ -137,13 +137,16 @@ export function useProject(id?: number) {
 }
 
 /**
- * Fetches every project under one organization.
+ * Fetches every project of the caller's tenant, as {@link useProjects} does.
+ * The backend takes the organization from the session, so `organizationId`
+ * does not filter the result.
  *
  * Disabled until `organizationId` is truthy; `staleTime` is 5 minutes;
  * retries follow {@link shouldRetry} with exponential backoff capped at
  * 30 s.
  *
- * @param organizationId - Surrogate ID of the organization. Pass
+ * @deprecated Use {@link useProjects}.
+ * @param organizationId - Only gates the query and keys its cache entry. Pass
  *   `undefined` to defer the query.
  * @returns A TanStack `UseQueryResult` wrapping `Project[]`.
  */

@@ -247,19 +247,19 @@ export const projectService = {
   },
 
   /**
-   * Fetches every project under the given organization.
+   * Fetches every project of the caller's tenant, as {@link getAll} does.
    *
-   * `GET /project/web/organization/{organizationId}` → `ProjectDto[]` (full).
+   * The backend takes the organization from the session and publishes no
+   * per-organization route, so `organizationId` is not sent and does not
+   * filter the result.
    *
-   * @param organizationId - Surrogate ID of the organization.
+   * @deprecated Use {@link projectService.getAll}.
+   * @param _organizationId - Ignored.
    * @returns A resolved array of {@link Project} objects.
    * @throws {ApiError} On non-2xx response or unparseable payload.
    */
-  async getByOrganization(organizationId: number): Promise<Project[]> {
-    const data = await api.get<ApiResponse[]>(
-      `/project/web/organization/${organizationId}`
-    );
-    return safeParseProjects(data);
+  async getByOrganization(_organizationId: number): Promise<Project[]> {
+    return projectService.getAll();
   },
 
   /**

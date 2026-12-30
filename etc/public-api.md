@@ -1869,7 +1869,7 @@ Entry points: 200
 - useProjectQualityRequirements
 - useProjects
 - useProjectsByEmployee
-- useProjectsByOrganization
+- useProjectsByOrganization  [deprecated]
 - useProjectSettings
 - useProjectStats
 - useProjectSummaries
@@ -4186,7 +4186,7 @@ Entry points: 200
 - useProjectActivity
 - useProjects
 - useProjectsByEmployee
-- useProjectsByOrganization
+- useProjectsByOrganization  [deprecated]
 - useProjectStats
 - useProjectSummaries
 - useRemoveEmployeeFromProject
