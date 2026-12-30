@@ -159,6 +159,18 @@ Entry points: 200
 - BoqWbsElement
 - BoqWbsResult
 - BudgetAllocation
+- BULK_MEMBER_INVITATION_COLUMNS
+- BULK_MEMBER_INVITATION_MAX_FILE_BYTES
+- BULK_MEMBER_INVITATION_MAX_ROWS
+- BulkMemberInvitationOutcome
+- BulkMemberInvitationPreview
+- BulkMemberInvitationPreviewRow
+- BulkMemberInvitationRequest
+- bulkMemberInvitationRequestToJson
+- BulkMemberInvitationResult
+- BulkMemberInvitationResultRow
+- BulkMemberInvitationRow
+- BulkMemberInvitationRowStatus
 - CalculateDays
 - CalculateDaysResponse
 - calculateDistance
@@ -904,6 +916,8 @@ Entry points: 200
 - parseBoqSheetSummary
 - parseBoqWbsResult
 - parseBudgetAllocation
+- parseBulkMemberInvitationPreview
+- parseBulkMemberInvitationResult
 - parseCandidate
 - parseCheckItemStatus
 - parseChecklistTemplate
@@ -1222,6 +1236,7 @@ Entry points: 200
 - readPageMeta
 - readRequiredPhotosMissing
 - readTreatment
+- readyBulkMemberInvitationRows
 - realtimeQueryOptions
 - Receipt
 - ReceiptPageParams
@@ -1771,6 +1786,7 @@ Entry points: 200
 - useInventoryTransactionsByStorageLocation
 - useInventoryTransactionsByStorageLocationAndMaterial
 - useInventoryTransactionsByType
+- useInviteBulkMemberInvitations
 - useIssue
 - useIssueComment
 - useIssueComments
@@ -1856,6 +1872,7 @@ Entry points: 200
 - usePresignBimSource
 - usePresignCompanyEvidence
 - usePresignIngestDocument
+- usePreviewBulkMemberInvitations
 - usePreviewWbsImport
 - useProcessRegularization
 - useProfitAndLoss
@@ -4056,9 +4073,11 @@ Entry points: 200
 
 - memberInvitationsKeys
 - useCreateMemberInvitation
+- useInviteBulkMemberInvitations
 - useMemberInvitation
 - useMemberInvitationAssignableRoles
 - useMemberInvitations
+- usePreviewBulkMemberInvitations
 - useResendMemberInvitation
 - useRevokeMemberInvitation
 
@@ -4072,6 +4091,18 @@ Entry points: 200
 
 ## `@tornotron/echno-core/member-invitations/types`
 
+- BULK_MEMBER_INVITATION_COLUMNS
+- BULK_MEMBER_INVITATION_MAX_FILE_BYTES
+- BULK_MEMBER_INVITATION_MAX_ROWS
+- BulkMemberInvitationOutcome
+- BulkMemberInvitationPreview
+- BulkMemberInvitationPreviewRow
+- BulkMemberInvitationRequest
+- bulkMemberInvitationRequestToJson
+- BulkMemberInvitationResult
+- BulkMemberInvitationResultRow
+- BulkMemberInvitationRow
+- BulkMemberInvitationRowStatus
 - CreateMemberInvitationRequest
 - createMemberInvitationToJson
 - isMemberInvitationOpen
@@ -4082,8 +4113,11 @@ Entry points: 200
 - MemberInvitationListParams
 - MemberInvitationRole
 - MemberInvitationStage
+- parseBulkMemberInvitationPreview
+- parseBulkMemberInvitationResult
 - parseMemberInvitation
 - parseMemberInvitationAssignableRole
+- readyBulkMemberInvitationRows
 
 ## `@tornotron/echno-core/module/hooks`
 

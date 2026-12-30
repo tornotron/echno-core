@@ -12,6 +12,9 @@
  * | GET | `/invitations/web/{id}` | `InvitationDto` |
  * | POST | `/invitations/web/{id}/resend` | `InvitationDto` |
  * | POST | `/invitations/web/{id}/revoke` | `InvitationDto` |
+ * | GET | `/invitations/web/bulk/template` | `.xlsx` bytes |
+ * | POST | `/invitations/web/bulk/preview` (multipart `file`) | `BulkInvitationPreviewDto` |
+ * | POST | `/invitations/web/bulk` | `BulkInvitationResultDto` |
  *
  * Every endpoint needs the team area's `invite` permission across the
  * organization (System Admin and HR Admin hold it). Listing the assignable
@@ -37,6 +40,14 @@ import {
   parseMemberInvitation,
   parseMemberInvitationAssignableRole,
 } from '../types/member-invitations/member-invitations';
+import {
+  BulkMemberInvitationPreview,
+  BulkMemberInvitationRequest,
+  BulkMemberInvitationResult,
+  bulkMemberInvitationRequestToJson,
+  parseBulkMemberInvitationPreview,
+  parseBulkMemberInvitationResult,
+} from '../types/member-invitations/bulk-member-invitations';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResponse = any;
@@ -144,5 +155,61 @@ export const memberInvitationsService = {
    */
   async revoke(id: string): Promise<MemberInvitation> {
     return safeParse(await api.post<ApiResponse>(`${BASE}/${id}/revoke`));
+  },
+
+  /**
+   * Downloads the empty bulk invitation template: an .xlsx with the header
+   * row Name, Email, Designation, Phone.
+   *
+   * `GET /invitations/web/bulk/template` → `.xlsx` bytes
+   *
+   * @throws {ApiError} 403 if the caller may not invite.
+   */
+  async downloadBulkTemplate(): Promise<Blob> {
+    return api.getBlob(`${BASE}/bulk/template`);
+  },
+
+  /**
+   * Reads an uploaded list of people (.xlsx or .csv, at most 2 MB and 500
+   * people) and says row by row who can be invited. Writes nothing.
+   *
+   * `POST /invitations/web/bulk/preview` (multipart, field `file`) →
+   * `BulkInvitationPreviewDto`
+   *
+   * @throws {ApiError} 400 for no file or one over 2 MB; 403 if the caller
+   *   may not invite; 422 if the response cannot be read.
+   */
+  async previewBulk(file: File | Blob): Promise<BulkMemberInvitationPreview> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const data = await api.postFormData<ApiResponse>(`${BASE}/bulk/preview`, formData);
+    try {
+      return parseBulkMemberInvitationPreview(data);
+    } catch (error) {
+      logger.error('Failed to parse the bulk invitation preview:', error);
+      throw new ApiError('Failed to process the list. Please try again.', 422);
+    }
+  },
+
+  /**
+   * Invites the given rows, each as a single invitation would be, with one
+   * role and one reporting manager for all of them. Each row is recorded on
+   * its own, so one that fails does not stop the rest; a repeated call sends
+   * nothing twice.
+   *
+   * `POST /invitations/web/bulk` → `BulkInvitationResultDto`
+   *
+   * @throws {ApiError} 400 for no rows, more than 500, or no reporting
+   *   manager where one is needed; 403 if the caller may not invite or may
+   *   not give the role; 404 if the role is not in this organization.
+   */
+  async inviteBulk(request: BulkMemberInvitationRequest): Promise<BulkMemberInvitationResult> {
+    const data = await api.post<ApiResponse>(`${BASE}/bulk`, bulkMemberInvitationRequestToJson(request));
+    try {
+      return parseBulkMemberInvitationResult(data);
+    } catch (error) {
+      logger.error('Failed to parse the bulk invitation result:', error);
+      throw new ApiError('Failed to process the result. Please try again.', 422);
+    }
   },
 };

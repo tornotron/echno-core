@@ -7,6 +7,13 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+- Bulk invitations from an Excel or CSV list (echno-backend#865):
+  `memberInvitationsService.downloadBulkTemplate`, `previewBulk` and `inviteBulk`, the hooks
+  `usePreviewBulkMemberInvitations` and `useInviteBulkMemberInvitations` (which invalidates the
+  invitation lists), and the types, parsers and helpers in `member-invitations/types`
+  (`BulkMemberInvitationPreview`, `BulkMemberInvitationResult`, `readyBulkMemberInvitationRows`,
+  `bulkMemberInvitationRequestToJson`, and the row cap, file cap and template columns).
+
 ## [v15.10.0] - 2026-12-30
 
 - `parseAttendanceProfile` reads `defaultShiftId` from the backend's `defaultShiftTiming`
