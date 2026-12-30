@@ -23,6 +23,7 @@ import {
   createPurchaseOrderItemToJson,
   updatePurchaseOrderItemToJson,
 } from '../types/purchase-orders';
+import { readAllPages } from '../lib/utils/page';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = any;
@@ -31,8 +32,8 @@ type Raw = any;
  * Backend response shape audit:
  *
  *   GET    /purchase-order-items/{id}                                → PurchaseOrderItemDto    (full)
- *   GET    /purchase-order-items/purchase-order/{purchaseOrderId}    → PurchaseOrderItemDto[]  (full; filtered by parent PO)
- *   GET    /purchase-order-items/material/{materialId}               → PurchaseOrderItemDto[]  (full; filtered by material)
+ *   GET    /purchase-order-items/purchase-order/{purchaseOrderId}    → PagePurchaseOrderItemDto (every page read; filtered by parent PO)
+ *   GET    /purchase-order-items/material/{materialId}               → PagePurchaseOrderItemDto (every page read; filtered by material)
  *   POST   /purchase-order-items                                     → PurchaseOrderItemDto    (full)
  *   PATCH  /purchase-order-items/web                                 → PurchaseOrderItemDto    (full; the id is in the body)
  *   DELETE /purchase-order-items/{id}                                → ApiResponse             (ack only)
@@ -85,8 +86,7 @@ export const purchaseOrderItemsService = {
    * `[]` for any non-array response (defensive against backend shape
    * drift).
    *
-   * `GET /purchase-order-items/purchase-order/{purchaseOrderId}` →
-   * `PurchaseOrderItemDto[]` (full).
+   * `GET /purchase-order-items/purchase-order/{purchaseOrderId}`, page by page.
    *
    * @param purchaseOrderId - Surrogate ID of the parent
    *   {@link PurchaseOrder}.
@@ -96,9 +96,12 @@ export const purchaseOrderItemsService = {
   async getByPurchaseOrder(
     purchaseOrderId: number
   ): Promise<PurchaseOrderItem[]> {
-    const data = await api.get<Raw[]>(
-      `/purchase-order-items/purchase-order/${purchaseOrderId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/purchase-order-items/purchase-order/${purchaseOrderId}`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     if (!Array.isArray(data)) return [];
     return data.map((item) => safeParsePurchaseOrderItem(item));
   },
@@ -107,17 +110,19 @@ export const purchaseOrderItemsService = {
    * Fetches every line item that references the given material across all
    * POs. Returns `[]` for any non-array response.
    *
-   * `GET /purchase-order-items/material/{materialId}` →
-   * `PurchaseOrderItemDto[]` (full).
+   * `GET /purchase-order-items/material/{materialId}`, page by page.
    *
    * @param materialId - Surrogate ID of the {@link Material}.
    * @returns The matching {@link PurchaseOrderItem} array.
    * @throws {ApiError} On non-2xx HTTP responses or parser failure.
    */
   async getByMaterial(materialId: number): Promise<PurchaseOrderItem[]> {
-    const data = await api.get<Raw[]>(
-      `/purchase-order-items/material/${materialId}`
-    );
+    const data = (await readAllPages((page, size) =>
+      api.get<Raw>(`/purchase-order-items/material/${materialId}`, {
+        pageNo: page,
+        pageSize: size,
+      })
+    )) as Raw[];
     if (!Array.isArray(data)) return [];
     return data.map((item) => safeParsePurchaseOrderItem(item));
   },
