@@ -40,7 +40,7 @@ const AttendanceProfileResponseSchema = z.object({
   allowSelfRegularization: z.boolean(),
   regularizationApprovalRequired: z.boolean(),
   maxRegularizationDaysPerMonth: z.number(),
-  defaultShiftId: optionalNumericId,
+  defaultShiftTiming: z.object({ id: optionalNumericId }).nullish(),
   isActive: z.boolean(),
 });
 
@@ -81,7 +81,7 @@ export interface AttendanceProfile {
   regularizationApprovalRequired: boolean;
   /** Cap on self-regularizations an employee may use per month. */
   maxRegularizationDaysPerMonth: number;
-  /** Default shift bound to the profile (backend `defaultShiftTimingId`). */
+  /** Id of the default shift bound to the profile (backend `defaultShiftTiming.id`). */
   defaultShiftId?: number;
   /** Whether the profile is currently active. */
   isActive: boolean;
@@ -119,7 +119,7 @@ export function parseAttendanceProfile(data: unknown): AttendanceProfile {
     allowSelfRegularization: raw.allowSelfRegularization,
     regularizationApprovalRequired: raw.regularizationApprovalRequired,
     maxRegularizationDaysPerMonth: raw.maxRegularizationDaysPerMonth,
-    defaultShiftId: raw.defaultShiftId ?? undefined,
+    defaultShiftId: raw.defaultShiftTiming?.id ?? undefined,
     isActive: raw.isActive,
   };
 }

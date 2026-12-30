@@ -36,4 +36,17 @@ describe('parseAttendanceProfile boundary validation', () => {
     void checkInOutCycles;
     expect(() => parseAttendanceProfile(rest)).toThrow();
   });
+
+  test('reads the default shift from the shift object the backend sends', () => {
+    const profile = parseAttendanceProfile({
+      ...valid,
+      defaultShiftTiming: { id: 4, shiftName: 'General', startTime: '09:00:00' },
+    });
+    expect(profile.defaultShiftId).toBe(4);
+  });
+
+  test('has no default shift when the backend sends none', () => {
+    expect(parseAttendanceProfile({ ...valid, defaultShiftTiming: null }).defaultShiftId).toBeUndefined();
+    expect(parseAttendanceProfile(valid).defaultShiftId).toBeUndefined();
+  });
 });

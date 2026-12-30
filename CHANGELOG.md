@@ -7,6 +7,11 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 
 ## [Unreleased]
 
+- `parseAttendanceProfile` reads `defaultShiftId` from the backend's `defaultShiftTiming`
+  object. It read a field the backend never sends, so the saved default shift was always empty
+  (echno-web#673).
+- `TaskStats` has an optional `completed` count: status completed, or progress at 100% or more
+  (echno-web#672).
 - `projectService.getByOrganization` and `useProjectsByOrganization` called
   `GET /project/web/organization/{id}`, which the backend does not serve. They now return the
   same list as `projectService.getAll` (the caller's tenant; the id is ignored) and are
