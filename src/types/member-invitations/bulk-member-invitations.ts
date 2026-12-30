@@ -11,16 +11,24 @@
  * exactly as a single invitation is: the identity provider emails the link,
  * and nobody becomes an employee until they accept. A repeated confirm sends
  * nothing twice; rows already sent come back as `ALREADY_INVITED`.
+ *
+ * Each confirm leaves one entry in the import history
+ * (`GET /invitations/web/bulk/imports`): when, by whom, from which file, and
+ * how many rows were sent, failed and skipped.
  */
 
 import { z } from 'zod';
-import { nullableNumber, nullableString } from '../../lib/validation/backend-schema';
+import { backendDate, nullableNumber, nullableString } from '../../lib/validation/backend-schema';
+import { parseUTCDate } from '../../lib/utils/date-helpers';
 
 /** The most people one upload may list. */
 export const BULK_MEMBER_INVITATION_MAX_ROWS = 500;
 
 /** The largest file the backend reads, in bytes (2 MB). */
 export const BULK_MEMBER_INVITATION_MAX_FILE_BYTES = 2 * 1024 * 1024;
+
+/** The longest file name the import history keeps. */
+export const BULK_MEMBER_INVITATION_MAX_FILE_NAME = 255;
 
 /** The template's header row, in order. */
 export const BULK_MEMBER_INVITATION_COLUMNS = ['Name', 'Email', 'Designation', 'Phone'] as const;
@@ -122,6 +130,13 @@ export interface BulkMemberInvitationRequest {
   managerId?: number;
   /** At most {@link BULK_MEMBER_INVITATION_MAX_ROWS}. */
   rows: BulkMemberInvitationRow[];
+  /**
+   * Name of the uploaded file, kept in the import history. The backend drops
+   * any folder part and control characters, and refuses more than
+   * {@link BULK_MEMBER_INVITATION_MAX_FILE_NAME} characters, so
+   * {@link bulkMemberInvitationRequestToJson} shortens a longer one.
+   */
+  fileName?: string;
 }
 
 /** What a confirm did with one row (backend `BulkInvitationResultRowDto`). */
@@ -141,6 +156,42 @@ export interface BulkMemberInvitationResult {
   sentCount: number;
   skippedCount: number;
   failedCount: number;
+}
+
+/**
+ * How a confirmed list went (backend `BulkInvitationImportStatus`).
+ *
+ * - `COMPLETED`: no row failed. Rows skipped because the person is already an
+ *   employee or already invited do not count against it.
+ * - `PARTIAL`: at least one row failed.
+ * - `UNKNOWN`: a status this client does not know yet.
+ */
+export type BulkMemberInvitationImportStatus = 'COMPLETED' | 'PARTIAL' | 'UNKNOWN';
+
+const IMPORT_STATUSES: readonly BulkMemberInvitationImportStatus[] = ['COMPLETED', 'PARTIAL'];
+
+/** One confirmed list in the import history (backend `BulkInvitationImportDto`). */
+export interface BulkMemberInvitationImport {
+  id: string;
+  /** When the list was confirmed. */
+  uploadedAt?: Date;
+  /** Absent once the sender's account is deleted. */
+  uploadedByUserId?: number;
+  /** The sender's name, or their email when no name is recorded. */
+  uploadedByName?: string;
+  /** Absent when the client sent none. */
+  fileName?: string;
+  totalRows: number;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+  status: BulkMemberInvitationImportStatus;
+}
+
+/** Paging for the import history. Zero-based `page`; the backend serves ten by default. */
+export interface BulkMemberInvitationImportListParams {
+  page?: number;
+  size?: number;
 }
 
 const PreviewRowSchema = z.object({
@@ -176,6 +227,19 @@ const ResultSchema = z.object({
   sentCount: nullableNumber,
   skippedCount: nullableNumber,
   failedCount: nullableNumber,
+});
+
+const ImportSchema = z.object({
+  id: z.string(),
+  uploadedAt: backendDate,
+  uploadedByUserId: nullableNumber,
+  uploadedByName: nullableString,
+  fileName: nullableString,
+  totalRows: nullableNumber,
+  sentCount: nullableNumber,
+  failedCount: nullableNumber,
+  skippedCount: nullableNumber,
+  status: nullableString,
 });
 
 function known<T extends string>(value: string | null | undefined, values: readonly T[]): T | 'UNKNOWN' {
@@ -240,6 +304,30 @@ export function parseBulkMemberInvitationResult(json: unknown): BulkMemberInvita
 }
 
 /**
+ * Parses one entry of `GET /invitations/web/bulk/imports` into a typed
+ * {@link BulkMemberInvitationImport}. Non-strict: unknown keys are dropped, a
+ * missing count reads as 0, and a status this client does not know reads as
+ * `UNKNOWN`. The time is an instant and reads as UTC.
+ *
+ * @throws {Error} If `id` is missing.
+ */
+export function parseBulkMemberInvitationImport(json: unknown): BulkMemberInvitationImport {
+  const raw = ImportSchema.parse(json);
+  return {
+    id: raw.id,
+    uploadedAt: parseUTCDate(raw.uploadedAt) ?? undefined,
+    uploadedByUserId: raw.uploadedByUserId ?? undefined,
+    uploadedByName: raw.uploadedByName ?? undefined,
+    fileName: raw.fileName ?? undefined,
+    totalRows: raw.totalRows ?? 0,
+    sentCount: raw.sentCount ?? 0,
+    failedCount: raw.failedCount ?? 0,
+    skippedCount: raw.skippedCount ?? 0,
+    status: known(raw.status, IMPORT_STATUSES),
+  };
+}
+
+/**
  * The rows of a preview a confirm should send: the `READY` ones, as read.
  */
 export function readyBulkMemberInvitationRows(preview: BulkMemberInvitationPreview): BulkMemberInvitationRow[] {
@@ -257,7 +345,10 @@ export function readyBulkMemberInvitationRows(preview: BulkMemberInvitationPrevi
 /**
  * Serializes a {@link BulkMemberInvitationRequest} into the body of
  * `POST /invitations/web/bulk`. An absent role or manager is left out rather
- * than sent as null, and so is an absent cell.
+ * than sent as null, and so is an absent cell. A blank file name is left out;
+ * a longer one than the backend takes keeps its last
+ * {@link BULK_MEMBER_INVITATION_MAX_FILE_NAME} characters, so the extension
+ * survives.
  */
 export function bulkMemberInvitationRequestToJson(
   request: BulkMemberInvitationRequest
@@ -274,5 +365,12 @@ export function bulkMemberInvitationRequestToJson(
   };
   if (request.roleId !== undefined) json.roleId = request.roleId;
   if (request.managerId !== undefined) json.managerId = request.managerId;
+  const fileName = request.fileName?.trim();
+  if (fileName) {
+    json.fileName =
+      fileName.length > BULK_MEMBER_INVITATION_MAX_FILE_NAME
+        ? fileName.slice(-BULK_MEMBER_INVITATION_MAX_FILE_NAME)
+        : fileName;
+  }
   return json;
 }

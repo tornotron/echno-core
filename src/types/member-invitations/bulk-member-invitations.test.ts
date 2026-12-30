@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  BULK_MEMBER_INVITATION_MAX_FILE_NAME,
   bulkMemberInvitationRequestToJson,
+  parseBulkMemberInvitationImport,
   parseBulkMemberInvitationPreview,
   parseBulkMemberInvitationResult,
   readyBulkMemberInvitationRows,
@@ -65,5 +67,53 @@ describe('bulk member invitations', () => {
     expect(
       bulkMemberInvitationRequestToJson({ roleId: 'r', managerId: 5, rows: [{ rowNumber: 2 }] })
     ).toEqual({ roleId: 'r', managerId: 5, rows: [{ rowNumber: 2 }] });
+  });
+
+  test('the request carries the file name, trimmed, and leaves out a blank one', () => {
+    expect(bulkMemberInvitationRequestToJson({ rows: [{ rowNumber: 2 }], fileName: ' site team.xlsx ' })).toEqual({
+      rows: [{ rowNumber: 2 }],
+      fileName: 'site team.xlsx',
+    });
+    expect(bulkMemberInvitationRequestToJson({ rows: [{ rowNumber: 2 }], fileName: '   ' })).toEqual({
+      rows: [{ rowNumber: 2 }],
+    });
+  });
+
+  test('a file name longer than the backend takes keeps its end, extension included', () => {
+    const json = bulkMemberInvitationRequestToJson({ rows: [{ rowNumber: 2 }], fileName: `${'a'.repeat(300)}.xlsx` });
+    expect(json.fileName).toHaveLength(BULK_MEMBER_INVITATION_MAX_FILE_NAME);
+    expect(json.fileName as string).toEndWith('.xlsx');
+  });
+
+  test('an import entry reads its counts, its time as UTC and an unknown status as UNKNOWN', () => {
+    const entry = parseBulkMemberInvitationImport({
+      id: 'b-1',
+      uploadedAt: '2026-12-30T09:15:00Z',
+      uploadedByUserId: 7,
+      uploadedByName: 'Asha',
+      fileName: 'site team.xlsx',
+      totalRows: 45,
+      sentCount: 42,
+      failedCount: 1,
+      skippedCount: 2,
+      status: 'PARTIAL',
+    });
+    expect(entry).toEqual({
+      id: 'b-1',
+      uploadedAt: new Date('2026-12-30T09:15:00Z'),
+      uploadedByUserId: 7,
+      uploadedByName: 'Asha',
+      fileName: 'site team.xlsx',
+      totalRows: 45,
+      sentCount: 42,
+      failedCount: 1,
+      skippedCount: 2,
+      status: 'PARTIAL',
+    });
+
+    const sparse = parseBulkMemberInvitationImport({ id: 'b-2', uploadedByUserId: null, fileName: null, status: 'LATER' });
+    expect(sparse).toMatchObject({ totalRows: 0, sentCount: 0, failedCount: 0, skippedCount: 0, status: 'UNKNOWN' });
+    expect(sparse.fileName).toBeUndefined();
+    expect(sparse.uploadedByUserId).toBeUndefined();
   });
 });

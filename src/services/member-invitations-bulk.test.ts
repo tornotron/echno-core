@@ -4,7 +4,7 @@ import { api, ApiError } from '../lib/api/api-client';
 import { memberInvitationsService } from './member-invitations-service';
 
 afterEach(() => {
-  for (const method of ['post', 'postFormData', 'getBlob'] as const) {
+  for (const method of ['get', 'post', 'postFormData', 'getBlob'] as const) {
     (api[method] as unknown as { mockRestore?: () => void }).mockRestore?.();
   }
 });
@@ -100,5 +100,48 @@ describe('memberInvitationsService bulk', () => {
     expect(result.rows[0].invitationId).toBe('i-1');
     expect(result.rows[1].invitationId).toBeUndefined();
     expect(result.sentCount).toBe(1);
+  });
+
+  test('the confirm sends the file name for the import history', async () => {
+    const post = spyOn(api, 'post').mockResolvedValue({ rows: [], sentCount: 0, skippedCount: 0, failedCount: 0 });
+
+    await memberInvitationsService.inviteBulk({ rows: [{ rowNumber: 2, name: 'Ravi' }], fileName: 'site team.xlsx' });
+
+    expect(post.mock.calls[0][1]).toEqual({ rows: [{ rowNumber: 2, name: 'Ravi' }], fileName: 'site team.xlsx' });
+  });
+
+  test('the import history asks for the page it is given and reads the envelope', async () => {
+    const get = spyOn(api, 'get').mockResolvedValue({
+      content: [
+        {
+          id: 'b-1',
+          uploadedAt: '2026-12-30T09:15:00Z',
+          uploadedByUserId: 7,
+          uploadedByName: 'Asha',
+          fileName: 'site team.xlsx',
+          totalRows: 3,
+          sentCount: 2,
+          failedCount: 1,
+          skippedCount: 0,
+          status: 'PARTIAL',
+        },
+      ],
+      page: 1,
+      size: 5,
+      totalElements: 6,
+      totalPages: 2,
+    });
+
+    const page = await memberInvitationsService.listBulkImports({ page: 1, size: 5 });
+
+    expect(get.mock.calls).toEqual([['/invitations/web/bulk/imports', { page: 1, size: 5 }]]);
+    expect(page.content.map((entry) => entry.fileName)).toEqual(['site team.xlsx']);
+    expect(page.content[0].status).toBe('PARTIAL');
+    expect(page).toMatchObject({ number: 1, size: 5, totalElements: 6, totalPages: 2, hasMore: false });
+  });
+
+  test('an import entry that cannot be read is a 422', async () => {
+    spyOn(api, 'get').mockResolvedValue({ content: [{ fileName: 'no id' }], totalPages: 1 });
+    await expect(memberInvitationsService.listBulkImports()).rejects.toThrow(ApiError);
   });
 });

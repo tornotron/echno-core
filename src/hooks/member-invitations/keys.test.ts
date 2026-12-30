@@ -12,6 +12,7 @@ describe('memberInvitationsKeys', () => {
     expect(memberInvitationsKeys.list({ pageNo: 0 })).toEqual(['member-invitations', 'list', { pageNo: 0 }]);
     expect(memberInvitationsKeys.detail('5e0f')).toEqual(['member-invitations', 'detail', '5e0f']);
     expect(memberInvitationsKeys.assignableRoles()).toEqual(['member-invitations', 'assignable-roles']);
+    expect(memberInvitationsKeys.bulkImports({ page: 0 })).toEqual(['member-invitations', 'bulk-imports', { page: 0 }]);
   });
 
 });

@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "65b2f33bee262ec19fd1e4f61d5f144269ad4b9c37567f6ff8732c3ee82ee09b"
+    "sha256": "c3ac498e124c55f041e925fcb8dfffdf313782833f4165c86e09fdd8d1081a66"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -3676,6 +3676,7 @@
     "POST /api/v1/invitations/web/bulk": {
       "schema": "BulkInvitationRequestDto",
       "fields": [
+        "fileName",
         "managerId",
         "roleId",
         "rows"

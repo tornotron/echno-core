@@ -9,6 +9,7 @@ import { memberInvitationsService } from '../../services/member-invitations-serv
 import { shouldRetry } from '../../lib/query/retry';
 import { standardQueryOptions } from '../../lib/query/options';
 import type { MemberInvitationListParams } from '../../types/member-invitations/member-invitations';
+import type { BulkMemberInvitationImportListParams } from '../../types/member-invitations/bulk-member-invitations';
 import { memberInvitationsKeys } from './keys';
 
 /**
@@ -65,6 +66,31 @@ export function useMemberInvitationAssignableRoles(options: { enabled?: boolean 
   return useQuery({
     queryKey: memberInvitationsKeys.assignableRoles(),
     queryFn: () => memberInvitationsService.assignableRoles(),
+    enabled: options.enabled ?? true,
+    ...standardQueryOptions,
+    retry: shouldRetry,
+  });
+}
+
+/**
+ * Fetches one page of the organization's bulk invitation imports, newest
+ * first. A bulk send invalidates the invitations prefix, so a list just sent
+ * shows here at once.
+ *
+ * Uses the **standard** profile: a list another administrator sends shows
+ * within a minute or on focus.
+ *
+ * @param params - Optional zero-based `page` and `size`.
+ * @param options - `enabled: false` holds the read, for a view not yet shown.
+ * @returns A TanStack `UseQueryResult` wrapping `PageOf<BulkMemberInvitationImport>`.
+ */
+export function useBulkMemberInvitationImports(
+  params: BulkMemberInvitationImportListParams = {},
+  options: { enabled?: boolean } = {}
+) {
+  return useQuery({
+    queryKey: memberInvitationsKeys.bulkImports(params),
+    queryFn: () => memberInvitationsService.listBulkImports(params),
     enabled: options.enabled ?? true,
     ...standardQueryOptions,
     retry: shouldRetry,

@@ -5,6 +5,18 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.12.0] - 2026-12-30
+
+- Bulk invitation import history (echno-backend#865): `memberInvitationsService.listBulkImports`
+  reads one page of `GET /invitations/web/bulk/imports`, newest first, and the hook
+  `useBulkMemberInvitationImports` serves it under `memberInvitationsKeys.bulkImports`, so a bulk
+  send refreshes it. New types `BulkMemberInvitationImport`, `BulkMemberInvitationImportStatus`
+  (`COMPLETED`, `PARTIAL`, `UNKNOWN`) and `BulkMemberInvitationImportListParams`, and the parser
+  `parseBulkMemberInvitationImport`.
+- `BulkMemberInvitationRequest` takes an optional `fileName`, which the backend keeps in the
+  import history. `bulkMemberInvitationRequestToJson` trims it, leaves out a blank one, and keeps
+  the last `BULK_MEMBER_INVITATION_MAX_FILE_NAME` (255) characters of a longer one.
+
 ## [v15.11.0] - 2026-12-30
 
 - Bulk invitations from an Excel or CSV list (echno-backend#865):
