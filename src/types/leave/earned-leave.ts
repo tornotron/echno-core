@@ -404,24 +404,27 @@ export interface EncashmentEligibility {
 /**
  * Works out from the settings and a balance whether an encashment request
  * may be made. The server decides in the end; this is what a form shows
- * before it asks. It does not know about pending leave requests holding
- * days, so the server may still refuse a request it allows.
+ * before it asks. The threshold is measured against the available balance;
+ * the days asked for are capped by the drawable balance (available less days
+ * held by pending leave requests), as the server does.
  *
  * @param settings - The organization's Earned Leave rules.
  * @param available - The employee's available Earned Leave balance.
  * @param hasPendingRequest - Whether the employee already has a pending request.
+ * @param drawable - The balance the employee can draw on. Defaults to `available`.
  * @returns The eligibility.
  */
 export function getEncashmentEligibility(
   settings: EarnedLeaveSettings,
   available: number,
-  hasPendingRequest = false
+  hasPendingRequest = false,
+  drawable = available
 ): EncashmentEligibility {
   const shortBy = Math.max(0, settings.encashmentThreshold - available);
   const cap = settings.encashmentMaxDaysPerRequest;
   const maxDays = Math.max(
     0,
-    Math.floor(2 * Math.min(available, cap ?? Number.POSITIVE_INFINITY)) / 2
+    Math.floor(2 * Math.min(available, drawable, cap ?? Number.POSITIVE_INFINITY)) / 2
   );
   const refuse = (reason: string) => ({ eligible: false, reason, shortBy, maxDays });
   if (!settings.encashmentEnabled) {
