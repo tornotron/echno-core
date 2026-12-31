@@ -180,6 +180,7 @@ export * from './hooks/attendance-settings';
 // Leave
 export * from './types/leave';
 export * from './services/leave-service';
+export * from './services/earned-leave-service';
 export * from './hooks/leave';
 
 // Finance

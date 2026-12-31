@@ -63,6 +63,8 @@ export enum TransactionType {
   ADJUSTMENT = 'ADJUSTMENT',
   /** Expiry of unused carried-forward balance. */
   EXPIRY = 'EXPIRY',
+  /** Days paid out on an approved Earned Leave encashment, as a negative figure. */
+  ENCASHMENT = 'ENCASHMENT',
 }
 
 /** How a policy's annual quota reaches an employee's balance. */

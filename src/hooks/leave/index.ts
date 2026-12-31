@@ -8,3 +8,4 @@
 export * from './use-leave';
 export * from './use-leave-mutations';
 export * from './use-approvals-for-approver';
+export * from './use-earned-leave';
