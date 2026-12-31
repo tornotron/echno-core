@@ -11,6 +11,11 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { safeParse } from '../lib/utils/safe-parse';
+import {
+  type PurchaseOrderStats,
+  parsePurchaseOrderStats,
+} from '../types/purchase-orders/purchase-order-stats';
 import { logger } from './../lib/logger';
 import {
   PurchaseOrder,
@@ -85,7 +90,34 @@ function safeParsePurchaseOrders(data: Raw[]): PurchaseOrder[] {
   }
 }
 
+/** Filters of the purchase order figures. */
+export interface PurchaseOrderStatsParams {
+  projectId?: number;
+  vendorId?: number;
+  /** Count only the orders the caller raised. */
+  mine?: boolean;
+}
+
 export const purchaseOrdersService = {
+  /**
+   * Fetches the figures of the purchase orders the caller can see.
+   *
+   * `GET /purchase-orders/web/stats`, counted on the server over every
+   * order, not a loaded page.
+   *
+   * @param params - Optional filters.
+   * @returns The {@link PurchaseOrderStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: PurchaseOrderStatsParams = {}): Promise<PurchaseOrderStats> {
+    const query: Record<string, string | number | boolean> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    if (params.vendorId !== undefined) query.vendorId = params.vendorId;
+    if (params.mine) query.mine = true;
+    const data = await api.get<Raw>('/purchase-orders/web/stats', query);
+    return safeParse(data, parsePurchaseOrderStats, 'purchase order figures');
+  },
+
   /**
    * Creates a new purchase order together with its line items in one
    * round-trip.

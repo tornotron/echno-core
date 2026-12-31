@@ -26,3 +26,4 @@ export {
   useSetVendorPaymentTerms,
   useDeleteVendorPaymentTerms,
 } from './use-vendor-mutations';
+export { useVendorStats } from './use-vendor-stats';

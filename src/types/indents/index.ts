@@ -13,3 +13,4 @@ export * from './indent-item-update';
 export * from './indent-create';
 export * from './indent-update';
 export * from './indent-summary';
+export * from './indent-stats';

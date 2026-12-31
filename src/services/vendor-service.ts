@@ -11,6 +11,8 @@
  * when the response payload fails parsing.
  */
 import { api, ApiError } from '../lib/api/api-client';
+import { safeParse } from '../lib/utils/safe-parse';
+import { type VendorStats, parseVendorStats } from '../types/vendor/vendor-stats';
 import { logger } from '../lib/logger';
 import { parseUTCDate } from '../lib/utils/date-helpers';
 import {
@@ -184,6 +186,20 @@ function parseVendorBankAccount(b: Raw): VendorBankAccount {
  * identifiers, bank accounts, payment terms.
  */
 export const vendorService = {
+  /**
+   * Fetches the vendor counts with what was ordered and what is owed.
+   *
+   * `GET /vendors/web/stats`, counted on the server. A money figure is
+   * `null` when the caller may read none of its records.
+   *
+   * @returns The {@link VendorStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(): Promise<VendorStats> {
+    const data = await api.get<unknown>('/vendors/web/stats');
+    return safeParse(data, parseVendorStats, 'vendor figures');
+  },
+
   // ── Core CRUD ─────────────────────────────────────────────────────────────
 
   /**

@@ -11,3 +11,4 @@ export * from './vendor-tax-identifier-create';
 export * from './vendor-payment-terms-create';
 export * from './vendor-contact-create';
 export * from './vendor-bank-account-create';
+export * from './vendor-stats';
