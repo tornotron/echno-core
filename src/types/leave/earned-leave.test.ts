@@ -224,6 +224,11 @@ describe('getEncashmentEligibility', () => {
     expect(getEncashmentEligibility(uncapped, 37.7).maxDays).toBe(37.5);
   });
 
+  test('caps the days at the balance pending leave does not hold', () => {
+    const uncapped = { ...settings, encashmentMaxDaysPerRequest: undefined };
+    expect(getEncashmentEligibility(uncapped, 40, false, 37).maxDays).toBe(37);
+  });
+
   test('refuses when encashment is off', () => {
     const off = getEncashmentEligibility({ ...settings, encashmentEnabled: false }, 40);
     expect(off.eligible).toBe(false);

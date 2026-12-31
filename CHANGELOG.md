@@ -24,8 +24,9 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
 - Types `EarnedLeaveSettings`, `UpdateEarnedLeaveSettingsRequest`, `EarnedLeaveAccrual`,
   `EarnedLeaveAccrualRun`, `LeaveEncashment`, `CreateLeaveEncashmentRequest`,
   `LeaveEncashmentDecision` and the `EncashmentStatus` enum, with their parsers, serializers and
-  `getEncashmentStatusLabel`. `getEncashmentEligibility(settings, available, hasPending)` says
-  whether a request may be made and why not, for a form to show before it asks.
+  `getEncashmentStatusLabel`. `getEncashmentEligibility(settings, available, hasPending,
+  drawable)` says whether a request may be made, why not, and the most days it may ask for, for
+  a form to show before it asks.
 - `TransactionType.ENCASHMENT`, the ledger row an approved encashment writes.
 
 ## [v15.16.0] - 2026-12-31
