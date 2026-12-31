@@ -12,21 +12,16 @@ Write calls in `src/services`: 278
 
 | outcome | calls |
 | --- | --- |
-| checked | 194 |
-| sends nothing | 59 |
+| checked | 199 |
+| sends nothing | 60 |
 | endpoint accepts any field name | 0 |
 | endpoint documents no request body | 0 |
-| endpoint not in the document | 6 |
+| endpoint not in the document | 0 |
 | not readable | 19 |
 
-## Findings (6)
+## Findings (0)
 
-- src/services/earned-leave-service.ts:106  POST /api/v1/earned-leave/web/encashments  is not an endpoint in the document
-- src/services/earned-leave-service.ts:150  POST /api/v1/earned-leave/web/encashments/{}/approve  is not an endpoint in the document
-- src/services/earned-leave-service.ts:159  POST /api/v1/earned-leave/web/encashments/{}/reject  is not an endpoint in the document
-- src/services/earned-leave-service.ts:168  POST /api/v1/earned-leave/web/encashments/{}/cancel  is not an endpoint in the document
-- src/services/earned-leave-service.ts:73  PUT /api/v1/earned-leave/web/settings  is not an endpoint in the document
-- src/services/earned-leave-service.ts:96  POST /api/v1/earned-leave/web/accruals/run  is not an endpoint in the document
+None.
 
 ## Call sites this pass cannot read (19)
 

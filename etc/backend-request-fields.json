@@ -3,7 +3,7 @@
     "repository": "tornotron/echno-backend",
     "ref": "development",
     "path": "docs/openapi.json",
-    "sha256": "fc85459ee407654119f302ab2a38dea1d8e3cdb44d77ac32f13e648b30ff1543"
+    "sha256": "b8672c94fba8d211d17a274105ae001381f2d1e2c5f758b4a05c7dedfff6277a"
   },
   "operations": {
     "POST /api/v1/access/web/roles": {
@@ -533,6 +533,7 @@
       "fields": [
         "allowSelfRegularization",
         "autoMarkAbsentAfterHours",
+        "autoMarkAbsentEnabled",
         "checkInOutCycles",
         "defaultShiftTimingId",
         "geofenceRadiusMeters",
@@ -569,6 +570,7 @@
       "fields": [
         "allowSelfRegularization",
         "autoMarkAbsentAfterHours",
+        "autoMarkAbsentEnabled",
         "checkInOutCycles",
         "defaultShiftTimingId",
         "geofenceRadiusMeters",
@@ -605,6 +607,7 @@
       "fields": [
         "allowSelfRegularization",
         "autoMarkAbsentAfterHours",
+        "autoMarkAbsentEnabled",
         "checkInOutCycles",
         "defaultShiftTimingId",
         "geofenceRadiusMeters",
@@ -626,6 +629,7 @@
       "fields": [
         "allowSelfRegularization",
         "autoMarkAbsentAfterHours",
+        "autoMarkAbsentEnabled",
         "checkInOutCycles",
         "defaultShiftTimingId",
         "geofenceRadiusMeters",
@@ -2156,6 +2160,69 @@
       ],
       "required": [
         "reason"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/earned-leave/web/accruals/run": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/earned-leave/web/encashments": {
+      "schema": "LeaveEncashmentCreationDto",
+      "fields": [
+        "days",
+        "employeeId",
+        "note"
+      ],
+      "required": [
+        "days",
+        "employeeId"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/earned-leave/web/encashments/{id}/approve": {
+      "schema": "LeaveEncashmentDecisionDto",
+      "fields": [
+        "note"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/earned-leave/web/encashments/{id}/cancel": {
+      "schema": "LeaveEncashmentDecisionDto",
+      "fields": [
+        "note"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/earned-leave/web/encashments/{id}/reject": {
+      "schema": "LeaveEncashmentDecisionDto",
+      "fields": [
+        "note"
+      ],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "PUT /api/v1/earned-leave/web/settings": {
+      "schema": "EarnedLeaveSettingsUpdateDto",
+      "fields": [
+        "accrualDays",
+        "accrualEnabled",
+        "accrualPerDaysWorked",
+        "encashmentEnabled",
+        "encashmentMaxDaysPerRequest",
+        "encashmentThreshold",
+        "leavePolicyId"
+      ],
+      "required": [
+        "accrualDays",
+        "accrualEnabled",
+        "accrualPerDaysWorked",
+        "encashmentEnabled",
+        "encashmentThreshold"
       ],
       "acceptsAnyField": false
     },
@@ -4304,6 +4371,28 @@
       "required": [],
       "acceptsAnyField": false
     },
+    "POST /api/v1/leave-requests/request-id/{requestId}/attachments": {
+      "schema": null,
+      "fields": [
+        "attachments"
+      ],
+      "required": [
+        "attachments"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/request-id/{requestId}/attachments/presign": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/request-id/{requestId}/attachments/register": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
     "POST /api/v1/leave-requests/request-id/{requestId}/cancel": {
       "schema": "LeaveCancellationDto",
       "fields": [
@@ -4388,6 +4477,28 @@
       "acceptsAnyField": false
     },
     "POST /api/v1/leave-requests/web/employeeId/{employeeId}/withdraw": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/web/request-id/{requestId}/attachments": {
+      "schema": null,
+      "fields": [
+        "attachments"
+      ],
+      "required": [
+        "attachments"
+      ],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/web/request-id/{requestId}/attachments/presign": {
+      "schema": null,
+      "fields": [],
+      "required": [],
+      "acceptsAnyField": false
+    },
+    "POST /api/v1/leave-requests/web/request-id/{requestId}/attachments/register": {
       "schema": null,
       "fields": [],
       "required": [],
