@@ -75,6 +75,7 @@ export const useCreateIndent = () => {
   return useMutation({
     mutationFn: (dto: CreateIndentRequest) => indentsService.create(dto),
     onSuccess: (newIndent) => {
+      queryClient.invalidateQueries({ queryKey: indentsKeys.figures() });
       // POST /indents/web → IndentDto (full).
       // Seed detail + append to main list. Paginated invalidated separately
       // (sort/page semantics make direct append unsafe).
@@ -120,6 +121,7 @@ export const useUpdateIndent = () => {
     mutationFn: ({ id, dto }: { id: number; dto: UpdateIndentRequest }) =>
       indentsService.update(id, dto),
     onSuccess: (updatedIndent, { id }) => {
+      queryClient.invalidateQueries({ queryKey: indentsKeys.figures() });
       // PATCH /indents/web/{id} → IndentDto (full).
       // Patch detail + every Indent[] list cache in one pass.
       queryClient.setQueryData(indentsKeys.detail(id), updatedIndent);
@@ -166,6 +168,7 @@ export const useDeleteIndent = () => {
   return useMutation({
     mutationFn: (id: number) => indentsService.delete(id),
     onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: indentsKeys.figures() });
       // DELETE /indents/web/{id} → ApiResponse (ack).
       // Indent gone — evict detail + filter from every list. Also evict the
       // indent-scoped items list owned by the indent-items module so a

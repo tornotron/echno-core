@@ -31,6 +31,12 @@ export const poKeys = {
   /** Invalidation prefix only — pass to `invalidateQueries` to wipe every cache entry under the namespace. */
   all: ['purchase-orders'] as const,
 
+  /** Invalidation prefix for every purchase order figures read. */
+  figures: () => [...poKeys.all, 'figures'] as const,
+
+  /** Query key for the purchase order figures under one set of filters. */
+  stats: (params: object) => [...poKeys.figures(), params] as const,
+
   /** Query key for the unpaginated PO list. */
   lists: () => [...poKeys.all, 'list'] as const,
 

@@ -61,6 +61,7 @@ export function useCreateLabour() {
   return useMutation({
     mutationFn: (data: LabourCreateRequest) => labourService.create(data),
     onSuccess: (newLabour) => {
+      queryClient.invalidateQueries({ queryKey: labourKeys.figures() });
       // POST /labour/web → LabourSimpleDto (partial). Labour is a flat type
       // with no nested arrays, so merging degenerates to overwrite — but
       // the SimpleDto may omit scalar fields the full LabourDto returns
@@ -116,6 +117,7 @@ export function useUpdateLabour() {
     mutationFn: ({ id, data }: { id: number; data: LabourUpdateRequest }) =>
       labourService.update(id, data),
     onSuccess: (_void, { id }) => {
+      queryClient.invalidateQueries({ queryKey: labourKeys.figures() });
       // PATCH /labour/web/{id} → ApiResponse (ack) — invalidate to refetch.
       queryClient.invalidateQueries({ queryKey: labourKeys.detail(id) });
       queryClient.invalidateQueries({ predicate: isLabourListCache });
@@ -142,10 +144,9 @@ export function useUpdateLabour() {
  * - `onError` restores list caches from `previousListEntries` and re-seeds
  *   the detail entry from `previousDetail` if it was present.
  *
- * No `onSuccess` cache work is needed: with the entity gone, every
- * consequence of the delete is local-cache cleanup already applied in
- * `onMutate`. No invalidations are kept; the ack response carries no
- * payload and there is nothing to reconcile.
+ * On success the labour counts are invalidated, since they are counted on
+ * the server; every other consequence of the delete is local-cache cleanup
+ * already applied in `onMutate`.
  *
  * @returns A TanStack `UseMutationResult` where the mutate function accepts
  *   the numeric ID of the labour record to delete.
@@ -173,6 +174,9 @@ export function useDeleteLabour() {
       queryClient.removeQueries({ queryKey: labourKeys.detail(id) });
 
       return { previousDetail, previousListEntries };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: labourKeys.figures() });
     },
     onError: (error, id, context) => {
       for (const [key, value] of context?.previousListEntries ?? []) {

@@ -9,6 +9,8 @@
  * when the response payload fails parsing.
  */
 import { api, ApiError } from '../lib/api/api-client';
+import { safeParse } from '../lib/utils/safe-parse';
+import { type LabourStats, parseLabourStats } from '../types/labour/labour-stats';
 import { logger } from '../lib/logger';
 import { parseLabour } from '../types/labour';
 import type {
@@ -73,7 +75,30 @@ function safeParseLabours(data: ApiResponse[]): Labour[] {
 /**
  * Thin wrapper around the backend labour REST endpoints.
  */
+/** Filters of the labour counts. */
+export interface LabourStatsParams {
+  /** Count only the workers whose current project this is. */
+  projectId?: number;
+}
+
 export const labourService = {
+  /**
+   * Fetches the counts of the organization's labour records.
+   *
+   * `GET /labour/web/stats`, counted on the server over every record, not a
+   * loaded list.
+   *
+   * @param params - Optional filters.
+   * @returns The {@link LabourStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: LabourStatsParams = {}): Promise<LabourStats> {
+    const query: Record<string, number> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    const data = await api.get<unknown>('/labour/web/stats', query);
+    return safeParse(data, parseLabourStats, 'labour counts');
+  },
+
   /**
    * Fetches every labour record.
    *

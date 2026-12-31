@@ -625,6 +625,8 @@ Entry points: 209
 - indentItemsService
 - indentsKeys
 - indentsService
+- IndentStats
+- IndentStatsParams
 - IndentStatus
 - indentStatusBadgeColors
 - indentStatusLabels
@@ -763,6 +765,8 @@ Entry points: 209
 - LabourCreateRequest
 - labourKeys
 - labourService
+- LabourStats
+- LabourStatsParams
 - LabourStatus
 - LabourUpdateRequest
 - LeaveApproval
@@ -1057,6 +1061,7 @@ Entry points: 209
 - parseHoliday
 - parseIndent
 - parseIndentItem
+- parseIndentStats
 - parseIndentSummary
 - parseIngestDocument
 - parseIngestPackage
@@ -1090,6 +1095,7 @@ Entry points: 209
 - parseJournalEntryLine
 - parseJournalEntryStatus
 - parseLabour
+- parseLabourStats
 - parseLeaveApproval
 - parseLeaveBalance
 - parseLeaveBalanceSummary
@@ -1157,6 +1163,7 @@ Entry points: 209
 - parseProvenance
 - parsePurchaseOrder
 - parsePurchaseOrderItem
+- parsePurchaseOrderStats
 - parseQualificationRequirementEntry
 - parseQualityRequirementEntry
 - parseQueueVisionRunResult
@@ -1203,6 +1210,7 @@ Entry points: 209
 - parseUTCDate
 - parseUuid
 - parseVendor
+- parseVendorStats
 - parseVisionSettings
 - parseWbsActivity
 - parseWbsDependency
@@ -1287,6 +1295,8 @@ Entry points: 209
 - PurchaseOrderItem
 - purchaseOrderItemsService
 - purchaseOrdersService
+- PurchaseOrderStats
+- PurchaseOrderStatsParams
 - PurchaseOrderStatus
 - purchaseOrderStatusBadgeColors
 - purchaseOrderStatusLabels
@@ -1877,6 +1887,7 @@ Entry points: 209
 - useIndentItemsByIndent
 - useIndents
 - useIndentsPaginated
+- useIndentStats
 - useIndentSummaries
 - useIngestCandidates
 - useIngestClassifications
@@ -1912,6 +1923,7 @@ Entry points: 209
 - useJournalEntry
 - useLabour
 - useLabourById
+- useLabourStats
 - useLeaveCount
 - useLeaveNotifications
 - useLeavePoliciesByEmployee
@@ -2010,6 +2022,7 @@ Entry points: 209
 - usePurchaseOrder
 - usePurchaseOrders
 - usePurchaseOrdersPaginated
+- usePurchaseOrderStats
 - useQualificationRequirements
 - useQualityRequirements
 - useQueueVisionRun
@@ -2199,6 +2212,7 @@ Entry points: 209
 - useVendors
 - useVendorSearch
 - useVendorsPaginated
+- useVendorStats
 - useVendorSummary
 - useVendorTaxIdentifiers
 - useVerifyCheckout
@@ -2221,6 +2235,7 @@ Entry points: 209
 - vendorKeys
 - VendorPaymentTermsDetails
 - vendorService
+- VendorStats
 - VendorStatus
 - VendorSummary
 - VendorTaxIdentifier
@@ -3607,6 +3622,7 @@ Entry points: 209
 - useIndent
 - useIndents
 - useIndentsPaginated
+- useIndentStats
 - useIndentSummaries
 - useUpdateIndent
 
@@ -3617,6 +3633,7 @@ Entry points: 209
 ## `@tornotron/echno-core/indents/services`
 
 - indentsService
+- IndentStatsParams
 
 ## `@tornotron/echno-core/indents/types`
 
@@ -3626,6 +3643,7 @@ Entry points: 209
 - createIndentToJson
 - Indent
 - IndentItem
+- IndentStats
 - IndentStatus
 - indentStatusBadgeColors
 - indentStatusLabels
@@ -3633,6 +3651,7 @@ Entry points: 209
 - IndentSummaryPage
 - parseIndent
 - parseIndentItem
+- parseIndentStats
 - parseIndentSummary
 - UpdateIndentItemRequest
 - updateIndentItemToJson
@@ -4040,6 +4059,7 @@ Entry points: 209
 - useDeleteLabour
 - useLabour
 - useLabourById
+- useLabourStats
 - useUpdateLabour
 
 ## `@tornotron/echno-core/labour/hooks/keys`
@@ -4049,15 +4069,18 @@ Entry points: 209
 ## `@tornotron/echno-core/labour/services`
 
 - labourService
+- LabourStatsParams
 
 ## `@tornotron/echno-core/labour/types`
 
 - EmploymentType
 - Labour
 - LabourCreateRequest
+- LabourStats
 - LabourStatus
 - LabourUpdateRequest
 - parseLabour
+- parseLabourStats
 - SkillLevel
 
 ## `@tornotron/echno-core/leave/hooks`
@@ -4582,6 +4605,7 @@ Entry points: 209
 - usePurchaseOrder
 - usePurchaseOrders
 - usePurchaseOrdersPaginated
+- usePurchaseOrderStats
 - useUpdatePOStatus
 - useUpdatePurchaseOrder
 
@@ -4592,6 +4616,7 @@ Entry points: 209
 ## `@tornotron/echno-core/purchase-orders/services`
 
 - purchaseOrdersService
+- PurchaseOrderStatsParams
 
 ## `@tornotron/echno-core/purchase-orders/types`
 
@@ -4602,8 +4627,10 @@ Entry points: 209
 - InlinePurchaseOrderItemInput
 - parsePurchaseOrder
 - parsePurchaseOrderItem
+- parsePurchaseOrderStats
 - PurchaseOrder
 - PurchaseOrderItem
+- PurchaseOrderStats
 - PurchaseOrderStatus
 - purchaseOrderStatusBadgeColors
 - purchaseOrderStatusLabels
@@ -4976,6 +5003,7 @@ Entry points: 209
 - useVendors
 - useVendorSearch
 - useVendorsPaginated
+- useVendorStats
 - useVendorSummary
 - useVendorTaxIdentifiers
 - vendorKeys
@@ -5003,6 +5031,7 @@ Entry points: 209
 - getVendorStatusLabel
 - getVendorTypeLabel
 - parseVendor
+- parseVendorStats
 - PAYMENT_TERMS_LABELS
 - PaymentTerms
 - SetVendorPaymentTermsRequest
@@ -5022,6 +5051,7 @@ Entry points: 209
 - VendorBankAccount
 - VendorContact
 - VendorPaymentTermsDetails
+- VendorStats
 - VendorStatus
 - VendorSummary
 - VendorTaxIdentifier

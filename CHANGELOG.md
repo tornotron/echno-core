@@ -5,6 +5,27 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.18.0] - 2026-12-31
+
+- Figures for four more list screens, counted on the server over every record the caller can see
+  rather than a loaded page (echno-backend#1130):
+  - `indentsService.getStats({ projectId, mine })` against `GET /indents/web/stats`: total, count
+    per status, open (pending, ordered or delayed) and overdue.
+  - `purchaseOrdersService.getStats({ projectId, vendorId, mine })` against
+    `GET /purchase-orders/web/stats`: total, count per status, open, overdue deliveries and the
+    ordered value, cancelled and reversed orders excluded.
+  - `labourService.getStats({ projectId })` against `GET /labour/web/stats`: total, count per
+    status and per employment type, active and on leave.
+  - `vendorService.getStats()` against `GET /vendors/web/stats`: total, count per status and per
+    type, active, the purchase value and the amount outstanding. A money figure is `null` when the
+    caller may read none of its records, which is not the same as zero.
+- Hooks `useIndentStats`, `usePurchaseOrderStats`, `useLabourStats` and `useVendorStats`, keyed
+  under each domain's `figures` key. Creating, editing or deleting an indent, purchase order, labour
+  record or vendor refetches that domain's figures; a purchase order change also refetches the vendor
+  figures.
+- Types `IndentStats`, `PurchaseOrderStats`, `LabourStats` and `VendorStats` with their parsers. A
+  missing figure fails the read instead of showing a zero.
+
 ## [v15.17.0] - 2026-12-31
 
 - Earned Leave accrual by days worked, and encashment (echno-backend#1265), against

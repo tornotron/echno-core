@@ -11,6 +11,8 @@
  */
 
 import { api, ApiError } from '../lib/api/api-client';
+import { safeParse } from '../lib/utils/safe-parse';
+import { type IndentStats, parseIndentStats } from '../types/indents/indent-stats';
 import { logger } from '../lib/logger';
 import {
   Indent,
@@ -113,7 +115,32 @@ function safeParseIndentSummaryPage(data: Raw, size: number): IndentSummaryPage 
   };
 }
 
+/** Filters of the indent counts. */
+export interface IndentStatsParams {
+  projectId?: number;
+  /** Count only the indents the caller raised. */
+  mine?: boolean;
+}
+
 export const indentsService = {
+  /**
+   * Fetches the counts of the indents the caller can see.
+   *
+   * `GET /indents/web/stats`, counted on the server over every indent, not
+   * a loaded page.
+   *
+   * @param params - Optional filters.
+   * @returns The {@link IndentStats}.
+   * @throws {ApiError} On non-2xx response or unparseable payload.
+   */
+  async getStats(params: IndentStatsParams = {}): Promise<IndentStats> {
+    const query: Record<string, string | number | boolean> = {};
+    if (params.projectId !== undefined) query.projectId = params.projectId;
+    if (params.mine) query.mine = true;
+    const data = await api.get<Raw>('/indents/web/stats', query);
+    return safeParse(data, parseIndentStats, 'indent counts');
+  },
+
   // ==================== Indents ====================
 
   /**

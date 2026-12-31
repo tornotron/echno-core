@@ -28,6 +28,12 @@ export const indentsKeys = {
   /** Invalidation prefix only — pass to `invalidateQueries` to wipe every cache entry under the namespace. */
   all: ['indents'] as const,
 
+  /** Invalidation prefix for every indent count read. */
+  figures: () => [...indentsKeys.all, 'figures'] as const,
+
+  /** Query key for the indent counts under one set of filters. */
+  stats: (params: object) => [...indentsKeys.figures(), params] as const,
+
   /** Query key for the unpaginated indent list. */
   lists: () => [...indentsKeys.all, 'list'] as const,
 

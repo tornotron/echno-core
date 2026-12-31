@@ -97,6 +97,7 @@ export const useCreateVendor = () => {
   return useMutation({
     mutationFn: (dto: CreateVendorRequest) => vendorService.create(dto),
     onSuccess: (newVendor) => {
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // POST /vendors/web → VendorDto (full).
       // Seed detail + append to main list. Search/paginated caches are
       // invalidated rather than appended: search is name-scoped (may not
@@ -142,6 +143,7 @@ export const useUpdateVendor = () => {
     mutationFn: ({ id, data }: { id: number; data: UpdateVendorRequest }) =>
       vendorService.update(id, data),
     onSuccess: (updatedVendor, { id }) => {
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // PUT /vendors/web/{id} → VendorDto (full).
       // Patch detail + every Vendor[] list cache. Summary may include
       // derived fields (financial rollups, etc.) — invalidate to refetch.
@@ -187,6 +189,7 @@ export const useDeleteVendor = () => {
   return useMutation({
     mutationFn: (id: number) => vendorService.delete(id),
     onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // DELETE /vendors/web/{id} → ApiResponse (ack).
       // Entity gone — evict every cache rooted at this vendor and filter
       // it from list caches.

@@ -36,6 +36,9 @@ export const vendorKeys = {
   /** Invalidation prefix only — pass to `invalidateQueries` to wipe every cache entry under the namespace. */
   all: ['vendors'] as const,
 
+  /** Query key for the vendor figures. */
+  stats: () => [...vendorKeys.all, 'figures'] as const,
+
   /** Query key for the unpaginated vendor list. */
   lists: () => [...vendorKeys.all, 'list'] as const,
 

@@ -73,6 +73,8 @@ export const useCreatePurchaseOrder = () => {
     mutationFn: (dto: CreatePurchaseOrderRequest) =>
       purchaseOrdersService.create(dto),
     onSuccess: (newPO) => {
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // POST /purchase-orders/web → PurchaseOrderDto (full).
       // Seed detail + append to main list. Scoped lists (byVendor, byIndent,
       // byStatus, paginated) are invalidated because direct append isn't
@@ -130,6 +132,8 @@ export const useUpdatePurchaseOrder = () => {
     mutationFn: (dto: UpdatePurchaseOrderRequest) =>
       purchaseOrdersService.update(dto),
     onSuccess: (updatedPO) => {
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // PATCH /purchase-orders/web/{id} → PurchaseOrderDto (full).
       // Note: PATCH carries the id in the body (no path param). Patch detail
       // + every PurchaseOrder[] list cache (lists, paginated, byVendor,
@@ -218,6 +222,8 @@ export const useUpdatePOStatus = () => {
     mutationFn: ({ id, status }: { id: number; status: PurchaseOrderStatus }) =>
       purchaseOrdersService.updateStatus(id, status),
     onSuccess: (data, { id, status }) => {
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       // The PATCH answers with an ApiResponse ack; the service reads the PO
       // back, so `data` is the saved order. The status-only patch below is
       // kept for a response without an id.
