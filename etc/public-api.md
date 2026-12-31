@@ -4,7 +4,7 @@
      Run `bun run api:snapshot` after an intended public-API change and commit the diff.
      See docs/API-STABILITY.md. -->
 
-Entry points: 208
+Entry points: 209
 
 ## `@tornotron/echno-core`
 
@@ -338,6 +338,8 @@ Entry points: 208
 - createIssueCommentToJson
 - CreateIssueRequest
 - createIssueToJson
+- CreateLeaveEncashmentRequest
+- createLeaveEncashmentToJson
 - CreateLeavePolicyRequest
 - createLeavePolicyToJson
 - CreateLeaveRequestRequest
@@ -475,6 +477,11 @@ Entry points: 208
 - DrawingRevisionNote
 - DrawingSourceFormat
 - DrawingStatus
+- EarnedLeaveAccrual
+- EarnedLeaveAccrualRun
+- earnedLeaveKeys
+- earnedLeaveService
+- EarnedLeaveSettings
 - ElementTypeCatalogueEntry
 - elementTypeKeys
 - elementTypeService
@@ -493,6 +500,8 @@ Entry points: 208
 - employeeStatusFromString
 - employeeToJson
 - EmploymentType
+- EncashmentEligibility
+- EncashmentStatus
 - ENGINEERING_ROLES
 - Entitlements
 - EquipmentItem
@@ -546,6 +555,8 @@ Entry points: 208
 - getDepartmentLabel
 - getEmployeeStatusColor
 - getEmployeeStatusLabel
+- getEncashmentEligibility
+- getEncashmentStatusLabel
 - getErrorMessage
 - getErrorTitle
 - getFileExtension
@@ -761,6 +772,9 @@ Entry points: 208
 - LeaveBalanceSummary
 - LeaveCalendarEntry
 - LeaveCountResponse
+- LeaveEncashment
+- LeaveEncashmentDecision
+- leaveEncashmentDecisionToJson
 - leaveKeys
 - LeaveNotification
 - LeaveNotificationType
@@ -1020,6 +1034,9 @@ Entry points: 208
 - parseDocumentUpload
 - parseDownloadUrl
 - parseDrawingEntry
+- parseEarnedLeaveAccrual
+- parseEarnedLeaveAccrualRun
+- parseEarnedLeaveSettings
 - parseElementTypeCatalogueEntry
 - parseEmailChangeRequest
 - parseEmployee
@@ -1077,6 +1094,7 @@ Entry points: 208
 - parseLeaveBalance
 - parseLeaveBalanceSummary
 - parseLeaveCalendarEntry
+- parseLeaveEncashment
 - parseLeaveNotification
 - parseLeavePolicy
 - parseLeaveRequest
@@ -1510,6 +1528,8 @@ Entry points: 208
 - updateCostCategoryToJson
 - UpdateCustomerRequest
 - updateCustomerToJson
+- UpdateEarnedLeaveSettingsRequest
+- updateEarnedLeaveSettingsToJson
 - UpdateElementTypeRequest
 - updateElementTypeToJson
 - UpdateEmployeeRequest
@@ -1612,6 +1632,7 @@ Entry points: 208
 - useApproveConstructionInvoice
 - useApproveDocumentReversal
 - useApproveEmailChange
+- useApproveEncashment
 - useApproveLeaveRequest
 - useApprovePaymentReversal
 - useApproverRequests
@@ -1660,6 +1681,7 @@ Entry points: 208
 - useCancelConstructionInvoice
 - useCancelDocumentReversal
 - useCancelEmailChange
+- useCancelEncashment
 - useCancelInvoice
 - useCancelLeaveRequest
 - useCancelPaymentReversal
@@ -1795,12 +1817,15 @@ Entry points: 208
 - useDrawingRevisions
 - useDrawings
 - useDuplicateLeavePolicy
+- useEarnedLeaveAccruals
+- useEarnedLeaveSettings
 - useElementTypeCatalogue
 - useEmailChangeRequests
 - useEmployee
 - useEmployeeBalances
 - useEmployeeBalanceSummary
 - useEmployeeCalendar
+- useEmployeeEncashments
 - useEmployeeLookup
 - useEmployeePolicyBalance
 - useEmployeeRequests
@@ -1810,6 +1835,8 @@ Entry points: 208
 - useEmployeesByProject
 - useEmployeesPage
 - useEnabledModules
+- useEncashment
+- useEncashmentQueue
 - useEnqueueBimImport
 - useEntitlements
 - useExpense
@@ -2016,6 +2043,7 @@ Entry points: 208
 - useRejectBillPayment
 - useRejectDocumentReversal
 - useRejectEmailChange
+- useRejectEncashment
 - useRejectLeaveRequest
 - useRejectPaymentReversal
 - useRemoveEmployeeFromProject
@@ -2026,6 +2054,7 @@ Entry points: 208
 - useReplaceBillAdjustments
 - useRequestDocumentReversal
 - useRequestEmailChange
+- useRequestEncashment
 - useRequestPaymentReversal
 - useRequestRegularization
 - useRequestRegularizationByDate
@@ -2049,6 +2078,7 @@ Entry points: 208
 - userRoleFromString
 - userService
 - userToJson
+- useRunEarnedLeaveAccrual
 - useSaveBillMeasurement
 - useSaveCompanyProfile
 - useScheduleReinspectionForDefect
@@ -2115,6 +2145,7 @@ Entry points: 208
 - useUpdateCostCategory
 - useUpdateCustomer
 - useUpdateDeductionRule
+- useUpdateEarnedLeaveSettings
 - useUpdateElementType
 - useUpdateEmployee
 - useUpdateExpense
@@ -3062,6 +3093,10 @@ Entry points: 208
 - rejectDocumentReversalToJson
 - ReversibleDocumentType
 - reversibleDocumentTypeLabels
+
+## `@tornotron/echno-core/earned-leave/services`
+
+- earnedLeaveService
 
 ## `@tornotron/echno-core/email-change-requests/hooks`
 
@@ -4027,6 +4062,7 @@ Entry points: 208
 
 ## `@tornotron/echno-core/leave/hooks`
 
+- earnedLeaveKeys
 - leaveKeys
 - useActivateLeavePolicy
 - useAdjustBalance
@@ -4034,10 +4070,12 @@ Entry points: 208
 - useApprovalChain
 - useApprovalHistory
 - useApprovalsForApprover
+- useApproveEncashment
 - useApproveLeaveRequest
 - useApproverRequests
 - useCalculateDays
 - useCanApprove
+- useCancelEncashment
 - useCancelLeaveRequest
 - useCheckConflicts
 - useCreateLeavePolicy
@@ -4046,12 +4084,17 @@ Entry points: 208
 - useDeleteLeavePolicy
 - useDepartmentCalendar
 - useDuplicateLeavePolicy
+- useEarnedLeaveAccruals
+- useEarnedLeaveSettings
 - useEmployeeBalances
 - useEmployeeBalanceSummary
 - useEmployeeCalendar
+- useEmployeeEncashments
 - useEmployeePolicyBalance
 - useEmployeeRequests
 - useEmployeeRequestsByStatus
+- useEncashment
+- useEncashmentQueue
 - useGroupedCalendar
 - useLeaveCount
 - useLeaveNotifications
@@ -4065,18 +4108,23 @@ Entry points: 208
 - usePendingApprovals
 - usePendingApprovalsCount
 - useRecalculateBalances
+- useRejectEncashment
 - useRejectLeaveRequest
+- useRequestEncashment
+- useRunEarnedLeaveAccrual
 - useSubmitLeaveRequest
 - useTeamCalendar
 - useTransactionHistory
 - useUnreadNotifications
 - useUnreadNotificationsCount
+- useUpdateEarnedLeaveSettings
 - useUpdateLeavePolicy
 - useUpdateLeaveRequest
 - useWithdrawLeaveRequest
 
 ## `@tornotron/echno-core/leave/hooks/keys`
 
+- earnedLeaveKeys
 - leaveKeys
 
 ## `@tornotron/echno-core/leave/services`
@@ -4094,12 +4142,21 @@ Entry points: 208
 - CalculateDaysResponse
 - CanApproveResponse
 - ConflictCheckResponse
+- CreateLeaveEncashmentRequest
+- createLeaveEncashmentToJson
 - CreateLeavePolicyRequest
 - createLeavePolicyToJson
 - CreateLeaveRequestRequest
 - createLeaveRequestToJson
+- EarnedLeaveAccrual
+- EarnedLeaveAccrualRun
+- EarnedLeaveSettings
+- EncashmentEligibility
+- EncashmentStatus
 - getAccrualMethodLabel
 - getApprovalActionLabel
+- getEncashmentEligibility
+- getEncashmentStatusLabel
 - getLeaveApproverRoleLabel
 - getLeaveStatusColor
 - getLeaveStatusLabel
@@ -4113,17 +4170,24 @@ Entry points: 208
 - LeaveBalanceSummary
 - LeaveCalendarEntry
 - LeaveCountResponse
+- LeaveEncashment
+- LeaveEncashmentDecision
+- leaveEncashmentDecisionToJson
 - LeaveNotification
 - LeaveNotificationType
 - LeavePolicy
 - LeaveRequest
 - LeaveStatus
 - LeaveTransaction
+- parseEarnedLeaveAccrual
+- parseEarnedLeaveAccrualRun
+- parseEarnedLeaveSettings
 - parseGroupedLeaveCalendarEntry
 - parseLeaveApproval
 - parseLeaveBalance
 - parseLeaveBalanceSummary
 - parseLeaveCalendarEntry
+- parseLeaveEncashment
 - parseLeaveNotification
 - parseLeavePolicy
 - parseLeaveRequest
@@ -4131,6 +4195,8 @@ Entry points: 208
 - readTreatment
 - requiresSupportingDocument
 - TransactionType
+- UpdateEarnedLeaveSettingsRequest
+- updateEarnedLeaveSettingsToJson
 - UpdateLeavePolicyRequest
 - updateLeavePolicyToJson
 - UpdateLeaveRequestRequest

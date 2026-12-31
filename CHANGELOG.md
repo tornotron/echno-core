@@ -5,6 +5,29 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.17.0] - 2026-12-31
+
+- Earned Leave accrual by days worked, and encashment (echno-backend#1265), against
+  `/earned-leave/web`. `earnedLeaveService` reads and saves the organization's rules
+  (`getSettings`, `updateSettings`), lists an employee's accrual months (`getAccruals`), runs the
+  accrual on demand (`runAccrual`), and handles encashment requests (`requestEncashment`,
+  `getEmployeeEncashments`, `getEncashmentQueue`, `getEncashment`, `approveEncashment`,
+  `rejectEncashment`, `cancelEncashment`). Encashment ids are UUID strings. Approval takes the
+  days off the Earned Leave balance; the payment itself happens outside Echno.
+- Hooks `useEarnedLeaveSettings`, `useUpdateEarnedLeaveSettings`, `useEarnedLeaveAccruals`,
+  `useRunEarnedLeaveAccrual`, `useEmployeeEncashments`, `useEncashmentQueue`, `useEncashment`,
+  `useRequestEncashment`, `useApproveEncashment`, `useRejectEncashment` and
+  `useCancelEncashment`, keyed by `earnedLeaveKeys` under the leave namespace. Requests,
+  decisions and cancellations refetch the encashment lists and the leave balances; saving the
+  settings refetches the settings and the balances; a run refetches the accrual months and the
+  balances.
+- Types `EarnedLeaveSettings`, `UpdateEarnedLeaveSettingsRequest`, `EarnedLeaveAccrual`,
+  `EarnedLeaveAccrualRun`, `LeaveEncashment`, `CreateLeaveEncashmentRequest`,
+  `LeaveEncashmentDecision` and the `EncashmentStatus` enum, with their parsers, serializers and
+  `getEncashmentStatusLabel`. `getEncashmentEligibility(settings, available, hasPending)` says
+  whether a request may be made and why not, for a form to show before it asks.
+- `TransactionType.ENCASHMENT`, the ledger row an approved encashment writes.
+
 ## [v15.16.0] - 2026-12-31
 
 - Leave proof documents. `leaveService.getRequestDocuments`, `uploadRequestDocuments` and

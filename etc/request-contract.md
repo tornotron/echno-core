@@ -6,7 +6,7 @@
 
 Checked against `tornotron/echno-backend` `development`, reduced into `etc/backend-request-fields.json` by `scripts/backend-contract.ts`.
 
-Write calls in `src/services`: 272
+Write calls in `src/services`: 278
 
 ## Coverage
 
@@ -16,12 +16,17 @@ Write calls in `src/services`: 272
 | sends nothing | 59 |
 | endpoint accepts any field name | 0 |
 | endpoint documents no request body | 0 |
-| endpoint not in the document | 0 |
+| endpoint not in the document | 6 |
 | not readable | 19 |
 
-## Findings (0)
+## Findings (6)
 
-None.
+- src/services/earned-leave-service.ts:106  POST /api/v1/earned-leave/web/encashments  is not an endpoint in the document
+- src/services/earned-leave-service.ts:150  POST /api/v1/earned-leave/web/encashments/{}/approve  is not an endpoint in the document
+- src/services/earned-leave-service.ts:159  POST /api/v1/earned-leave/web/encashments/{}/reject  is not an endpoint in the document
+- src/services/earned-leave-service.ts:168  POST /api/v1/earned-leave/web/encashments/{}/cancel  is not an endpoint in the document
+- src/services/earned-leave-service.ts:73  PUT /api/v1/earned-leave/web/settings  is not an endpoint in the document
+- src/services/earned-leave-service.ts:96  POST /api/v1/earned-leave/web/accruals/run  is not an endpoint in the document
 
 ## Call sites this pass cannot read (19)
 
