@@ -26,8 +26,8 @@ import { logger } from '../../lib/logger';
 /**
  * Matches every `PurchaseOrder[]` list cache under the `purchase-orders`
  * namespace — `lists()`, `paginated({...})`, `byVendor(id)`,
- * `byIndent(id)`, and `byStatus(s)`. Excludes only `detail(id)`, which is
- * patched directly by ID.
+ * `byIndent(id)`, and `byStatus(s)`. Excludes `detail(id)`, which is
+ * patched directly by ID, and the `figures` counts, which are an object.
  *
  * @param query - The TanStack query whose key is being tested.
  * @returns `true` when the key belongs to a PO list cache.
@@ -37,7 +37,10 @@ function isPurchaseOrderListCache(query: {
 }): boolean {
   const key = query.queryKey;
   return (
-    Array.isArray(key) && key[0] === 'purchase-orders' && key[1] !== 'detail'
+    Array.isArray(key) &&
+    key[0] === 'purchase-orders' &&
+    key[1] !== 'detail' &&
+    key[1] !== 'figures'
   );
 }
 

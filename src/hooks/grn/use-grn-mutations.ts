@@ -24,6 +24,7 @@ import {
 } from '../../types/grn';
 import { materialsKeys } from '../materials';
 import { poKeys } from '../purchase-orders';
+import { vendorKeys } from '../vendor/keys';
 import { poItemKeys } from '../purchase-order-items';
 import { inventoryTransactionKeys } from '../inventory-transactions';
 
@@ -162,6 +163,11 @@ export const useCreateGRN = () => {
         queryClient.invalidateQueries({
           queryKey: poItemKeys.byPO(newGrn.purchaseOrderId),
         });
+        // A receipt can move the order to partly or fully received, which
+        // changes the per-status, open and overdue figures, and it can raise
+        // a payable that the vendor figures count.
+        queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+        queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
       }
 
       // Cross-namespace: GRN posting writes new inventory-transaction rows

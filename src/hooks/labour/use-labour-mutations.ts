@@ -26,7 +26,12 @@ function isLabourListCache(query: {
   queryKey: ReadonlyArray<unknown>;
 }): boolean {
   const key = query.queryKey;
-  return Array.isArray(key) && key[0] === 'labour' && key[1] !== 'detail';
+  return (
+    Array.isArray(key) &&
+    key[0] === 'labour' &&
+    key[1] !== 'detail' &&
+    key[1] !== 'figures'
+  );
 }
 
 /**

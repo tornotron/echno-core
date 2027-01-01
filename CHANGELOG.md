@@ -20,9 +20,13 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
     type, active, the purchase value and the amount outstanding. A money figure is `null` when the
     caller may read none of its records, which is not the same as zero.
 - Hooks `useIndentStats`, `usePurchaseOrderStats`, `useLabourStats` and `useVendorStats`, keyed
-  under each domain's `figures` key. Creating, editing or deleting an indent, purchase order, labour
-  record or vendor refetches that domain's figures; a purchase order change also refetches the vendor
-  figures.
+  under each domain's `figures` key. Creating, editing or deleting an indent, labour record or vendor
+  refetches that domain's figures. Creating a purchase order, editing it or changing its status
+  (cancellation included, through `useUpdatePOStatus`) refetches the purchase order and vendor
+  figures, as do changes to its lines, a goods receipt against it and a document reversal.
+  Converting an indent line refetches the indent figures.
+- The list-cache updaters for indents, purchase orders, labour and vendors skip the `figures` entry,
+  so a cached figures object is never treated as a list.
 - Types `IndentStats`, `PurchaseOrderStats`, `LabourStats` and `VendorStats` with their parsers. A
   missing figure fails the read instead of showing a zero.
 
