@@ -60,6 +60,7 @@ function isVendorListCache(query: {
   const segment = key[1];
   return (
     segment !== 'detail' &&
+    segment !== 'figures' &&
     segment !== 'summary' &&
     segment !== 'contacts' &&
     segment !== 'tax-identifiers' &&

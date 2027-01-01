@@ -192,6 +192,8 @@ export const useMarkIndentItemConverted = (indentId: number) => {
       queryClient.invalidateQueries({ queryKey: indentsKeys.detail(indentId) });
       // The summary pages count the lines and the converted lines, so they refetch.
       queryClient.invalidateQueries({ queryKey: indentsKeys.summaries() });
+      // Conversion can move the indent to ORDERED, which changes its status count.
+      queryClient.invalidateQueries({ queryKey: indentsKeys.figures() });
     },
     onError: (error) =>
       logger.error('Failed to convert item:', error),

@@ -24,6 +24,7 @@ import { logger } from '../../lib/logger';
 import { siteTransferKeys } from '../site-transfers/keys';
 import { poKeys } from '../purchase-orders/purchase-order-keys';
 import { grnKeys } from '../grn/keys';
+import { vendorKeys } from '../vendor/keys';
 import { materialsKeys } from '../materials/keys';
 import { inventoryTransactionKeys } from '../inventory-transactions/keys';
 
@@ -36,6 +37,8 @@ function settle(queryClient: QueryClient, reversal: DocumentReversal, movedStock
   // The document's own caches carry its status and reversalId.
   queryClient.invalidateQueries({ queryKey: siteTransferKeys.all });
   queryClient.invalidateQueries({ queryKey: poKeys.all });
+  // A reversed order no longer counts in the vendor purchase value.
+  queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
   queryClient.invalidateQueries({ queryKey: grnKeys.all });
   if (movedStock) {
     queryClient.invalidateQueries({ queryKey: materialsKeys.all });

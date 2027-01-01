@@ -23,6 +23,7 @@ import {
   PurchaseOrder,
 } from '../../types/purchase-orders';
 import { poKeys } from '../purchase-orders';
+import { vendorKeys } from '../vendor/keys';
 import { logger } from '../../lib/logger';
 
 /**
@@ -63,6 +64,9 @@ export const useCreatePOItem = (purchaseOrderId: number) => {
       queryClient.invalidateQueries({
         queryKey: poKeys.detail(purchaseOrderId),
       });
+      // The order total feeds the ordered value and the vendor purchase value.
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
     },
     onError: (error) =>
       logger.error('Failed to add purchase order item:', error),
@@ -113,6 +117,9 @@ export const useUpdatePOItem = (purchaseOrderId: number) => {
       queryClient.invalidateQueries({
         queryKey: poKeys.detail(purchaseOrderId),
       });
+      // The order total feeds the ordered value and the vendor purchase value.
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
 
     },
     onError: (error) =>
@@ -156,6 +163,9 @@ export const useDeletePOItem = (purchaseOrderId: number) => {
       queryClient.invalidateQueries({
         queryKey: poKeys.detail(purchaseOrderId),
       });
+      // The order total feeds the ordered value and the vendor purchase value.
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
     },
     onError: (error) =>
       logger.error('Failed to remove purchase order item:', error),

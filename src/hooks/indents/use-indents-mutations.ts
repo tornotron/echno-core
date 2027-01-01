@@ -44,6 +44,7 @@ function isIndentListCache(query: {
     Array.isArray(key) &&
     key[0] === 'indents' &&
     key[1] !== 'detail' &&
+    key[1] !== 'figures' &&
     key[1] !== 'items' &&
     key[1] !== 'summary'
   );
