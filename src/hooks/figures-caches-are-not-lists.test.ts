@@ -5,7 +5,7 @@
  * fail after the server had saved the change. The other write paths that move
  * a figure refetch it.
  */
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { invalidated, mutate, newClient, seed, stub, useHookHarness } from '../../test/hook-harness';
 import { indentItemsService } from '../services/indent-items-service';
 import { indentsService } from '../services/indents-service';
@@ -117,5 +117,20 @@ describe('other writes that move a figure refetch it', () => {
     await mutate(() => useMarkIndentItemConverted(1), { id: 12, purchaseOrderNumber: 'PO-1' }, client);
 
     expect(invalidated(client, keys)).toEqual(['indents']);
+  });
+});
+
+describe('a status change whose read-back fails', () => {
+  test('still refetches the order and vendor figures', async () => {
+    const client = newClient();
+    const keys = { orders: poKeys.stats({}), vendors: vendorKeys.stats() };
+    seed(client, keys);
+    spyOn(purchaseOrdersService, 'updateStatus').mockImplementation(async () => {
+      throw new Error('read-back failed');
+    });
+
+    await expect(mutate(useUpdatePOStatus, { id: 5, status: 'APPROVED' }, client)).rejects.toThrow();
+
+    expect(invalidated(client, keys)).toEqual(['orders', 'vendors']);
   });
 });

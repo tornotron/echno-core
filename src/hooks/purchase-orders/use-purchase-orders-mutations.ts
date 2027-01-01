@@ -275,7 +275,12 @@ export const useUpdatePOStatus = () => {
           q.queryKey[1] === 'status',
       });
     },
-    onError: (error) =>
-      logger.error('Failed to update purchase order status:', error),
+    onError: (error) => {
+      logger.error('Failed to update purchase order status:', error);
+      // The service reads the order back after the PATCH. When only that read
+      // fails, the status has still changed, so the figures refetch anyway.
+      queryClient.invalidateQueries({ queryKey: poKeys.figures() });
+      queryClient.invalidateQueries({ queryKey: vendorKeys.stats() });
+    },
   });
 };
