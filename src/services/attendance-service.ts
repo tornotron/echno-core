@@ -43,12 +43,16 @@ import {
 import {
   attendanceCheckInToJson,
   attendanceListParamsToQuery,
+  attendanceStatsParamsToQuery,
   createClockEventToJson,
+  parseAttendanceStats,
   type Attendance,
   type AttendanceApprovalStatus,
   type AttendanceSummary,
   type AttendanceCheckInRequest,
   type AttendanceListParams,
+  type AttendanceStats,
+  type AttendanceStatsParams,
   type CreateClockEventRequest,
   type PagedAttendance,
 } from '../types/attendance';
@@ -61,6 +65,7 @@ import { MovementType } from '../types/attendance/movement-type';
 import type { MovementRecord } from '../types/attendance/movement';
 import type { ShiftTiming } from '../types/shift-timing';
 import { readPageMeta } from '../lib/utils/page';
+import { safeParse } from '../lib/utils/safe-parse';
 
 // ─── Enum maps (response parsing only) ────────────────────────────────────────
 
@@ -517,6 +522,27 @@ export const attendanceService = {
       content,
       ...readPageMeta(data, content.length, { size: params.size ?? 20 }),
     };
+  },
+
+  /**
+   * Fetches a project's attendance figures for a day.
+   *
+   * `GET /attendance/web/stats`, counted on the server over every record that
+   * matches the list's filters rather than the page the caller has loaded, so
+   * the figures hold whatever page the list is on (echno-backend#1273). Guarded
+   * as the list is.
+   *
+   * @param params - Project, day and the list's filters
+   *   ({@link AttendanceStatsParams}).
+   * @returns The {@link AttendanceStats}.
+   * @throws {ApiError} On non-2xx responses or an unparseable payload.
+   */
+  async getStats(params: AttendanceStatsParams): Promise<AttendanceStats> {
+    const data = await api.get<unknown>(
+      '/attendance/web/stats',
+      attendanceStatsParamsToQuery(params)
+    );
+    return safeParse(data, parseAttendanceStats, 'attendance figures');
   },
 
   /**

@@ -127,6 +127,8 @@ export function useCheckIn() {
     mutationFn: (req: AttendanceCheckInRequest) =>
       attendanceService.checkIn(req),
     onSuccess: (attendance) => {
+      // The project figures are the server's count; refetch them.
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // POST /attendance/web/check-in → AttendanceResponseDto (full).
       queryClient.setQueryData<Attendance>(
         attendanceKeys.byId(attendance.id),
@@ -166,6 +168,8 @@ export function useRecordClockEvent() {
     mutationFn: (req: CreateClockEventRequest) =>
       attendanceService.recordClockEvent(req),
     onSuccess: (attendance) => {
+      // The project figures are the server's count; refetch them.
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // POST /attendance/web/clock-event → AttendanceResponseDto (full).
       queryClient.setQueryData<Attendance>(
         attendanceKeys.byId(attendance.id),
@@ -208,6 +212,8 @@ export function useApproveAttendance() {
       remarks?: string;
     }) => attendanceService.approve(id, approvalStatus, remarks),
     onSuccess: (attendance) => {
+      // The project figures are the server's count; refetch them.
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // POST /attendance/web/{id}/approve → AttendanceResponseDto (full).
       queryClient.setQueryData<Attendance>(
         attendanceKeys.byId(attendance.id),
@@ -251,6 +257,8 @@ export function useMarkAbsent() {
       date: string;
     }) => attendanceService.markAbsent(employeeId, projectId, date),
     onSuccess: (attendance) => {
+      // The project figures are the server's count; refetch them.
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // POST /attendance/web/mark-absent → AttendanceResponseDto (full).
       queryClient.setQueryData<Attendance>(
         attendanceKeys.byId(attendance.id),
@@ -288,6 +296,8 @@ export function useDeleteAttendance() {
   return useMutation({
     mutationFn: (id: number) => attendanceService.deleteAttendance(id),
     onSuccess: (_void, id) => {
+      // The project figures are the server's count; refetch them.
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // DELETE /attendance/web/{id} → ApiResponse (ack).
       const removed = queryClient.getQueryData<Attendance>(
         attendanceKeys.byId(id)

@@ -83,6 +83,9 @@ Entry points: 209
 - attendanceService
 - attendanceSettingsKeys
 - attendanceSettingsService
+- AttendanceStats
+- AttendanceStatsParams
+- attendanceStatsParamsToQuery
 - AttendanceStatus
 - AttendanceSummary
 - attendanceToJson
@@ -952,6 +955,7 @@ Entry points: 209
 - parseAttendance
 - parseAttendanceProfile
 - parseAttendanceRegularization
+- parseAttendanceStats
 - parseBalanceSheetReport
 - parseBill
 - parseBillActivity
@@ -1657,6 +1661,7 @@ Entry points: 209
 - useAttendancePendingApprovals
 - useAttendancePendingApprovalsCount
 - useAttendanceProfiles
+- useAttendanceStats
 - useAttendanceSummary
 - useAuthorizeBillPayment
 - useBalanceSheet
@@ -2408,6 +2413,7 @@ Entry points: 209
 - useAttendanceByProject
 - useAttendancePendingApprovals
 - useAttendancePendingApprovalsCount
+- useAttendanceStats
 - useAttendanceSummary
 - useCheckIn
 - useDeleteAttendance
@@ -2436,6 +2442,9 @@ Entry points: 209
 - AttendanceRole
 - AttendanceRoleContext
 - AttendanceRoleFlags
+- AttendanceStats
+- AttendanceStatsParams
+- attendanceStatsParamsToQuery
 - AttendanceStatus
 - AttendanceSummary
 - attendanceToJson
@@ -2472,6 +2481,7 @@ Entry points: 209
 - parseAttendance
 - parseAttendanceProfile
 - parseAttendanceRegularization
+- parseAttendanceStats
 - parseClockEvent
 - parseMovementRecord
 - parseRegularizationCalendarDay
