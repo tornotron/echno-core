@@ -15,7 +15,8 @@ From `v1.0.0` the package follows [semantic versioning](https://semver.org/). Se
   `null` for a day with no records.
 - Hook `useAttendanceStats`, keyed under `attendanceKeys.figures()`, outside the `project` and
   `employee` list namespaces so the list updaters never touch it. Checking in, recording a clock
-  event, approving, marking absent and deleting a day refetch the figures.
+  event, approving, marking absent, deleting a day, and requesting or deciding a regularization
+  refetch the figures.
 - Type `AttendanceStats` with its parser, and `AttendanceStatsParams` with
   `attendanceStatsParamsToQuery`. A missing count fails the read instead of showing a zero.
 

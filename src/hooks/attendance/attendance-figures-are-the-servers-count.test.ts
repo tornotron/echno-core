@@ -7,7 +7,9 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { invalidated, mutate, newClient, stub, useHookHarness } from '../../../test/hook-harness';
 import { api } from '../../lib/api/api-client';
+import { attendanceRegularizationService } from '../../services/attendance-regularization-service';
 import { attendanceService } from '../../services/attendance-service';
+import { useProcessRegularization } from '../attendance-regularization/use-attendance-regularization-mutations';
 import { attendanceKeys } from './keys';
 import {
   useApproveAttendance,
@@ -107,6 +109,25 @@ describe('writes refetch the figures and leave the cached object alone', () => {
 
     client.setQueryData(statsKey, body);
     await mutate(useDeleteAttendance, 1, client);
+    expect(invalidated(client, { figures: statsKey })).toEqual(['figures']);
+  });
+
+  test('deciding a regularization', async () => {
+    const client = newClient();
+    client.setQueryData(statsKey, body);
+    stub(attendanceRegularizationService, 'process', {
+      id: 9,
+      attendanceId: 1,
+      employeeId: 3,
+      status: 'APPROVED',
+    });
+
+    await mutate(
+      useProcessRegularization,
+      { id: 9, status: 'APPROVED', approvedBy: 'a' },
+      client
+    );
+
     expect(invalidated(client, { figures: statsKey })).toEqual(['figures']);
   });
 });
