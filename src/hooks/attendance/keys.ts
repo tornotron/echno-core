@@ -11,6 +11,9 @@
  *   employee's records over a date range ({@link attendanceKeys.byEmployee}).
  * - `['attendance', 'project', params]` — a project's paged/filtered list
  *   ({@link attendanceKeys.byProject}).
+ * - `['attendance', 'figures', params]` — a project's figures for a day
+ *   ({@link attendanceKeys.stats}). Outside `project` so the list updaters
+ *   never treat the figures object as a list.
  * - `['attendance', 'summary', employeeId, month, year]` — a monthly summary
  *   ({@link attendanceKeys.summary}).
  * - `['attendance', 'pendingApprovals']` — the days waiting on the signed-in
@@ -28,7 +31,10 @@
  *   - Movement keys:       hooks/movement/movement-keys.ts
  */
 
-import type { AttendanceListParams } from '../../types/attendance';
+import type {
+  AttendanceListParams,
+  AttendanceStatsParams,
+} from '../../types/attendance';
 
 export const attendanceKeys = {
   all: ['attendance'] as const,
@@ -46,6 +52,12 @@ export const attendanceKeys = {
 
   byProject: (params: AttendanceListParams) =>
     [...attendanceKeys.all, 'project', params] as const,
+
+  /** Prefix of every figures cache, for invalidation. */
+  figures: () => [...attendanceKeys.all, 'figures'] as const,
+
+  stats: (params: AttendanceStatsParams) =>
+    [...attendanceKeys.figures(), params] as const,
 
   summary: (employeeId: number, month: number, year: number) =>
     [...attendanceKeys.all, 'summary', employeeId, month, year] as const,

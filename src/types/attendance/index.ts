@@ -21,6 +21,7 @@ export * from './work-duration';
 export * from './attendance-check-in';
 export * from './clock-event-create';
 export * from './attendance-list-params';
+export * from './attendance-stats';
 export * from './regularization-create';
 export * from './regularization-calendar';
 export * from './movement-create';

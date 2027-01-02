@@ -106,6 +106,41 @@ export function attendanceListParamsToQuery(
 }
 
 /**
+ * Filters of the project attendance figures
+ * (`GET /attendance/web/stats`): the list's filters without the status, which
+ * the figures break down by, and without paging, since they cover every
+ * matching record.
+ */
+export type AttendanceStatsParams = Omit<
+  AttendanceListParams,
+  'status' | 'page' | 'size'
+>;
+
+/**
+ * Serializes {@link AttendanceStatsParams} into the query string of the
+ * figures call. Unlike the list, `projectId` travels on the query string.
+ *
+ * @param params - The figures params to serialize.
+ * @returns A flat query-parameter object for the request.
+ */
+export function attendanceStatsParamsToQuery(
+  params: AttendanceStatsParams
+): Record<string, string | number | boolean> {
+  const q: Record<string, string | number | boolean> = {
+    projectId: params.projectId,
+    date: params.date,
+  };
+  if (params.requiresApproval !== undefined) {
+    q.requiresApproval = params.requiresApproval;
+  }
+  if (params.approvalStatus) {
+    q.approvalStatus = APPROVAL_STATUS_TO_BACKEND[params.approvalStatus];
+  }
+  if (params.search) q.search = params.search;
+  return q;
+}
+
+/**
  * Spring-style `Page<AttendanceResponseDto>` wrapper as parsed by the service.
  */
 export interface PagedAttendance {

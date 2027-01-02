@@ -3,7 +3,8 @@
  *
  * React Query query hooks for core attendance data:
  * {@link useAttendanceById}, {@link useAttendanceByEmployee},
- * {@link useAttendanceByProject}, {@link useAttendanceSummary},
+ * {@link useAttendanceByProject}, {@link useAttendanceStats},
+ * {@link useAttendanceSummary},
  * {@link useAttendancePendingApprovals} and
  * {@link useAttendancePendingApprovalsCount}. Keyed via
  * {@link attendanceKeys}. All hooks inherit the default query-client
@@ -18,7 +19,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { attendanceService } from '../../services/attendance-service';
-import type { AttendanceListParams } from '../../types/attendance';
+import type {
+  AttendanceListParams,
+  AttendanceStatsParams,
+} from '../../types/attendance';
 import { attendanceKeys } from './keys';
 
 /**
@@ -78,6 +82,26 @@ export function useAttendanceByProject(params: AttendanceListParams | null) {
   return useQuery({
     queryKey: attendanceKeys.byProject(params ?? { projectId: 0, date: '' }),
     queryFn: () => attendanceService.getByProject(params!),
+    enabled: !!params && params.projectId > 0 && !!params.date,
+  });
+}
+
+/**
+ * Fetches a project's attendance figures for a day, counted on the server over
+ * every record that matches the list's filters (echno-backend#1273). Pass the
+ * same filters as {@link useAttendanceByProject} so the figures describe the
+ * rows under them.
+ *
+ * Keyed by `attendanceKeys.stats(params)`. Disabled while `params` is `null`
+ * or lacks a project or date.
+ *
+ * @param params - Project, day and filters, or `null` to defer the query.
+ * @returns A TanStack `UseQueryResult` wrapping an {@link AttendanceStats}.
+ */
+export function useAttendanceStats(params: AttendanceStatsParams | null) {
+  return useQuery({
+    queryKey: attendanceKeys.stats(params ?? { projectId: 0, date: '' }),
+    queryFn: () => attendanceService.getStats(params!),
     enabled: !!params && params.projectId > 0 && !!params.date,
   });
 }

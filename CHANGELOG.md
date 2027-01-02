@@ -5,6 +5,21 @@ All notable changes to `@tornotron/echno-core` will be documented in this file.
 From `v1.0.0` the package follows [semantic versioning](https://semver.org/). See
 [docs/API-STABILITY.md](docs/API-STABILITY.md) for what counts as the public API.
 
+## [v15.19.0] - 2027-01-02
+
+- Project attendance figures for a day, counted on the server over every record that matches the
+  list's filters rather than the loaded page (echno-backend#1273):
+  `attendanceService.getStats({ projectId, date, approvalStatus, requiresApproval, search })`
+  against `GET /attendance/web/stats`. Returns the total, a count per status, present (present or
+  overtime), pending approval, the average work hours and the attendance rate; the last two are
+  `null` for a day with no records.
+- Hook `useAttendanceStats`, keyed under `attendanceKeys.figures()`, outside the `project` and
+  `employee` list namespaces so the list updaters never touch it. Checking in, recording a clock
+  event, approving, marking absent, deleting a day, and requesting or deciding a regularization
+  refetch the figures.
+- Type `AttendanceStats` with its parser, and `AttendanceStatsParams` with
+  `attendanceStatsParamsToQuery`. A missing count fails the read instead of showing a zero.
+
 ## [v15.18.0] - 2026-12-31
 
 - Figures for four more list screens, counted on the server over every record the caller can see

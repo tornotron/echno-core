@@ -100,6 +100,7 @@ export function useRequestRegularization() {
         queryKey: attendanceRegularizationKeys.pending(),
       });
       queryClient.invalidateQueries({ predicate: isAttendanceListCache });
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
     },
   });
 }
@@ -132,6 +133,7 @@ export function useRequestRegularizationByDate() {
         queryKey: attendanceRegularizationKeys.calendars(),
       });
       queryClient.invalidateQueries({ predicate: isAttendanceListCache });
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
     },
   });
 }
@@ -203,6 +205,7 @@ export function useProcessRegularization() {
         queryKey: attendanceKeys.byId(reg.attendanceId),
       });
       queryClient.invalidateQueries({ predicate: isAttendanceListCache });
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.figures() });
       // Cross-key: the underlying attendance's status change shifts monthly
       // summary counters (presentDays vs the pending bucket). Look up the
       // affected employee from the cached attendance detail when available;
